@@ -435,13 +435,6 @@ html[data-theme="dark"] #theme .t-l{display:block}
 .ad-p{margin:8px 0 0;font:400 13.5px/1.5 var(--sans);color:#b9b9c0}
 .ad .pill{display:flex;width:100%;margin-top:14px;font-size:14px;padding:13px 16px}
 .ad .pill:hover{box-shadow:0 12px 30px rgba(255,138,51,.35)}
-.toc ol{list-style:none;margin:0;padding:0}
-.toc a{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);
-  font:700 18px/1.2 var(--serif);color:var(--ink);transition:padding .35s var(--ease)}
-.toc a svg{width:16px;height:16px;flex:none;transition:transform .35s var(--ease)}
-.toc a:hover{padding-left:8px}
-.toc a:hover svg{transform:translateX(4px)}
-.toc .kick{margin-bottom:4px}
 
 
 /* разделы */
@@ -622,10 +615,6 @@ html.js .ad.rv:not(.in) .pill{opacity:0}
 html.js .ad.rv.in .pill{animation:rise .8s var(--ease) calc(var(--d,0s) + .85s) backwards}
 
 /* оглавление выпуска: пункты выезжают по очереди */
-html.js .toc.rv{opacity:1;transform:none}
-html.js .toc.rv li{opacity:0;transform:translateX(-18px);transition:opacity .6s ease,transform .8s var(--ease);
-  transition-delay:calc(var(--d,0s) + .35s + var(--n,0) * 80ms)}
-html.js .toc.rv.in li{opacity:1;transform:none}
 
 /* шапки разделов: двойная линейка прочерчивается навстречу, слова поднимаются из-под строки */
 .sh::before,.sh::after{content:"";position:absolute;left:0;right:0;background:var(--ink)}
@@ -751,17 +740,16 @@ html.js .ft-mark.rv.in span{opacity:1;transform:none}
   .spread{grid-template-columns:minmax(0,8fr) minmax(0,4fr)}
   .spread>.col-lead{order:1;padding-left:0;border-left:0}
   .spread>.col-news{order:2}
-  .rail{order:3;grid-column:1/-1;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--colgap);align-items:start;
-    border-left:0!important;border-top:1px solid var(--line);margin-top:28px;padding:28px 0 0!important}
+  .rail{order:3;grid-column:1/-1;display:block;border-left:0!important;border-top:1px solid var(--line);margin-top:28px;padding:28px 0 0!important}
   .player{width:100%;min-width:0}
   .lp-m{max-height:none}
   .lb-g,.ac-l{grid-template-columns:repeat(2,minmax(0,1fr))}
   .lb-c:nth-child(n)::before,.ac-i:nth-child(n)::before{left:calc(var(--cg) / -2);right:calc(var(--cg) / -2);border-left:1px solid var(--line)}
   .lb-c:nth-child(2n+1)::before,.ac-i:nth-child(2n+1)::before{left:0;border-left:0}
   .lb-c:nth-child(2n)::before,.ac-i:nth-child(2n)::before{right:0}
-  .ad{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}
-  .ad-b{padding:18px 20px}
-  .ad .pill{white-space:nowrap;padding:13px 12px}
+  .ad{display:grid;grid-template-columns:min(340px,45%) minmax(0,1fr);align-items:center}
+  .ad-b{padding:24px clamp(22px,4vw,56px)}
+  .ad .pill{display:inline-flex;width:auto;white-space:nowrap;padding:13px 22px}
 }
 @media (max-width:860px){
   :root{--top:56px}
@@ -779,9 +767,8 @@ html.js .ft-mark.rv.in span{opacity:1;transform:none}
   .iss span:nth-child(2){display:none}
   .spread{grid-template-columns:1fr;row-gap:36px}
   .spread>*{padding:0!important;border-left:0!important}
-  /* на телефоне друг за другом: «В этом выпуске» → топ новостей → видеожурнал → реклама */
+  /* на телефоне друг за другом: топ новостей → видеожурнал → реклама */
   .rail{display:contents}
-  .spread>.rail>.toc{order:1}
   .spread>.col-news{order:2}
   .spread>.col-lead{order:3}
   .spread>.rail>.ad{order:4}
@@ -802,6 +789,7 @@ html.js .ft-mark.rv.in span{opacity:1;transform:none}
 @media (max-width:560px){
   .ad{display:block}
   .ad-b{padding:16px 18px 20px}
+  .ad .pill{display:flex;width:100%}
 }
 @media (max-width:480px){
   .nav{display:none}
@@ -976,7 +964,6 @@ def render(ctx):
     lead = "video" if "video" in by else ("author" if "author" in by else None)
 
     nav = "".join(f'<a href="#{s["key"]}">{esc(mt["nav"][s["key"]])}</a>' for s in secs)
-    toc = "".join(f'<li style="--n:{i}"><a href="#{s["key"]}">{esc(s["title"])}{ARROW}</a></li>' for i, s in enumerate(secs))
     letters = "".join(f'<span style="--i:{i}" aria-hidden="true">{esc(c)}</span>' for i, c in enumerate(ctx["brand"]))
     foot_letters = "".join(f'<span style="--i:{i}">{esc(c)}</span>' for i, c in enumerate(ctx["brand"]))
     issue = mt["issue"].format(n=ctx["n"])
@@ -1000,9 +987,8 @@ def render(ctx):
     ticker = (f'<div class="ticker" aria-hidden="true"><div class="tk"><span>{tick}</span><span>{tick}</span></div></div>'
               if tick else "")
 
-    # первая полоса: «В этом выпуске» и под ним реклама | видеожурнал (или главный материал) | новости
-    cols = [f'<div class="rail"><nav class="toc rv" aria-label="{esc(mt["contents"])}">{kick(mt["contents"])}<ol>{toc}</ol></nav>'
-            f'{ait_card(ctx["ait"]) if ctx.get("ait") else ""}</div>']
+    # первая полоса: реклама | видеожурнал (или главный материал) | новости
+    cols = [f'<div class="rail">{ait_card(ctx["ait"]) if ctx.get("ait") else ""}</div>']
     if lead:
         body = (video_col(by[lead]["title"], ctx["video"], ctx["embed"], mt) if lead == "video"
                 else lead_col(by[lead]["title"], ctx[lead], mt))
