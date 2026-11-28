@@ -481,11 +481,14 @@ html[data-theme="dark"] #theme .t-l{display:block}
 .lb-ft{margin-top:0;font:800 clamp(28px,2.8vw,44px)/1.05 var(--sans);letter-spacing:-.04em;color:var(--ink);text-wrap:balance}
 .lb-p{margin:10px 0 0;font:400 15px/1.58 var(--sans);color:var(--body)}
 .lb-f .lb-p{font-size:16.5px}
-.lb-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-.lb-c{padding:clamp(24px,2.6vw,36px) clamp(18px,1.9vw,30px);border-bottom:1px solid var(--line)}
-.lb-c:nth-child(3n+1){padding-left:0}
-.lb-c:nth-child(3n){padding-right:0}
-.lb-c:not(:nth-child(3n+1)){border-left:1px solid var(--line)}
+/* карточки Лаборатории и уроки Академии — одна сетка: колонки равной ширины через промежуток (у всех картинок один размер),
+   линии между колонками и под карточками рисует ::before — посередине промежутка и без разрывов */
+.lb-g,.ac-l{--cg:clamp(36px,3.8vw,60px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--cg)}
+.lb-c,.ac-i{position:relative;padding:clamp(24px,2.6vw,36px) 0}
+.lb-c::before,.ac-i::before{content:"";position:absolute;top:0;bottom:0;left:calc(var(--cg) / -2);right:calc(var(--cg) / -2);pointer-events:none;
+  border-left:1px solid var(--line);border-bottom:1px solid var(--line)}
+.lb-c:nth-child(3n+1)::before,.ac-i:nth-child(3n+1)::before{left:0;border-left:0}
+.lb-c:nth-child(3n)::before,.ac-i:nth-child(3n)::before{right:0}
 .lb-c .lb-t{margin-top:16px}
 .lb-t{margin-top:10px;font:800 clamp(19px,1.5vw,23px)/1.18 var(--sans);letter-spacing:-.025em;color:var(--ink)}
 
@@ -495,12 +498,7 @@ html[data-theme="dark"] #theme .t-l{display:block}
 .ac-ft{margin-top:0;font:800 clamp(28px,2.8vw,44px)/1.08 var(--serif);color:var(--ink);text-wrap:balance}
 .ac-p{margin:10px 0 0;font:400 15px/1.58 var(--sans);color:var(--body)}
 .ac-f .ac-p{font-size:16.5px}
-.ac-l{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-.ac-i{display:grid;grid-template-columns:clamp(140px,13vw,200px) minmax(0,1fr);gap:20px;align-items:start;
-  padding:clamp(20px,2.2vw,30px) clamp(20px,2.4vw,40px);border-bottom:1px solid var(--line)}
-.ac-i:nth-child(odd){padding-left:0}
-.ac-i:nth-child(even){padding-right:0;border-left:1px solid var(--line)}
-.ac-t{margin-top:0;font:700 clamp(18px,1.45vw,22px)/1.22 var(--serif);color:var(--ink)}
+.ac-t{margin-top:16px;font:700 clamp(18px,1.45vw,22px)/1.22 var(--serif);color:var(--ink)}
 .ac-i .cta{margin-top:12px}
 
 /* Нейроний — реклама во всю ширину */
@@ -713,7 +711,6 @@ html.js .ac-i.rv>div>:not(.cta){opacity:0;transform:translateX(-18px);transition
 html.js .ac-i.rv.in>div>:not(.cta){opacity:1;transform:none}
 html.js .ac-i.rv:not(.in) .cta{opacity:0}
 html.js .ac-i.rv.in .cta{animation:rise .7s var(--ease) calc(var(--d,0s) + .7s) backwards}
-.ac-i{position:relative}
 .ac-i::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--ink);transform:scaleX(0);transform-origin:0 50%;opacity:0;pointer-events:none}
 html.js .ac-i.rv.in::after{animation:prog 1.6s cubic-bezier(.6,0,.3,1) calc(var(--d,0s) + .2s)}
 
@@ -758,11 +755,10 @@ html.js .ft-mark.rv.in span{opacity:1;transform:none}
     border-left:0!important;border-top:1px solid var(--line);margin-top:28px;padding:28px 0 0!important}
   .player{width:100%;min-width:0}
   .lp-m{max-height:none}
-  .lb-g{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .lb-c:nth-child(n){padding-left:clamp(18px,1.9vw,30px);padding-right:clamp(18px,1.9vw,30px);border-left:1px solid var(--line)}
-  .lb-c:nth-child(2n+1){padding-left:0;border-left:0}
-  .lb-c:nth-child(2n){padding-right:0}
-  .ac-i{grid-template-columns:140px minmax(0,1fr)}
+  .lb-g,.ac-l{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lb-c:nth-child(n)::before,.ac-i:nth-child(n)::before{left:calc(var(--cg) / -2);right:calc(var(--cg) / -2);border-left:1px solid var(--line)}
+  .lb-c:nth-child(2n+1)::before,.ac-i:nth-child(2n+1)::before{left:0;border-left:0}
+  .lb-c:nth-child(2n)::before,.ac-i:nth-child(2n)::before{right:0}
   .ad{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}
   .ad-b{padding:18px 20px}
   .ad .pill{white-space:nowrap;padding:13px 12px}
@@ -795,8 +791,7 @@ html.js .ft-mark.rv.in span{opacity:1;transform:none}
   .au-side{margin-top:28px;border-top:1px solid var(--line);padding-top:20px!important}
   .au-i{grid-template-columns:112px minmax(0,1fr);gap:14px}
   .lb-g,.ac-l{grid-template-columns:1fr}
-  .lb-c:nth-child(n),.ac-i:nth-child(n){padding-left:0;padding-right:0;border-left:0}
-  .ac-i{grid-template-columns:1fr;gap:16px}
+  .lb-c:nth-child(n)::before,.ac-i:nth-child(n)::before{left:0;right:0;border-left:0}
   .sh-by span{display:none}
   .ft-row{grid-template-columns:46px minmax(0,1fr) 46px;column-gap:12px;text-align:center}
   .ft-row .soc{grid-column:1/-1;justify-self:center}
