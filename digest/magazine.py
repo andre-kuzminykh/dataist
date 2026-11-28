@@ -17,7 +17,7 @@ MT = {
         "play": "Смотреть видео", "top": "Наверх", "prev": "Назад", "next": "Дальше",
         "skip": "Перейти к содержанию", "made": "Создано в", "issue": "Выпуск № {n}", "issue_short": "№ {n}", "next_up": "Далее", "language": "Язык",
         
-        "archive": "Архив выпусков", "you": "Вы читаете", "soon": "Выйдет в пятницу", "close": "Закрыть",
+        "archive": "Архив выпусков", "you": "Вы читаете", "close": "Закрыть",
     },
     "en": {
         "tagline": "The weekly AI magazine", "contents": "In this issue",
@@ -25,7 +25,7 @@ MT = {
         "play": "Watch the video", "top": "Back to top", "prev": "Back", "next": "Next",
         "skip": "Skip to content", "made": "Made in", "issue": "Issue No. {n}", "issue_short": "No. {n}", "next_up": "Up next", "language": "Language",
         
-        "archive": "Issue archive", "you": "You’re reading", "soon": "Out on Friday", "close": "Close",
+        "archive": "Issue archive", "you": "You’re reading", "close": "Close",
     },
 }
 
@@ -217,7 +217,7 @@ def academy_sec(title, items, mt):
     return f'''<section class="wrap sec" id="edu" data-spy>{sec_head(title, f'<span class="sh-ic">{CAP}</span>')}
 <article class="ac-f rv">{media(a["url"], a.get("img"), a["title"])}
 <div class="ac-fb"><h3 class="ac-ft"><a {ext(a["url"])}>{esc(a["title"])}</a></h3>
-{paras(a["paras"], "ac-p")}{cta(a["url"], a["cta"], "btn")}</div></article>
+{paras(a["paras"], "ac-p")}{cta(a["url"], a["cta"])}</div></article>
 {f'<div class="ac-l">{lessons}</div>' if lessons else ''}</section>'''
 
 
@@ -260,10 +260,6 @@ h3 a:hover,.now-t:hover{background-size:100% 1.5px}
 .cta{display:inline-block;margin-top:14px;font:700 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ink);
   padding-bottom:4px;border-bottom:1.5px solid currentColor;transition:opacity .2s}
 .cta:hover{opacity:.6}
-.btn{display:inline-flex;margin-top:22px;font:700 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--bg);
-  background:linear-gradient(var(--ink),var(--ink)) 0 0/100% 100% no-repeat;box-shadow:inset 0 0 0 1.5px var(--ink);
-  padding:15px 20px;transition:opacity .2s,background-size 1s var(--ease),color .4s ease}
-.btn:hover{opacity:.82}
 .pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#fff;color:#000;font:700 15px/1 var(--sans);padding:16px 24px;
   border-radius:999px;position:relative;overflow:hidden;isolation:isolate;transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
 .pill:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(160,113,255,.35)}
@@ -314,7 +310,7 @@ h3 a:hover,.now-t:hover{background-size:100% 1.5px}
 .arch-y button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .arch-l{list-style:none;margin:8px 0 0;padding:0}
 .arch-l li+li{border-top:1px solid var(--line)}
-.arch-i,.arch-nx{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:6px 12px;align-items:baseline;padding:14px 2px}
+.arch-i{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:6px 12px;align-items:baseline;padding:14px 2px}
 a.arch-i{color:var(--ink)}
 a.arch-i:hover .arch-d{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
 a.arch-i:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
@@ -322,9 +318,6 @@ a.arch-i:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
 .arch-d{font:800 20px/1.15 var(--serif);color:var(--ink)}
 .arch-tag{font:700 9px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;padding:5px 7px;background:var(--ink);color:var(--bg);white-space:nowrap}
 .arch-go{font:700 14px/1 var(--mono);color:var(--muted)}
-.arch-t{grid-column:2/-1;font:400 13px/1.45 var(--sans);color:var(--muted)}
-.arch-nx .arch-d,.arch-nx .arch-n{color:var(--dim)}
-.arch-nx .arch-tag{background:none;color:var(--muted);border:1px dashed var(--dim);padding:4px 6px}
 #theme{all:unset;cursor:pointer;width:34px;height:34px;display:grid;place-items:center;color:var(--muted);transition:color .2s}
 #theme:hover{color:var(--ink)}
 #theme:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
@@ -700,7 +693,7 @@ html.js .lb-f.rv:not(.in) .cta,html.js .lb-c.rv:not(.in) .cta{opacity:0}
 html.js .lb-f.rv.in .cta,html.js .lb-c.rv.in .cta{animation:rise .7s var(--ease) calc(var(--d,0s) + 1s) backwards}
 
 /* академия: обложка и уроки перелистываются, как страницы книги, — от корешка слева, с тенью по сгибу
-   и лёгким «шлепком» в конце; кнопка «заряжается», уроки идут по программе */
+   и лёгким «шлепком» в конце; уроки идут по программе */
 .ac-f .media::after,.ac-i .media::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;
   background:linear-gradient(90deg,rgba(0,0,0,.62),rgba(0,0,0,.2) 42%,rgba(255,255,255,.14) 74%,rgba(0,0,0,.08))}
 @keyframes leaf{0%{transform:perspective(2000px) rotateY(-90deg);box-shadow:40px 10px 60px rgba(0,0,0,.35)}
@@ -711,13 +704,11 @@ html.js .ac-f.rv,html.js .ac-i.rv{opacity:1;transform:none}
 html.js .ac-f.rv .media,html.js .ac-i.rv .media{clip-path:none;transition:none;transform-origin:0 50%;transform:perspective(2000px) rotateY(-90deg)}
 html.js .ac-f.rv.in .media,html.js .ac-i.rv.in .media{animation:leaf 1.6s cubic-bezier(.5,.05,.3,1) var(--d,0s) both}
 html.js .ac-f.rv.in .media::after,html.js .ac-i.rv.in .media::after{animation:leafshade 1.6s ease-in var(--d,0s) both}
-html.js .ac-f.rv .ac-fb>:not(.btn){opacity:0;transform:translateX(-26px);transition:opacity .7s ease,transform 1s var(--ease)}
+html.js .ac-f.rv .ac-fb>*{opacity:0;transform:translateX(-26px);transition:opacity .7s ease,transform 1s var(--ease)}
 html.js .ac-f.rv .ac-fb>:nth-child(1){transition-delay:calc(var(--d,0s) + .6s)}
 html.js .ac-f.rv .ac-fb>:nth-child(2){transition-delay:calc(var(--d,0s) + .7s)}
 html.js .ac-f.rv .ac-fb>:nth-child(n+3){transition-delay:calc(var(--d,0s) + .8s)}
-html.js .ac-f.rv.in .ac-fb>:not(.btn){opacity:1;transform:none}
-html.js .ac-f.rv .btn{transition-delay:0s,calc(var(--d,0s) + .95s),calc(var(--d,0s) + 1.25s)}
-html.js .ac-f.rv:not(.in) .btn{background-size:0 100%;color:var(--ink)}
+html.js .ac-f.rv.in .ac-fb>*{opacity:1;transform:none}
 html.js .ac-i.rv>div>:not(.cta){opacity:0;transform:translateX(-18px);transition:opacity .6s ease calc(var(--d,0s) + .45s),transform .9s var(--ease) calc(var(--d,0s) + .45s)}
 html.js .ac-i.rv.in>div>:not(.cta){opacity:1;transform:none}
 html.js .ac-i.rv:not(.in) .cta{opacity:0}
@@ -840,23 +831,18 @@ var A;try{A=JSON.parse(raw.textContent)}catch(e){return}
 var btns=[].slice.call(document.querySelectorAll('.arch-btn')),list=box.querySelector('.arch-l'),tabs=box.querySelector('.arch-y'),
   cur=A.current,year=+cur.slice(0,4),opener=null,fetched=false,y0=0;
 function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
-function nextIssue(){var a=A.issues[0];if(!a)return null;var d=new Date(a.date+'T12:00:00');d.setDate(d.getDate()+7);
-  var today=new Date();today.setHours(0,0,0,0);if(d<=today)return null;var m=A.months[d.getMonth()];
-  return {n:a.n+1,year:d.getFullYear(),label:A.lang==='ru'?d.getDate()+' '+m:m+' '+d.getDate()}}
-function years(){var s={},nx=nextIssue();A.issues.forEach(function(x){s[x.year]=1});if(nx)s[nx.year]=1;
+function years(){var s={};A.issues.forEach(function(x){s[x.year]=1});
   return Object.keys(s).map(Number).sort(function(a,b){return b-a})}
 function draw(){
   tabs.innerHTML='';years().forEach(function(y){var b=el('button',null,String(y));b.type='button';b.setAttribute('role','tab');
     b.setAttribute('aria-selected',y===year?'true':'false');b.addEventListener('click',function(e){e.stopPropagation();year=y;draw()});tabs.appendChild(b)});
-  list.innerHTML='';var nx=nextIssue();
-  if(nx&&nx.year===year){var li=el('li'),r=el('div','arch-nx');r.appendChild(el('span','arch-n',A.t.issue.replace('{n}',nx.n)));
-    r.appendChild(el('span','arch-d',nx.label));r.appendChild(el('span','arch-tag',A.t.soon));li.appendChild(r);list.appendChild(li)}
+  list.innerHTML='';
   A.issues.filter(function(x){return x.year===year}).forEach(function(x){
     var me=x.date===cur,li=el('li'),a=el(x.url||me?'a':'div','arch-i');
     if(a.tagName==='A'){a.href=me?'#top':x.url;if(me)a.setAttribute('aria-current','page')}
     a.appendChild(el('span','arch-n',A.t.issue.replace('{n}',x.n)));a.appendChild(el('span','arch-d',x.week));
     a.appendChild(me?el('span','arch-tag',A.t.you):el('span','arch-go','→'));
-    if(x.title)a.appendChild(el('span','arch-t',x.title));li.appendChild(a);list.appendChild(li)})}
+    li.appendChild(a);list.appendChild(li)})}
 function place(b){var r=b.getBoundingClientRect(),w=Math.min(420,innerWidth-24);box.style.width=w+'px';
   box.style.top=Math.round(r.bottom+10)+'px';box.style.left=Math.round(Math.min(Math.max(12,r.right-w),innerWidth-w-12))+'px';
   box.style.maxHeight=Math.max(240,innerHeight-r.bottom-24)+'px'}
@@ -1002,7 +988,7 @@ def render(ctx):
     arch, arch_box = ctx.get("archive"), ""
     btn = 'type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="arch"'
     if arch:
-        data = dict(arch, lang=lang, t={"issue": mt["issue_short"], "you": mt["you"], "soon": mt["soon"]})
+        data = dict(arch, lang=lang, t={"issue": mt["issue_short"], "you": mt["you"]})
         blob = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")   # «</script>» внутри данных не закроет тег
         arch_box = (f'<div class="arch" id="arch" role="dialog" aria-label="{esc(mt["archive"])}" hidden>'
                     f'<div class="arch-h"><b>{esc(mt["archive"])}</b>'

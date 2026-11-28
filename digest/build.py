@@ -1003,7 +1003,7 @@ def build(lang, issue, outdir, fill=False, inline=False, web_url="#",
         "to_dark": t["to_dark"], "to_light": t["to_light"],
         "og_image": local_img(og_img, True) if (og_img and base_url and not inline) else None,
         "url": web_url if web_url.startswith("http") else None, "langs": langs,
-        "archive": {"issues": issues, "current": entry["date"], "months": t["months"],
+        "archive": {"issues": issues, "current": entry["date"],
                     "src": f"{SITE}/digest/issues.json"}, **mag})
     (outdir / "email.html").write_text(email, "utf-8")
     (outdir / "index.html").write_text(webpage, "utf-8")
