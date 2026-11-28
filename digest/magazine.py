@@ -433,7 +433,8 @@ html[data-theme="dark"] #theme .t-l{display:block}
 .ad-k{display:flex;align-items:center;gap:10px;font:700 10px/1.3 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:#a1a1a6}
 .ad-t{margin-top:8px;font:800 clamp(18px,1.4vw,22px)/1.15 var(--sans);letter-spacing:-.03em;color:#fff}
 .ad-p{margin:8px 0 0;font:400 13.5px/1.5 var(--sans);color:#b9b9c0}
-.ad .pill{display:flex;width:100%;margin-top:14px;font-size:14px;padding:13px 16px}
+.ad-b{container-type:inline-size}
+.ad .pill{display:flex;width:100%;margin-top:14px;padding:13px 14px;white-space:nowrap;font-size:13px;font-size:clamp(12px,calc((100cqi - 50px) / 15.8),15px)}
 .ad .pill:hover{box-shadow:0 12px 30px rgba(255,138,51,.35)}
 
 
@@ -739,7 +740,7 @@ html.js .ft-mark.rv.in span{opacity:1;transform:none}
 @media (max-width:1180px){
   .spread{grid-template-columns:minmax(0,8fr) minmax(0,4fr)}
   .spread>.col-lead{order:1;padding-left:0;border-left:0}
-  .spread>.col-news{order:2}
+  .spread>.col-news{order:2;padding:0 0 0 var(--colgap);border-left:1px solid var(--line)}
   .rail{order:3;grid-column:1/-1;display:block;border-left:0!important;border-top:1px solid var(--line);margin-top:28px;padding:28px 0 0!important}
   .player{width:100%;min-width:0}
   .lp-m{max-height:none}
@@ -789,7 +790,7 @@ html.js .ft-mark.rv.in span{opacity:1;transform:none}
 @media (max-width:560px){
   .ad{display:block}
   .ad-b{padding:16px 18px 20px}
-  .ad .pill{display:flex;width:100%}
+  .ad .pill{display:flex;width:100%;padding:13px 14px}
 }
 @media (max-width:480px){
   .nav{display:none}
@@ -987,14 +988,15 @@ def render(ctx):
     ticker = (f'<div class="ticker" aria-hidden="true"><div class="tk"><span>{tick}</span><span>{tick}</span></div></div>'
               if tick else "")
 
-    # первая полоса: реклама | видеожурнал (или главный материал) | новости
-    cols = [f'<div class="rail">{ait_card(ctx["ait"]) if ctx.get("ait") else ""}</div>']
+    # первая полоса: новости | видеожурнал (или главный материал) | реклама
+    cols = []
+    if "news" in by:
+        cols.append(f'<section class="col-news" id="news" data-spy>{news_col(by["news"]["title"], news)}</section>')
     if lead:
         body = (video_col(by[lead]["title"], ctx["video"], ctx["embed"], mt) if lead == "video"
                 else lead_col(by[lead]["title"], ctx[lead], mt))
         cols.append(f'<section class="col-lead" id="{lead}" data-spy>{body}</section>')
-    if "news" in by:
-        cols.append(f'<section class="col-news" id="news" data-spy>{news_col(by["news"]["title"], news)}</section>')
+    cols.append(f'<div class="rail">{ait_card(ctx["ait"]) if ctx.get("ait") else ""}</div>')
 
     # дальше разделы, у каждого своя вёрстка; Нейроний — в конце во всю ширину
     rest = []
