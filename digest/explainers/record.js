@@ -1,5 +1,5 @@
-// Запись анимаций сайтов без их текста (текст потом кладёт compose.html). Прячется весь текст сайта,
-// даже мелкие подписи на схемах (в ролике их всё равно не прочитать) — остаются фигуры и иконки, см. hide-text.js.
+// Запись анимаций сайтов без их текста (текст потом кладёт compose.html). Мелкий текст сайта прячется
+// (в ролике его не прочитать), значки и короткие подписи остаются — см. hide-text.js.
 // node record.js ait-ru | ait-en | nr | nr-gradient | nr-still   →  work/rec-<что>.webm + .json (время каждого слайда)
 //   ait-*       — слайды andre.technology;
 //   nr          — слайды neuronium.ai (живой свет фона — для MP4 на сайте);
@@ -17,6 +17,17 @@ const AIT_SLIDES = ['change', 'maturity', 'strategy', 'neuronium', 'training', '
 const NR_SLIDES = ['slide-hero', 'slide-context', 'slide-management', 'slide-cases'];
 const OFF = '{visibility:hidden!important;opacity:0!important}';
 const NR_TEXT = ['#slide-hero .hero__line', '#slide-hero .hero__bar', '.ctx__head', '.dept__text', '.cs__title', '.cs-all', '.kq-km'];
+// andre.technology: на схемах остаются значки и короткие подписи в одну строку (шаги и карточки ИИ-агентов), крупно
+const AIT_RULES = {
+  ru: [{ sel: '.rd-t b', map: { 'диагностик': 'Диагностика', 'план': 'Стратегия', 'сотрудник': 'ИИ-сотрудники', 'команд': 'Внедрение', 'бизнес': 'ИИ-бизнес' } },
+       { sel: '.mc span', map: { 'заявк': 'Заявки', 'вопрос': 'Поддержка', 'контент': 'Контент', 'платеж': 'Платежи', 'новичк': 'Онбординг',
+                                 'остатк': 'Склад', 'договор': 'Договоры', 'отчёт': 'Отчёты', 'доставк': 'Доставка' } }],
+  en: [{ sel: '.rd-t b', map: { 'assessment': 'Assessment', 'playbook': 'Strategy', 'employees': 'AI employees', 'team': 'Adoption', 'business': 'AI business' } },
+       { sel: '.mc span', map: { 'leads': 'Leads', 'questions': 'Support', 'content': 'Content', 'payments': 'Payments', 'newcomers': 'Onboarding',
+                                 'stock': 'Stock', 'contracts': 'Contracts', 'reports': 'Reports', 'deliveries': 'Deliveries' } }],
+};
+const AIT_CSS = '.rd-t b{font-size:32px!important;line-height:1!important;white-space:nowrap!important;letter-spacing:-.01em!important}' +
+  '.rd-t em{display:none!important}#radar .ri{font-size:22px!important}.mc span{font-size:24px!important;line-height:1.1!important;white-space:nowrap!important}';
 const freezeCss = src => `.light-field__canvas{visibility:hidden!important} .light-field{background:#0c090d url(${src}) center/cover no-repeat!important}`;
 
 async function lightSnapshots(browser) {
@@ -53,7 +64,8 @@ async function lightSnapshots(browser) {
       if (document.documentElement) add(); else document.addEventListener('DOMContentLoaded', add);
     }, freezeCss(snaps['slide-hero']));
   }
-  await ctx.addInitScript(hideText, what.startsWith('ait-') ? '' : '.hero__word');  // NEURONIUM на первом слайде — крупный, оставляем
+  await ctx.addInitScript(hideText, what.startsWith('ait-') ? { rules: AIT_RULES[what.slice(4)], css: AIT_CSS }
+    : { keep: '.hero__word' });  // NEURONIUM на первом слайде — крупный, оставляем
   const page = await ctx.newPage();
   const t0 = Date.now();
   const log = [];

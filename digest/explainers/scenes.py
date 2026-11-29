@@ -12,9 +12,6 @@ HERE = Path(__file__).resolve().parent
 WORK = HERE / "work"
 FPS = 24
 counts = json.loads((WORK / "frames.json").read_text())["counts"]
-# значки шагов (Lucide, лицензия ISC): над заголовком сцены в роликах ИИ-трансформации
-ICONS = json.loads((HERE / "icons.json").read_text())
-AIT_ICON = {"change": "route", "maturity": "gauge", "strategy": "map", "neuronium": "cpu", "training": "rocket", "cases": "trending-up"}
 
 GLUE = {"ru": "в во с со к ко и о об у а но по на от до из за не ни для под над без при про".split(),
         "en": "a an the to of in on with for".split()}
@@ -64,9 +61,9 @@ AIT = {
 
 # Вертикальный ролик 720×900 для узкой колонки газеты: сверху — схема сайта крупным планом
 # (crop — окно кадра записи 1280×720: x, y, ширина), снизу — только крупный заголовок.
-AIT_V_CROP = {"change": [361, 157, 651], "maturity": [541, 262, 499], "strategy": [543, 182, 568],
+AIT_V_CROP = {"change": [524, 145, 672], "maturity": [452, 185, 582], "strategy": [543, 182, 568],
               "neuronium": [560, 158, 620], "training": [534, 182, 568], "cases": [540, 170, 600]}
-AIT_V_CROP_EN = {"maturity": [489, 262, 499], "neuronium": [495, 158, 620]}   # у английской страницы схемы чуть левее
+AIT_V_CROP_EN = {"maturity": [407, 185, 582], "neuronium": [495, 158, 620]}   # у английской страницы схемы чуть левее
 AIT_V = {
     "ru": [
         ("change", 1.2, 'От <b class="pv">ИИ-диагностики</b> к <b class="go">новой ИИ-компании</b>'),
@@ -118,13 +115,11 @@ def save(name, cfg):
 
 for lang in ("ru", "en"):
     save(f"ait-{lang}", {"theme": "ait", "fps": FPS, "logo": "ait-logo.png", "scenes": [
-        scene(f"at-{lang}/{sid}", hold, lang, layout=dict(left=56, width=500 if sid == "change" else 440),
-              icon=ICONS[AIT_ICON[sid]], iconGo=sid == "cases", **kw)
+        scene(f"at-{lang}/{sid}", hold, lang, layout=dict(left=56, width=500 if sid == "change" else 440), **kw)
         for sid, hold, kw in AIT[lang]]})
     for variant in ("nr", "nrs"):  # nr — живой свет фона (MP4), nrs — неподвижный (GIF)
         save(f"{variant}-{lang}", {"theme": "nr", "fps": FPS, "scenes": [
             scene(f"{variant}/{sid}", hold, lang, layout=NR_LAYOUT[sid], **dict(kw)) for sid, hold, kw in NR[lang]]})
     save(f"ait-vert-{lang}", {"compose": "compose-vertical.html", "size": [720, 900], "fps": FPS, "logo": "ait-logo.png",
-                              "scenes": [scene(f"ath-{lang}/{sid}", hold, lang, crop=(lang == "en" and AIT_V_CROP_EN.get(sid)) or AIT_V_CROP[sid], title=title,
-                                               icon=ICONS[AIT_ICON[sid]], iconGo=sid == "cases")
+                              "scenes": [scene(f"ath-{lang}/{sid}", hold, lang, crop=(lang == "en" and AIT_V_CROP_EN.get(sid)) or AIT_V_CROP[sid], title=title)
                                          for sid, hold, title in AIT_V[lang]]})
