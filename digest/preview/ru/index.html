@@ -21,7 +21,7 @@
 html[data-theme="dark"]{--bg:#0a0a0b;--ink:#f5f5f7;--text:#ececf0;--body:#c7c7cc;--muted:#8e8e93;--dim:#636366;--line:#2c2c2f;
   --soft:#161618;--hdr:rgba(10,10,11,.9);--ghost:#18181a;color-scheme:dark}
 *,*::before,*::after{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:calc(var(--top) + 12px);-webkit-text-size-adjust:100%;overflow-x:hidden;overflow-x:clip}
+html{scroll-behavior:smooth;scroll-padding-top:12px;-webkit-text-size-adjust:100%;overflow-x:hidden;overflow-x:clip}
 main{overflow-x:clip}   /* то, что во время анимации выходит за край (страница в Академии), не даёт листать вбок */
 body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;
   transition:background-color .5s var(--ease),color .5s var(--ease)}
@@ -54,8 +54,7 @@ h3 a:hover,.now-t:hover{background-size:100% 1.5px}
 .pill:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(160,113,255,.35)}
 
 /* шапка сайта */
-.top{position:sticky;top:0;z-index:50;background:var(--hdr);-webkit-backdrop-filter:saturate(180%) blur(14px);backdrop-filter:saturate(180%) blur(14px);
-  border-bottom:1px solid var(--line);transition:background-color .5s var(--ease)}
+.top{position:relative;z-index:50;background:var(--bg);border-bottom:1px solid var(--line);transition:background-color .5s var(--ease)}   /* шапка не едет за страницей */
 .top-in{height:var(--top);display:flex;align-items:center;gap:24px}
 .brand{display:flex;align-items:center;gap:12px;color:var(--ink);flex:none}
 .mk{width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:700 14px/1 var(--mono);
@@ -115,8 +114,6 @@ a.arch-i:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
 #theme .t-l{display:none}
 html[data-theme="dark"] #theme .t-d{display:none}
 html[data-theme="dark"] #theme .t-l{display:block}
-.prog{position:absolute;left:0;right:0;bottom:-1px;height:2px;pointer-events:none}
-.prog i{display:block;height:100%;background:var(--ink);transform-origin:0 50%;transform:scaleX(0)}
 
 /* первая полоса: шапка газеты */
 .iss{position:relative;display:flex;justify-content:space-between;gap:16px;padding:10px 0;margin-top:14px;
@@ -472,27 +469,23 @@ html.js .lb-f.rv.in .tok,html.js .lb-c.rv.in .tok{animation:tok .7s ease-out cal
 html.js .lb-f.rv:not(.in) .cta,html.js .lb-c.rv:not(.in) .cta{opacity:0}
 html.js .lb-f.rv.in .cta,html.js .lb-c.rv.in .cta{animation:rise .7s var(--ease) calc(var(--d,0s) + 1s) backwards}
 
-/* академия: обложка и уроки перелистываются, как страницы книги, — от корешка слева, с тенью по сгибу
-   и лёгким «шлепком» в конце; уроки идут по программе */
-/* урок — страница: перелистывается целиком от корешка слева (у главного урока — правая страница разворота),
-   по странице бежит тень сгиба; буквы заголовка и слова текста проявляются, как от света */
-.ac-i .pg,.ac-fb{position:relative;background:var(--bg)}
-.ac-i .pg::after,.ac-fb::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;
-  background:linear-gradient(90deg,rgba(0,0,0,.5),rgba(0,0,0,.14) 42%,rgba(255,255,255,.1) 74%,rgba(0,0,0,.06))}
-@keyframes leaf{0%{transform:perspective(2200px) rotateY(-90deg);box-shadow:40px 10px 60px rgba(0,0,0,.3)}
-  60%{transform:perspective(2200px) rotateY(5deg)}80%{transform:perspective(2200px) rotateY(-1.5deg)}
-  100%{transform:perspective(2200px) rotateY(0);box-shadow:0 0 0 rgba(0,0,0,0)}}
-@keyframes leafshade{0%{opacity:1}55%{opacity:.3}100%{opacity:0}}
+/* академия — как альбом: лист бумаги переворачивается от корешка слева и открывает урок под ним;
+   картинка и текст стоят на месте, на открывшейся странице на миг лежит тень листа;
+   буквы заголовка и слова текста проявляются, как от света; уроки открываются друг за другом */
+.ac-f,.ac-i .pg{position:relative}
+.ac-f::before,.ac-i .pg::before{content:"";position:absolute;inset:-2px;z-index:4;pointer-events:none;display:none;
+  background:linear-gradient(90deg,rgba(0,0,0,.08),rgba(0,0,0,0) 9%,rgba(0,0,0,0) 90%,rgba(0,0,0,.05)),var(--bg);
+  box-shadow:inset 0 0 0 1px var(--line);transform-origin:0 50%;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.ac-f::after,.ac-i .pg::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;
+  background:linear-gradient(90deg,rgba(0,0,0,.42),rgba(0,0,0,.12) 35%,rgba(0,0,0,0) 72%)}
+@keyframes turn{0%{transform:perspective(2600px) rotateY(0);filter:brightness(1)}
+  45%{filter:brightness(.86)}100%{transform:perspective(2600px) rotateY(-180deg);filter:brightness(.78)}}
+@keyframes turnshade{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
 html.js .ac-f.rv,html.js .ac-i.rv{opacity:1;transform:none}
-html.js .ac-f.rv .media{clip-path:none;transition:opacity .9s ease var(--d,0s)}
-html.js .ac-f.rv:not(.in) .media{opacity:0}
-html.js .ac-i.rv .media{clip-path:none;transition:none}
-html.js .ac-i.rv .pg,html.js .ac-f.rv .ac-fb{transform-origin:0 50%}
-html.js .ac-i.rv:not(.in) .pg,html.js .ac-f.rv:not(.in) .ac-fb{transform:perspective(2200px) rotateY(-90deg)}
-html.js .ac-i.rv.in .pg{animation:leaf 1.6s cubic-bezier(.5,.05,.3,1) var(--d,0s) both}
-html.js .ac-f.rv.in .ac-fb{animation:leaf 1.6s cubic-bezier(.5,.05,.3,1) calc(var(--d,0s) + .3s) both}
-html.js .ac-i.rv.in .pg::after{animation:leafshade 1.6s ease-in var(--d,0s) both}
-html.js .ac-f.rv.in .ac-fb::after{animation:leafshade 1.6s ease-in calc(var(--d,0s) + .3s) both}
+html.js .ac-f.rv .media,html.js .ac-i.rv .media{clip-path:none;transition:none}
+html.js .ac-f.rv::before,html.js .ac-i.rv .pg::before{display:block}
+html.js .ac-f.rv.in::before,html.js .ac-i.rv.in .pg::before{animation:turn 1.3s cubic-bezier(.45,.05,.3,1) var(--d,0s) both}
+html.js .ac-f.rv.in::after,html.js .ac-i.rv.in .pg::after{animation:turnshade 1.3s ease-out var(--d,0s) both}
 html.js .ac-f.rv:not(.in) .lt,html.js .ac-i.rv:not(.in) .lt,html.js .ac-f.rv:not(.in) .lw,html.js .ac-i.rv:not(.in) .lw{opacity:0}
 html.js .ac-f.rv.in .lt,html.js .ac-i.rv.in .lt{animation:lux 1.3s ease-out calc(var(--d,0s) + .8s + var(--i) * 24ms) backwards}
 html.js .ac-f.rv.in .lw,html.js .ac-i.rv.in .lw{animation:luxw 1.1s ease-out calc(var(--d,0s) + 1.15s + var(--i) * 11ms) backwards}
@@ -619,7 +612,7 @@ html.js .ft-mark.rv.in span{opacity:1;transform:none}
 <div class="tools"><nav class="lang" aria-label="Язык"><span class="on" aria-current="true">RU</span><span class="sep" aria-hidden="true">|</span><a href="https://dataist.ai/digest/preview/en/" hreflang="en" lang="en" data-lang="en">EN</a></nav>
 <button id="theme" type="button" data-dark="Тёмная тема" data-light="Светлая тема" aria-label="Тёмная тема">
 <span class="t-d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span><span class="t-l"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></span></button></div></div>
-<div class="prog" aria-hidden="true"><i></i></div></header>
+</header>
 
 <main id="main">
 <div class="wrap front" id="top">
@@ -778,9 +771,8 @@ if(window.name==='dataist-bundle')document.addEventListener('click',function(e){
   var id=a.getAttribute('href').slice(1),t=id?document.getElementById(id):null;e.preventDefault();
   if(t)t.scrollIntoView({behavior:reduce?'auto':'smooth'});else window.scrollTo({top:0,behavior:reduce?'auto':'smooth'})});
 if(document.fonts&&document.fonts.ready){var done=false;document.fonts.ready.then(function(){if(!done){done=true;go()}});setTimeout(function(){if(!done){done=true;go()}},900)}else go();
-var bar=document.querySelector('.prog i'),ticking=false;
-function onScroll(){ticking=false;var y=window.scrollY||0,h=d.scrollHeight-innerHeight;
-  bar.style.transform='scaleX('+(h>0?Math.min(1,y/h):0)+')';
+var ticking=false;
+function onScroll(){ticking=false;var y=window.scrollY||0;
   if(y<160)document.querySelectorAll('.nav a.on').forEach(function(a){a.classList.remove('on')});}
 addEventListener('scroll',function(){if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});onScroll();
 // ленты карточек со стрелками
@@ -830,6 +822,7 @@ function typer(el,delay,cps){var nodes=[],w=document.createTreeWalker(el,NodeFil
       if(caret.parentNode)caret.parentNode.removeChild(caret)})},delay);
   return total/cps*1000}
 function textFx(el){if(!FX)return;var dl=(parseFloat(el.style.getPropertyValue('--d'))||0)*1000;
+  if(el.matches('.ac-i')){dl*=3;el.style.setProperty('--d',(dl/1000).toFixed(2)+'s')}   // уроки альбома открываются друг за другом
   if(el.matches('.lb-f,.lb-c')){var h=el.querySelector('.lb-ft,.lb-t');if(h)decode(h,dl+500,1000)}
   else if(el.matches('.au-lead')){var t=el.querySelector('.au-lt'),x=el.querySelector('.au-tx'),dt=t?typer(t,dl+450,36):0;
     el.style.setProperty('--dc',((450+dt+150)/1000).toFixed(2)+'s');if(x)typer(x,dl+450+dt+450,Math.max(90,x.textContent.length/2.6))}
