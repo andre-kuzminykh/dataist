@@ -18,6 +18,13 @@
     text-shadow:0 0 14px rgba(255,255,255,.28),0 0 30px rgba(160,113,255,.3)}
   .pv{color:#b48cff;text-shadow:0 0 16px rgba(160,113,255,.85),0 0 34px rgba(160,113,255,.45)}
   .go{color:#ff8a33;text-shadow:0 0 16px rgba(255,138,51,.8),0 0 34px rgba(255,138,51,.4)}
+  #cap .ic{width:70px;height:70px;border-radius:50%;display:grid;place-items:center;margin-bottom:24px;will-change:opacity,transform;
+    background:radial-gradient(circle at 32% 28%,rgba(160,113,255,.42),rgba(12,10,18,.92) 72%);
+    box-shadow:0 0 0 2px rgba(180,140,255,.9),0 0 28px rgba(160,113,255,.6),inset 0 0 18px rgba(160,113,255,.3)}
+  #cap .ic svg{width:34px;height:34px;fill:none;stroke:#efe6ff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px rgba(180,140,255,.95))}
+  #cap .ic.go{background:radial-gradient(circle at 32% 28%,rgba(255,138,51,.42),rgba(18,12,8,.92) 72%);
+    box-shadow:0 0 0 2px rgba(255,160,90,.9),0 0 28px rgba(255,138,51,.6),inset 0 0 18px rgba(255,138,51,.3)}
+  #cap .ic.go svg{stroke:#fff1e4;filter:drop-shadow(0 0 6px rgba(255,150,70,.95))}
   #prog{position:absolute;left:40px;right:40px;bottom:36px;display:flex;gap:8px}
   #prog i{flex:1;height:5px;border-radius:3px;overflow:hidden;position:relative;background:rgba(255,255,255,.12)}
   #prog i b{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#a071ff,#ff8a33)}
@@ -55,8 +62,9 @@ window.setup = cfg => {
   return total;
 };
 
+const icon = s => s.icon ? `<div class="ic${s.iconGo ? ' go' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true">${s.icon}</svg></div>` : '';
 function build(i) {
-  document.getElementById('cap').innerHTML = `<div class="title">${splitWords(CFG.scenes[i].title)}</div>`;
+  document.getElementById('cap').innerHTML = icon(CFG.scenes[i]) + `<div class="title">${splitWords(CFG.scenes[i].title)}</div>`;
   built = i;
 }
 
@@ -83,8 +91,10 @@ window.render = async t => {
     prev.style.opacity = 1 - ease(lt / 0.35);
   } else prev.style.opacity = 0;
   const out = Math.min(1, Math.max(0, (s.dur - lt) / 0.28));
+  const ic = document.querySelector('#cap .ic');
+  if (ic) { const p = ease((lt - 0.02) / 0.55); ic.style.opacity = p * out; ic.style.transform = `scale(${0.55 + 0.45 * p}) rotate(${(1 - p) * -40}deg)`; }
   const words = [...document.querySelectorAll('#cap .w')];
-  words.forEach((w, n) => { const a = 0.1 + n * 0.08; const p = ease((lt - a) / 0.45); w.style.opacity = p * out;
+  words.forEach((w, n) => { const a = (ic ? 0.3 : 0.1) + n * 0.08; const p = ease((lt - a) / 0.45); w.style.opacity = p * out;
     w.style.transform = `translateY(${(1 - p) * 20}px)`; w.style.filter = `blur(${(1 - p) * 6}px)`; });
   document.querySelectorAll('#prog b').forEach((b, n) => { b.style.width = n < i ? '100%' : n > i ? '0%' : `${Math.min(100, lt / s.dur * 100)}%`; });
 };

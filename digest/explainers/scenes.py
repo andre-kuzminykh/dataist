@@ -12,6 +12,9 @@ HERE = Path(__file__).resolve().parent
 WORK = HERE / "work"
 FPS = 24
 counts = json.loads((WORK / "frames.json").read_text())["counts"]
+# значки шагов (Lucide, лицензия ISC): над заголовком сцены в роликах ИИ-трансформации
+ICONS = json.loads((HERE / "icons.json").read_text())
+AIT_ICON = {"change": "route", "maturity": "gauge", "strategy": "map", "neuronium": "cpu", "training": "rocket", "cases": "trending-up"}
 
 GLUE = {"ru": "в во с со к ко и о об у а но по на от до из за не ни для под над без при про".split(),
         "en": "a an the to of in on with for".split()}
@@ -46,7 +49,7 @@ AIT = {
         ("maturity", 0.9, dict(title='Насколько ваш <b class="go">бизнес</b> <b class="pv">готов к ИИ</b>')),
         ("strategy", 1.0, dict(title='Ваш <b class="go">бизнес</b>, перестроенный под <b class="pv">ИИ</b>')),
         ("neuronium", 0.9, dict(title='<b class="pv">Нейроний</b> — операционная система на базе <b class="go">ИИ</b>')),
-        ("training", 0.9, dict(title='Обучаем <b class="go">людей</b>, которых <b class="pv">ИИ</b> не заменит')),
+        ("training", 0.9, dict(title='Внедряем <b class="pv">ИИ</b> в ваш <b class="go">бизнес</b>')),
         ("cases", 1.0, dict(title='От <b class="pv">ИИ-стратегии</b> к результатам <b class="go">бизнеса</b>')),
     ],
     "en": [
@@ -54,7 +57,7 @@ AIT = {
         ("maturity", 0.9, dict(title='How <b class="pv">AI-ready</b> is your <b class="go">business</b>')),
         ("strategy", 1.0, dict(title='Your <b class="go">business</b> redesigned for <b class="pv">AI</b>')),
         ("neuronium", 0.9, dict(title='<b class="pv">Neuronium</b> — AI operating system for your <b class="go">business</b>')),
-        ("training", 0.9, dict(title='We train <b class="go">humans</b> <b class="pv">AI</b> can’t replace')),
+        ("training", 0.9, dict(title='We implement <b class="pv">AI</b> in your <b class="go">business</b>')),
         ("cases", 1.0, dict(title='From <b class="pv">AI strategy</b> to <b class="go">business</b> results')),
     ],
 }
@@ -70,7 +73,7 @@ AIT_V = {
         ("maturity", 1.2, 'Насколько бизнес <b class="pv">готов к ИИ</b>'),
         ("strategy", 1.2, 'Бизнес, перестроенный <b class="pv">под ИИ</b>'),
         ("neuronium", 1.2, '<b class="pv">Нейроний</b> — операционная система на базе ИИ'),
-        ("training", 1.2, 'Обучаем людей, которых <b class="pv">ИИ не заменит</b>'),
+        ("training", 1.2, 'Внедряем <b class="pv">ИИ</b> в ваш бизнес'),
         ("cases", 1.5, 'От ИИ-стратегии к <b class="go">результатам бизнеса</b>'),
     ],
     "en": [
@@ -78,7 +81,7 @@ AIT_V = {
         ("maturity", 1.2, 'How <b class="pv">AI-ready</b> is your business'),
         ("strategy", 1.2, 'Your business <b class="pv">redesigned for AI</b>'),
         ("neuronium", 1.2, '<b class="pv">Neuronium</b> — AI operating system'),
-        ("training", 1.2, 'We train humans<br><b class="pv">AI can’t replace</b>'),
+        ("training", 1.2, 'We implement <b class="pv">AI</b><br>in your business'),
         ("cases", 1.5, 'From AI strategy to <b class="go">business results</b>'),
     ],
 }
@@ -115,11 +118,13 @@ def save(name, cfg):
 
 for lang in ("ru", "en"):
     save(f"ait-{lang}", {"theme": "ait", "fps": FPS, "logo": "ait-logo.png", "scenes": [
-        scene(f"at-{lang}/{sid}", hold, lang, layout=dict(left=56, width=500 if sid == "change" else 440), **kw)
+        scene(f"at-{lang}/{sid}", hold, lang, layout=dict(left=56, width=500 if sid == "change" else 440),
+              icon=ICONS[AIT_ICON[sid]], iconGo=sid == "cases", **kw)
         for sid, hold, kw in AIT[lang]]})
     for variant in ("nr", "nrs"):  # nr — живой свет фона (MP4), nrs — неподвижный (GIF)
         save(f"{variant}-{lang}", {"theme": "nr", "fps": FPS, "scenes": [
             scene(f"{variant}/{sid}", hold, lang, layout=NR_LAYOUT[sid], **dict(kw)) for sid, hold, kw in NR[lang]]})
     save(f"ait-vert-{lang}", {"compose": "compose-vertical.html", "size": [720, 900], "fps": FPS, "logo": "ait-logo.png",
-                              "scenes": [scene(f"ath-{lang}/{sid}", hold, lang, crop=(lang == "en" and AIT_V_CROP_EN.get(sid)) or AIT_V_CROP[sid], title=title)
+                              "scenes": [scene(f"ath-{lang}/{sid}", hold, lang, crop=(lang == "en" and AIT_V_CROP_EN.get(sid)) or AIT_V_CROP[sid], title=title,
+                                               icon=ICONS[AIT_ICON[sid]], iconGo=sid == "cases")
                                          for sid, hold, title in AIT_V[lang]]})
