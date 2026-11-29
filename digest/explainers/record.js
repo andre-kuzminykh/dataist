@@ -27,7 +27,11 @@ const AIT_RULES = {
                                  'stock': 'Stock', 'contracts': 'Contracts', 'reports': 'Reports', 'deliveries': 'Deliveries' } }],
 };
 const AIT_CSS = '.rd-t b{font-size:32px!important;line-height:1!important;white-space:nowrap!important;letter-spacing:-.01em!important}' +
-  '.rd-t em{display:none!important}#radar .ri{font-size:22px!important}.mc span{font-size:24px!important;line-height:1.1!important;white-space:nowrap!important}';
+  '.rd-t em{display:none!important}#radar .ri{font-size:22px!important}' +
+  // значки радара появляются по очереди, когда открывается слайд (на сайте они стоят сразу)
+  '#radar text.rl{opacity:0;transform-box:fill-box;transform-origin:center}' +
+  '#radar.vt-go text.rl{animation:vtpop .55s cubic-bezier(.3,1.6,.5,1) both}' +
+  '@keyframes vtpop{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:none}}.mc span{font-size:24px!important;line-height:1.1!important;white-space:nowrap!important}';
 const freezeCss = src => `.light-field__canvas{visibility:hidden!important} .light-field{background:#0c090d url(${src}) center/cover no-repeat!important}`;
 
 async function lightSnapshots(browser) {
@@ -76,7 +80,12 @@ async function lightSnapshots(browser) {
     await page.addStyleTag({ content: '.hdr,.progress,#ring,.tip,.bcap,.caption,.speaker,#head,#msg-btn,.probe{visibility:hidden!important}' });
     await page.evaluate(() => document.querySelectorAll('.slide h2, .slide h1').forEach(h => { (h.closest('.cases-h') || h.parentElement).style.visibility = 'hidden'; }));
     for (const id of AIT_SLIDES) {
-      await page.evaluate(i => document.querySelector(`[data-go="${i}"]`).click(), id);
+      await page.evaluate(i => {
+        document.querySelector(`[data-go="${i}"]`).click();
+        const r = document.getElementById('radar');
+        if (r && i === 'maturity') { r.classList.remove('vt-go'); void r.getBoundingClientRect();
+          r.querySelectorAll('text.rl').forEach((t, k) => { t.style.animationDelay = (0.35 + k * 0.16) + 's'; }); r.classList.add('vt-go'); }
+      }, id);
       log.push({ id, t: (Date.now() - t0) / 1000 });
       await page.waitForTimeout(HOLD);
     }

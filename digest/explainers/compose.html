@@ -52,14 +52,15 @@ let CFG = null, built = -1, starts = [], total = 0;
 const ease = x => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
 
 function splitWords(html) {
+  // слова — отдельными span (для появления по словам); <br> — перенос строки, в том числе внутри <b>
   const tpl = document.createElement('template'); tpl.innerHTML = html;
   const out = [];
-  tpl.content.childNodes.forEach(n => {
+  const walk = (nodes, cls) => nodes.forEach(n => {
     if (n.nodeName === 'BR') { out.push({ br: true }); return; }
-    const cls = n.nodeType === 1 ? n.className : '';
-    const txt = n.textContent;
-    txt.split(/([ \t\n]+)/).forEach(part => { if (part) out.push({ t: part, cls, space: /^[ \t\n]+$/.test(part) }); });
+    if (n.nodeType === 1) { walk([...n.childNodes], n.className || cls); return; }
+    n.textContent.split(/([ \t\n]+)/).forEach(part => { if (part) out.push({ t: part, cls, space: /^[ \t\n]+$/.test(part) }); });
   });
+  walk([...tpl.content.childNodes], '');
   return out.map(p => p.br ? '<br>' : p.space ? p.t : `<span class="w ${p.cls}">${p.t.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</span>`).join('');
 }
 

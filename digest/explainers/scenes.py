@@ -40,24 +40,25 @@ def scene(dir_key, hold, lang, **kw):
 
 # Только крупные заголовки: подписи-«кикеры», подзаголовки, адреса и кнопки в ролике не читаются —
 # кнопка стоит рядом с роликом, на странице.
-AIT = {
+AIT = {   # переносы строк — вручную: предлоги не висят в конце строки, слова одной мысли — вместе
     "ru": [
-        ("change", 0.9, dict(title='От <b class="pv">ИИ-диагностики</b> бизнеса к <b class="go">новой ИИ-компании</b>')),
-        ("maturity", 0.9, dict(title='Насколько ваш <b class="go">бизнес</b> <b class="pv">готов к ИИ</b>')),
-        ("strategy", 1.0, dict(title='Ваш <b class="go">бизнес</b>, перестроенный под <b class="pv">ИИ</b>')),
-        ("neuronium", 0.9, dict(title='<b class="pv">Нейроний</b> — операционная система на базе <b class="go">ИИ</b>')),
-        ("training", 0.9, dict(title='Внедряем <b class="pv">ИИ</b> в ваш <b class="go">бизнес</b>')),
-        ("cases", 1.0, dict(title='От <b class="pv">ИИ-стратегии</b> к результатам <b class="go">бизнеса</b>')),
+        ("change", 0.9, dict(title='От <b class="pv">ИИ-диагностики</b><br>бизнеса к <b class="go">новой<br>ИИ-компании</b>')),
+        ("maturity", 0.9, dict(title='Насколько ваш<br><b class="go">бизнес</b> <b class="pv">готов<br>к ИИ</b>')),
+        ("strategy", 1.0, dict(title='Ваш <b class="go">бизнес</b>,<br>перестроенный<br>под <b class="pv">ИИ</b>')),
+        ("neuronium", 0.9, dict(title='<b class="pv">Нейроний</b> —<br>операционная<br>система<br>на базе <b class="go">ИИ</b>')),
+        ("training", 0.9, dict(title='Внедряем <b class="pv">ИИ</b><br>в ваш <b class="go">бизнес</b>')),
+        ("cases", 1.0, dict(title='От <b class="pv">ИИ-стратегии</b><br>к <b class="go">бизнес-результатам</b>')),
     ],
     "en": [
-        ("change", 0.9, dict(title='From an <b class="pv">AI assessment</b> to a <b class="go">new AI company</b>')),
-        ("maturity", 0.9, dict(title='How <b class="pv">AI-ready</b> is your <b class="go">business</b>')),
-        ("strategy", 1.0, dict(title='Your <b class="go">business</b> redesigned for <b class="pv">AI</b>')),
-        ("neuronium", 0.9, dict(title='<b class="pv">Neuronium</b> — AI operating system for your <b class="go">business</b>')),
-        ("training", 0.9, dict(title='We implement <b class="pv">AI</b> in your <b class="go">business</b>')),
-        ("cases", 1.0, dict(title='From <b class="pv">AI strategy</b> to <b class="go">business</b> results')),
+        ("change", 0.9, dict(title='From an <b class="pv">AI<br>assessment</b> to a<br><b class="go">new AI company</b>')),
+        ("maturity", 0.9, dict(title='How <b class="pv">AI-ready</b><br>is your <b class="go">business</b>')),
+        ("strategy", 1.0, dict(title='Your <b class="go">business</b><br>redesigned<br>for <b class="pv">AI</b>')),
+        ("neuronium", 0.9, dict(title='<b class="pv">Neuronium</b> —<br>AI operating<br>system for your<br><b class="go">business</b>')),
+        ("training", 0.9, dict(title='We implement <b class="pv">AI</b><br>in your <b class="go">business</b>')),
+        ("cases", 1.0, dict(title='From <b class="pv">AI strategy</b><br>to <b class="go">business results</b>')),
     ],
 }
+AIT_LAYOUT = {"change": dict(width=500), "cases": dict(width=490, size=40)}
 
 # Вертикальный ролик 720×900 для узкой колонки газеты: сверху — схема сайта крупным планом
 # (crop — окно кадра записи 1280×720: x, y, ширина), снизу — только крупный заголовок.
@@ -66,20 +67,20 @@ AIT_V_CROP = {"change": [524, 145, 672], "maturity": [452, 185, 582], "strategy"
 AIT_V_CROP_EN = {"maturity": [407, 185, 582], "neuronium": [495, 158, 620]}   # у английской страницы схемы чуть левее
 AIT_V = {
     "ru": [
-        ("change", 1.2, 'От <b class="pv">ИИ-диагностики</b> к <b class="go">новой ИИ-компании</b>'),
-        ("maturity", 1.2, 'Насколько бизнес <b class="pv">готов к ИИ</b>'),
-        ("strategy", 1.2, 'Бизнес, перестроенный <b class="pv">под ИИ</b>'),
-        ("neuronium", 1.2, '<b class="pv">Нейроний</b> — операционная система на базе ИИ'),
-        ("training", 1.2, 'Внедряем <b class="pv">ИИ</b> в ваш бизнес'),
-        ("cases", 1.5, 'От ИИ-стратегии к <b class="go">результатам бизнеса</b>'),
+        ("change", 1.2, 'От <b class="pv">ИИ-диагностики</b><br>к <b class="go">новой ИИ-компании</b>'),
+        ("maturity", 1.2, 'Насколько бизнес<br><b class="pv">готов к ИИ</b>'),
+        ("strategy", 1.2, 'Бизнес,<br>перестроенный <b class="pv">под ИИ</b>'),
+        ("neuronium", 1.2, '<b class="pv">Нейроний</b> —<br>операционная система<br>на базе ИИ'),
+        ("training", 1.2, 'Внедряем <b class="pv">ИИ</b><br>в ваш бизнес'),
+        ("cases", 1.5, 'От ИИ-стратегии<br>к <b class="go">бизнес-результатам</b>'),
     ],
     "en": [
         ("change", 1.2, 'From <b class="pv">AI assessment</b><br>to <b class="go">a new AI company</b>'),
-        ("maturity", 1.2, 'How <b class="pv">AI-ready</b> is your business'),
-        ("strategy", 1.2, 'Your business <b class="pv">redesigned for AI</b>'),
-        ("neuronium", 1.2, '<b class="pv">Neuronium</b> — AI operating system'),
+        ("maturity", 1.2, 'How <b class="pv">AI-ready</b><br>is your business'),
+        ("strategy", 1.2, 'Your business<br><b class="pv">redesigned for AI</b>'),
+        ("neuronium", 1.2, '<b class="pv">Neuronium</b> —<br>AI operating system'),
         ("training", 1.2, 'We implement <b class="pv">AI</b><br>in your business'),
-        ("cases", 1.5, 'From AI strategy to <b class="go">business results</b>'),
+        ("cases", 1.5, 'From AI strategy<br>to <b class="go">business results</b>'),
     ],
 }
 
@@ -115,7 +116,7 @@ def save(name, cfg):
 
 for lang in ("ru", "en"):
     save(f"ait-{lang}", {"theme": "ait", "fps": FPS, "logo": "ait-logo.png", "scenes": [
-        scene(f"at-{lang}/{sid}", hold, lang, layout=dict(left=56, width=500 if sid == "change" else 440), **kw)
+        scene(f"at-{lang}/{sid}", hold, lang, layout={"left": 56, "width": 440, **AIT_LAYOUT.get(sid, {})}, **kw)
         for sid, hold, kw in AIT[lang]]})
     for variant in ("nr", "nrs"):  # nr — живой свет фона (MP4), nrs — неподвижный (GIF)
         save(f"{variant}-{lang}", {"theme": "nr", "fps": FPS, "scenes": [
