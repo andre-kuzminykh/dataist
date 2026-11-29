@@ -212,11 +212,11 @@ def academy_sec(title, items, mt):
     """Академия: главный урок и программа — уроки списком в две колонки."""
     a, rest = items[0], items[1:]
     lessons = "".join(f'''<article class="ac-i rv"><div class="pg">{media(x["url"], x.get("img"), x["title"])}
-<div><h3 class="ac-t"><a {ext(x["url"])}>{esc(x["title"])}</a></h3>
+<div><h3 class="ac-t"><a {ext(x["url"])}><span class="hl">{esc(x["title"])}</span></a></h3>
 {paras(x["paras"], "ac-p")}{cta(x["url"], x["cta"])}</div></div></article>''' for x in rest)
     return f'''<section class="wrap sec" id="edu" data-spy>{sec_head(title, f'<span class="sh-ic">{CAP}</span>')}
 <article class="ac-f rv">{media(a["url"], a.get("img"), a["title"])}
-<div class="ac-fb"><h3 class="ac-ft"><a {ext(a["url"])}>{esc(a["title"])}</a></h3>
+<div class="ac-fb"><h3 class="ac-ft"><a {ext(a["url"])}><span class="hl">{esc(a["title"])}</span></a></h3>
 {paras(a["paras"], "ac-p")}{cta(a["url"], a["cta"])}</div></article>
 {f'<div class="ac-l">{lessons}</div>' if lessons else ''}</section>'''
 
@@ -494,11 +494,11 @@ html[data-theme="dark"] #theme .t-l{display:block}
 
 /* Нейроний — реклама во всю ширину */
 .band{position:relative;overflow:hidden;background:#07060a;color:#fff;padding:clamp(56px,6vw,96px) 0;margin-top:clamp(64px,7vw,112px)}
-.glow{position:absolute;inset:-20%;filter:blur(70px);opacity:.75;pointer-events:none}
-.glow i{position:absolute;border-radius:50%;mix-blend-mode:screen;animation:drift 18s ease-in-out infinite alternate}
-.glow i:nth-child(1){width:46%;height:60%;left:6%;top:12%;background:#6d28d9;animation-duration:19s}
-.glow i:nth-child(2){width:38%;height:52%;left:40%;top:30%;background:#db2777;animation-duration:23s;animation-delay:-6s}
-.glow i:nth-child(3){width:36%;height:48%;left:62%;top:4%;background:#f97316;animation-duration:27s;animation-delay:-12s}
+.glow{position:absolute;inset:-20%;opacity:.8;pointer-events:none}   /* мягкие пятна света — градиентом, без размытия слоя */
+.glow i{position:absolute;border-radius:50%;animation:drift 18s ease-in-out infinite alternate;will-change:transform}
+.glow i:nth-child(1){width:66%;height:86%;left:-4%;top:-1%;background:radial-gradient(closest-side,rgba(109,40,217,.95),rgba(109,40,217,.45) 45%,rgba(109,40,217,0));animation-duration:19s}
+.glow i:nth-child(2){width:56%;height:76%;left:31%;top:18%;background:radial-gradient(closest-side,rgba(219,39,119,.85),rgba(219,39,119,.38) 45%,rgba(219,39,119,0));animation-duration:23s;animation-delay:-6s}
+.glow i:nth-child(3){width:54%;height:72%;left:53%;top:-8%;background:radial-gradient(closest-side,rgba(249,115,22,.85),rgba(249,115,22,.36) 45%,rgba(249,115,22,0));animation-duration:27s;animation-delay:-12s}
 @keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(6%,8%) scale(1.12)}100%{transform:translate(-6%,-4%) scale(.94)}}
 .band::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,6,10,.15),rgba(7,6,10,.55))}
 .band-in{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,4vw,72px);align-items:center}
@@ -653,11 +653,10 @@ html.js .au-i.rv.in .media,html.js .au-i.rv.in .au-ph{clip-path:inset(0)}
 .xh::after{content:"";position:absolute;left:9px;right:9px;top:9px;height:2px;z-index:2;pointer-events:none;opacity:0;border-radius:2px;
   background:linear-gradient(90deg,transparent,var(--laser) 8%,#f1ffd6 50%,var(--laser) 92%,transparent);
   box-shadow:0 0 6px 1px rgba(157,255,30,1),0 0 22px 6px rgba(130,255,0,.6),0 0 60px 16px rgba(130,255,0,.25)}
-.xh .media::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transform:translateY(-100%);mix-blend-mode:screen;
+.xh .media::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;transform:translateY(-100%);
   background:linear-gradient(to bottom,transparent calc(100% - 140px),rgba(130,255,0,.14) calc(100% - 70px),rgba(170,255,60,.55) calc(100% - 8px),#f1ffd6)}
 @keyframes burn{from{transform:translateY(-100%)}to{transform:none}}
 @keyframes burnoff{from{opacity:1}to{opacity:0}}
-@keyframes nv{0%,48%{filter:grayscale(1) sepia(1) hue-rotate(48deg) saturate(5) brightness(1.08) contrast(1.15)}100%{filter:none}}
 @keyframes xhflash{0%,55%{color:var(--laser);filter:drop-shadow(0 0 4px rgba(157,255,30,.95))}100%{color:var(--c);filter:none}}
 html.js .lb-f.rv,html.js .lb-c.rv{opacity:1;transform:none}
 html.js .lb-f.rv .xh::before,html.js .lb-c.rv .xh::before{opacity:0;transform:scale(1.16);
@@ -668,53 +667,70 @@ html.js .lb-f.rv.in .media,html.js .lb-c.rv.in .media{clip-path:inset(0)}
 html.js .lb-f.rv.in .xh::after,html.js .lb-c.rv.in .xh::after{animation:scan 1.3s cubic-bezier(.6,0,.35,1) calc(var(--d,0s) + .35s) both}
 html.js .lb-f.rv.in .xh .media::after,html.js .lb-c.rv.in .xh .media::after{
   animation:burn 1.3s cubic-bezier(.6,0,.35,1) calc(var(--d,0s) + .35s) both,burnoff .6s ease calc(var(--d,0s) + 1.55s) both}
-html.js .lb-f.rv.in .media img,html.js .lb-c.rv.in .media img{animation:nv 2.7s ease-out calc(var(--d,0s) + .35s) backwards}
+.nvc{position:absolute;inset:0;z-index:1;pointer-events:none;display:none}
+.nvc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) sepia(1) hue-rotate(48deg) saturate(5) brightness(1.08) contrast(1.15)}
+html.js .nvc{display:block}
+html.js .lb-f.rv.in .nvc,html.js .lb-c.rv.in .nvc{animation:nvfade 1.4s ease-out calc(var(--d,0s) + 1.6s) both}
+@keyframes nvfade{from{opacity:1}to{opacity:0}}
 html.js .lb-f.rv .lb-ft,html.js .lb-c.rv .lb-t{opacity:0;transition:opacity .25s linear calc(var(--d,0s) + .5s)}
 html.js .lb-f.rv.in .lb-ft,html.js .lb-c.rv.in .lb-t{opacity:1}
 .scr{color:#4fb800;text-shadow:0 0 10px rgba(130,255,0,.55)}
 html[data-theme="dark"] .scr{color:var(--laser,#9dff1e)}
-html.js .lb-f.rv:not(.in) .tok,html.js .lb-c.rv:not(.in) .tok{opacity:0}
-.tok{border-radius:2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-html.js .lb-f.rv.in .tok,html.js .lb-c.rv.in .tok{animation:tok .7s ease-out calc(var(--d,0s) + 1.05s + var(--i) * 9ms) backwards}
-@keyframes tok{0%{opacity:0;background:rgba(157,255,30,.65)}22%{opacity:1;background:rgba(157,255,30,.55)}100%{background:rgba(157,255,30,0)}}
+.lb-p{position:relative}
+.lb-p::after{content:"";position:absolute;left:0;right:0;top:-1.7em;height:1.7em;pointer-events:none;opacity:0;
+  background:linear-gradient(rgba(157,255,30,0),rgba(157,255,30,.32) 65%,rgba(157,255,30,.85) 96%,rgba(157,255,30,0))}
+html.js .lb-f.rv .lb-p,html.js .lb-c.rv .lb-p{clip-path:inset(0 -8px 100% -8px);transition:clip-path 1.1s cubic-bezier(.5,0,.3,1)}
+html.js .lb-f.rv.in .lb-p,html.js .lb-c.rv.in .lb-p{clip-path:inset(-2.5em -8px -4px -8px)}
+html.js .lb-f.rv.in .lb-p::after,html.js .lb-c.rv.in .lb-p::after{animation:scanp 1.1s cubic-bezier(.5,0,.3,1) both}
+html.js .lb-f.rv.in .lb-p:nth-of-type(1),html.js .lb-c.rv.in .lb-p:nth-of-type(1){transition-delay:calc(var(--d,0s) + 1s)}
+html.js .lb-f.rv.in .lb-p:nth-of-type(2),html.js .lb-c.rv.in .lb-p:nth-of-type(2){transition-delay:calc(var(--d,0s) + 1.6s)}
+html.js .lb-f.rv.in .lb-p:nth-of-type(n+3),html.js .lb-c.rv.in .lb-p:nth-of-type(n+3){transition-delay:calc(var(--d,0s) + 2.2s)}
+html.js .lb-f.rv.in .lb-p:nth-of-type(1)::after,html.js .lb-c.rv.in .lb-p:nth-of-type(1)::after{animation-delay:calc(var(--d,0s) + 1s)}
+html.js .lb-f.rv.in .lb-p:nth-of-type(2)::after,html.js .lb-c.rv.in .lb-p:nth-of-type(2)::after{animation-delay:calc(var(--d,0s) + 1.6s)}
+html.js .lb-f.rv.in .lb-p:nth-of-type(n+3)::after,html.js .lb-c.rv.in .lb-p:nth-of-type(n+3)::after{animation-delay:calc(var(--d,0s) + 2.2s)}
+@keyframes scanp{0%{top:-1.7em;opacity:1}92%{opacity:1}100%{top:calc(100% - 1.7em);opacity:0}}
 html.js .lb-f.rv:not(.in) .cta,html.js .lb-c.rv:not(.in) .cta{opacity:0}
 html.js .lb-f.rv.in .cta,html.js .lb-c.rv.in .cta{animation:rise .7s var(--ease) calc(var(--d,0s) + 1s) backwards}
 
-/* академия — каждая карточка урока — страница: переворачивается, как лист книги, справа налево
-   (корешок у правого края: лист лежит справа обратной стороной, поднимается и ложится на место лицом),
-   с тенью сгиба и лёгким «шлепком»; буквы заголовка откидываются, как табло, ключевая мысль
-   на миг подчёркивается маркером, слова текста поднимаются строками */
+/* академия — «набросок → цвет»: уроки раздаются на стол, как учебные карточки; картинка сначала — карандашный
+   набросок (без цвета), потом цвет заливает её по диагонали за жёлтой линией маркера; заголовок проходит маркер,
+   текст «записывается» сверху вниз. Только transform, opacity и clip-path — без тяжёлых эффектов */
 :root{--mark:rgba(255,204,0,.55)}
-html[data-theme="dark"]{--mark:rgba(255,204,0,.3)}
-.ac-f,.ac-i .pg{position:relative}
+html[data-theme="dark"]{--mark:rgba(255,204,0,.32)}
 html.js .ac-f.rv,html.js .ac-i.rv{opacity:1;transform:none}
 html.js .ac-f.rv .media,html.js .ac-i.rv .media{clip-path:none;transition:none}
-html.js .ac-f.rv,html.js .ac-i.rv .pg{transform-origin:100% 50%;transform-style:preserve-3d}
-html.js .ac-f.rv>*,html.js .ac-i.rv .pg>*{-webkit-backface-visibility:hidden;backface-visibility:hidden}
-html.js .ac-f.rv::before,html.js .ac-i.rv .pg::before{content:"";position:absolute;inset:0;pointer-events:none;transform:rotateY(180deg);
-  -webkit-backface-visibility:hidden;backface-visibility:hidden;box-shadow:inset 0 0 0 1px var(--line);
-  background:linear-gradient(270deg,rgba(0,0,0,.1),rgba(0,0,0,0) 14%),var(--bg)}
-html.js .ac-f.rv::after,html.js .ac-i.rv .pg::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transform:translateZ(1px);
-  -webkit-backface-visibility:hidden;backface-visibility:hidden;background:linear-gradient(270deg,rgba(0,0,0,.45),rgba(0,0,0,.1) 40%,rgba(0,0,0,0) 75%)}
 html.js .ac-f.rv:not(.in),html.js .ac-i.rv:not(.in) .pg{opacity:0}
-html.js .ac-i.rv.in .pg{animation:leaf 1.5s cubic-bezier(.45,.05,.25,1) var(--d,0s) both}
-html.js .ac-f.rv.in{animation:leafwide 1.5s cubic-bezier(.45,.05,.25,1) var(--d,0s) both}
-html.js .ac-f.rv.in::after,html.js .ac-i.rv.in .pg::after{animation:leafshade 1.5s ease var(--d,0s) both}
-@keyframes leaf{0%{opacity:0;transform:perspective(2200px) rotateY(176deg)}6%{opacity:1}
-  68%{transform:perspective(2200px) rotateY(-5deg)}84%{transform:perspective(2200px) rotateY(1.5deg)}100%{opacity:1;transform:perspective(2200px) rotateY(0)}}
-@keyframes leafwide{0%{opacity:0;transform:perspective(4200px) rotateY(176deg)}6%{opacity:1}
-  68%{transform:perspective(4200px) rotateY(-4deg)}84%{transform:perspective(4200px) rotateY(1deg)}100%{opacity:1;transform:perspective(4200px) rotateY(0)}}
-@keyframes leafshade{0%,45%{opacity:1}100%{opacity:0}}
-.ac-f .lt,.ac-i .lt{display:inline-block;transform-origin:50% 0}
-.ac-f .lw,.ac-i .lw{display:inline-block;transform-origin:50% 100%}
-.ac-f .wd,.ac-i .wd{white-space:nowrap;background:linear-gradient(var(--mark),var(--mark)) 0 88%/0 36% no-repeat}   /* буквы — отдельными блоками, слово не рвётся */
-html.js .ac-f.rv:not(.in) .lt,html.js .ac-i.rv:not(.in) .lt,html.js .ac-f.rv:not(.in) .lw,html.js .ac-i.rv:not(.in) .lw{opacity:0}
-html.js .ac-f.rv.in .lt,html.js .ac-i.rv.in .lt{animation:flap .75s cubic-bezier(.3,1.45,.5,1) calc(var(--d,0s) + 1s + var(--i) * 22ms) backwards}
-html.js .ac-f.rv.in .wd,html.js .ac-i.rv.in .wd{animation:mark 1.7s cubic-bezier(.6,0,.3,1) calc(var(--d,0s) + 1.6s + var(--w,0) * 110ms) both}
-html.js .ac-f.rv.in .lw,html.js .ac-i.rv.in .lw{animation:wrise .65s cubic-bezier(.2,.8,.2,1) calc(var(--d,0s) + 1.35s + var(--i) * 9ms) backwards}
-@keyframes flap{0%{opacity:0;transform:perspective(420px) rotateX(-100deg)}55%{opacity:1}100%{opacity:1;transform:none}}
-@keyframes mark{0%{background-size:0 36%}40%,70%{background-size:100% 36%}100%{background-size:100% 0}}
-@keyframes wrise{0%{opacity:0;transform:perspective(500px) translateY(.5em) rotateX(-75deg)}100%{opacity:1;transform:none}}
+html.js .ac-i.rv.in .pg{animation:deal .95s cubic-bezier(.2,.9,.25,1.06) var(--d,0s) both}
+html.js .ac-f.rv.in{animation:dealwide 1s cubic-bezier(.2,.9,.25,1.04) var(--d,0s) both}
+@keyframes deal{0%{opacity:0;transform:translate(-26px,70px) rotate(-7deg) scale(.92)}45%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes dealwide{0%{opacity:0;transform:translateY(60px) rotate(-1.5deg) scale(.97)}45%{opacity:1}100%{opacity:1;transform:none}}
+/* картинка: карандашный набросок без цвета (копия картинки в окне .sk) уезжает вправо косым краем —
+   цвет заливает картинку, по краю идёт линия маркера. Окно и копия сдвигаются навстречу друг другу,
+   поэтому копия стоит на месте; анимируется только transform — это делает видеокарта, без подтормаживаний */
+.sk{position:absolute;top:0;bottom:0;left:-40%;right:-40%;z-index:2;overflow:hidden;pointer-events:none;
+  transform-origin:0 50%;transform:translateX(0) skewX(-20deg);will-change:transform}
+.sk img{position:absolute;top:0;left:22.2222%;width:55.5556%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.08) brightness(1.05);
+  transform-origin:-40% 50%;transform:skewX(20deg) translateX(0);will-change:transform;transition:none}
+.sk::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;z-index:1;background:#ffcc00;box-shadow:0 0 14px 4px rgba(255,204,0,.6)}
+html.js .ac-f.rv.in .sk{animation:skw 1.35s cubic-bezier(.65,0,.3,1) calc(var(--d,0s) + .55s) both}
+html.js .ac-f.rv.in .sk img,html.js .ac-i.rv.in .sk img{animation:ski 1.35s cubic-bezier(.65,0,.3,1) calc(var(--d,0s) + .55s) both}
+html.js .ac-i.rv.in .sk{animation:skw 1.35s cubic-bezier(.65,0,.3,1) calc(var(--d,0s) + .55s) both}
+@keyframes skw{0%{transform:translateX(0) skewX(-20deg)}100%{transform:translateX(89%) skewX(-20deg)}}
+@keyframes ski{0%{transform:skewX(20deg) translateX(0)}100%{transform:skewX(20deg) translateX(-160%)}}
+html.js .sk{display:block}
+.sk{display:none}
+/* заголовок — маркером, строка за строкой; текст «записывается» сверху вниз */
+.ac-f .hl,.ac-i .hl{background:linear-gradient(var(--mark),var(--mark)) 0 88%/0 38% no-repeat}
+html.js .ac-f.rv .ac-ft,html.js .ac-i.rv .ac-t{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .8s var(--ease)}
+html.js .ac-f.rv.in .ac-ft,html.js .ac-i.rv.in .ac-t{opacity:1;transform:none;transition-delay:calc(var(--d,0s) + .5s)}
+html.js .ac-f.rv.in .hl,html.js .ac-i.rv.in .hl{animation:hl 2.2s cubic-bezier(.65,0,.35,1) calc(var(--d,0s) + .95s) both}
+@keyframes hl{0%{background-size:0 38%}50%,72%{background-size:100% 38%}100%{background-size:100% 0}}
+html.js .ac-f.rv .ac-p,html.js .ac-i.rv .ac-p{clip-path:inset(0 0 100% 0);transition:clip-path .9s cubic-bezier(.6,0,.3,1)}
+html.js .ac-f.rv.in .ac-p,html.js .ac-i.rv.in .ac-p{clip-path:inset(0 0 -2px 0)}
+html.js .ac-f.rv.in .ac-p:nth-of-type(1),html.js .ac-i.rv.in .ac-p:nth-of-type(1){transition-delay:calc(var(--d,0s) + 1s)}
+html.js .ac-f.rv.in .ac-p:nth-of-type(2),html.js .ac-i.rv.in .ac-p:nth-of-type(2){transition-delay:calc(var(--d,0s) + 1.25s)}
+html.js .ac-f.rv.in .ac-p:nth-of-type(3),html.js .ac-i.rv.in .ac-p:nth-of-type(3){transition-delay:calc(var(--d,0s) + 1.5s)}
+html.js .ac-f.rv.in .ac-p:nth-of-type(n+4),html.js .ac-i.rv.in .ac-p:nth-of-type(n+4){transition-delay:calc(var(--d,0s) + 1.75s)}
 html.js .ac-f.rv:not(.in) .cta{opacity:0}
 html.js .ac-f.rv.in .cta{animation:rise .7s var(--ease) calc(var(--d,0s) + 1.6s) backwards}
 html.js .ac-i.rv:not(.in) .cta{opacity:0}
@@ -896,26 +912,18 @@ document.querySelectorAll('.strip').forEach(function(s){var ol=s.querySelector('
   bs.forEach(function(b){b.addEventListener('click',function(){ol.scrollBy({left:+b.getAttribute('data-d')*ol.clientWidth,behavior:reduce?'auto':'smooth'})})});
   ol.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);upd();});
 if(!('IntersectionObserver' in window)){d.classList.remove('js');return;}
-// текст у каждого раздела появляется по-своему: Лаборатория — «расчёт», Академия — проявление светом, Колонка — печатная машинка
-function splitWords(el,cls,i){[].slice.call(el.childNodes).forEach(function(n){
-  if(n.nodeType===3){if(!n.nodeValue.trim())return;var f=document.createDocumentFragment();
-    n.nodeValue.split(/(\s+)/).forEach(function(w){if(!w)return;if(/^\s+$/.test(w)){f.appendChild(document.createTextNode(w));return}
-      var s=document.createElement('span');s.className=cls;s.style.setProperty('--i',i++);s.textContent=w;f.appendChild(s)});
-    n.parentNode.replaceChild(f,n)}
-  else if(n.nodeType===1&&!n.classList.contains('dc'))i=splitWords(n,cls,i)});return i}
-function splitLetters(h,cls){var a=h.querySelector('a')||h,t=a.textContent,i=0,wi=0;a.setAttribute('aria-label',t);a.textContent='';
-  t.split(/(\s+)/).forEach(function(w){if(!w)return;if(/^\s+$/.test(w)){a.appendChild(document.createTextNode(w));return}
-    var ws=document.createElement('span');ws.className='wd';ws.style.setProperty('--w',wi++);ws.setAttribute('aria-hidden','true');
-    for(var k=0;k<w.length;k++){var s=document.createElement('span');s.className=cls;s.style.setProperty('--i',i++);s.textContent=w[k];ws.appendChild(s)}
-    a.appendChild(ws)})}
+// текст у каждого раздела появляется по-своему: Лаборатория — заголовок «расшифровывается», Колонка — печатная машинка (остальное — в стилях)
 var FX=d.classList.contains('js');   // «уменьшить движение» — текст как есть, без эффектов
-if(FX)[].slice.call(document.querySelectorAll('.lb-f,.lb-c')).forEach(function(c){var i=0;[].slice.call(c.querySelectorAll('.lb-p')).forEach(function(p){i=splitWords(p,'tok',i)})});
-if(FX)[].slice.call(document.querySelectorAll('.ac-f,.ac-i')).forEach(function(c){var h=c.querySelector('.ac-ft,.ac-t');if(h)splitLetters(h,'lt');
-  var i=0;[].slice.call(c.querySelectorAll('.ac-p')).forEach(function(p){i=splitWords(p,'lw',i)})});
 var AZ='abcdefghijklmnopqrstuvwxyz',RU='абвгдежзиклмнопрстуфхцчшэюя';
 function glyph(c){var lo=c.toLowerCase(),set=RU.indexOf(lo)>=0||lo==='ё'?RU:AZ.indexOf(lo)>=0?AZ:/\d/.test(c)?'0123456789':null;
   if(!set)return c;var g=set[Math.random()*set.length|0];return c!==lo?g.toUpperCase():g}
 function html(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+if(FX)[].slice.call(document.querySelectorAll('.lb-f .media,.lb-c .media')).forEach(function(m){var im=m.querySelector('img');if(!im)return;
+  var w=document.createElement('span'),c=im.cloneNode();w.className='nvc';w.setAttribute('aria-hidden','true');c.alt='';c.removeAttribute('loading');
+  w.appendChild(c);m.appendChild(w)});
+if(FX)[].slice.call(document.querySelectorAll('.ac-f .media,.ac-i .media')).forEach(function(m){var im=m.querySelector('img');if(!im)return;
+  var w=document.createElement('span'),c=im.cloneNode();w.className='sk';w.setAttribute('aria-hidden','true');c.alt='';c.removeAttribute('loading');
+  w.appendChild(c);m.appendChild(w)});
 function decode(h,delay,dur){var a=h.querySelector('a')||h,t=a.textContent;a.setAttribute('aria-label',t);
   var draw=function(k){var o='';for(var j=k;j<t.length;j++)o+=glyph(t[j]);a.innerHTML=html(t.slice(0,k))+'<span class="scr" aria-hidden="true">'+html(o)+'</span>'};
   draw(0);setTimeout(function(){var t0=null,last=0;requestAnimationFrame(function step(ts){if(t0===null)t0=ts;var p=Math.min(1,(ts-t0)/dur);
@@ -949,7 +957,7 @@ ioBand=new IntersectionObserver(shown(function(){return ioBand}),{threshold:0.3}
 // параллакс: буквы названия уходят вверх с разной скоростью, большие фото чуть «плывут»
 if(d.classList.contains('js')){
   var ml=[].slice.call(document.querySelectorAll('.mast span')),sp=[.12,.05,.15,.07,.13,.04,.1],
-    px=[].slice.call(document.querySelectorAll('.au-lead .media img,.lb-f .media img,.ac-f .media img')),pt=false;
+    px=[].slice.call(document.querySelectorAll('.au-lead .media>img,.lb-f .media>img,.ac-f .media>img')),pt=false;
   px.forEach(function(im){im.style.scale='1.14'});
   var para=function(){pt=false;var vh=innerHeight,y=scrollY||0,f=Math.min(1,innerWidth/1100);
     if(y<vh*1.6)ml.forEach(function(s,i){s.style.translate='0 '+(-y*sp[i%sp.length]*f).toFixed(1)+'px'});
