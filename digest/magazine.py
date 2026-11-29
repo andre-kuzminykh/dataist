@@ -680,31 +680,41 @@ html.js .lb-f.rv.in .tok,html.js .lb-c.rv.in .tok{animation:tok .7s ease-out cal
 html.js .lb-f.rv:not(.in) .cta,html.js .lb-c.rv:not(.in) .cta{opacity:0}
 html.js .lb-f.rv.in .cta,html.js .lb-c.rv.in .cta{animation:rise .7s var(--ease) calc(var(--d,0s) + 1s) backwards}
 
-/* академия — как альбом: лист бумаги переворачивается от корешка слева и открывает урок под ним;
-   картинка и текст стоят на месте, на открывшейся странице на миг лежит тень листа;
-   буквы заголовка и слова текста проявляются, как от света; уроки открываются друг за другом */
+/* академия — каждая карточка урока — страница: переворачивается, как лист книги, справа налево
+   (корешок у правого края: лист лежит справа обратной стороной, поднимается и ложится на место лицом),
+   с тенью сгиба и лёгким «шлепком»; буквы заголовка откидываются, как табло, ключевая мысль
+   на миг подчёркивается маркером, слова текста поднимаются строками */
+:root{--mark:rgba(255,204,0,.55)}
+html[data-theme="dark"]{--mark:rgba(255,204,0,.3)}
 .ac-f,.ac-i .pg{position:relative}
-.ac-f::before,.ac-i .pg::before{content:"";position:absolute;inset:-2px;z-index:4;pointer-events:none;display:none;
-  background:linear-gradient(90deg,rgba(0,0,0,.08),rgba(0,0,0,0) 9%,rgba(0,0,0,0) 90%,rgba(0,0,0,.05)),var(--bg);
-  box-shadow:inset 0 0 0 1px var(--line);transform-origin:0 50%;-webkit-backface-visibility:hidden;backface-visibility:hidden}
-.ac-f::after,.ac-i .pg::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;
-  background:linear-gradient(90deg,rgba(0,0,0,.42),rgba(0,0,0,.12) 35%,rgba(0,0,0,0) 72%)}
-@keyframes turn{0%{transform:perspective(2600px) rotateY(0);filter:brightness(1)}
-  45%{filter:brightness(.86)}100%{transform:perspective(2600px) rotateY(-180deg);filter:brightness(.78)}}
-@keyframes turnshade{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
 html.js .ac-f.rv,html.js .ac-i.rv{opacity:1;transform:none}
 html.js .ac-f.rv .media,html.js .ac-i.rv .media{clip-path:none;transition:none}
-html.js .ac-f.rv::before,html.js .ac-i.rv .pg::before{display:block}
-html.js .ac-f.rv.in::before,html.js .ac-i.rv.in .pg::before{animation:turn 1.3s cubic-bezier(.45,.05,.3,1) var(--d,0s) both}
-html.js .ac-f.rv.in::after,html.js .ac-i.rv.in .pg::after{animation:turnshade 1.3s ease-out var(--d,0s) both}
+html.js .ac-f.rv,html.js .ac-i.rv .pg{transform-origin:100% 50%;transform-style:preserve-3d}
+html.js .ac-f.rv>*,html.js .ac-i.rv .pg>*{-webkit-backface-visibility:hidden;backface-visibility:hidden}
+html.js .ac-f.rv::before,html.js .ac-i.rv .pg::before{content:"";position:absolute;inset:0;pointer-events:none;transform:rotateY(180deg);
+  -webkit-backface-visibility:hidden;backface-visibility:hidden;box-shadow:inset 0 0 0 1px var(--line);
+  background:linear-gradient(270deg,rgba(0,0,0,.1),rgba(0,0,0,0) 14%),var(--bg)}
+html.js .ac-f.rv::after,html.js .ac-i.rv .pg::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transform:translateZ(1px);
+  -webkit-backface-visibility:hidden;backface-visibility:hidden;background:linear-gradient(270deg,rgba(0,0,0,.45),rgba(0,0,0,.1) 40%,rgba(0,0,0,0) 75%)}
+html.js .ac-f.rv:not(.in),html.js .ac-i.rv:not(.in) .pg{opacity:0}
+html.js .ac-i.rv.in .pg{animation:leaf 1.5s cubic-bezier(.45,.05,.25,1) var(--d,0s) both}
+html.js .ac-f.rv.in{animation:leafwide 1.5s cubic-bezier(.45,.05,.25,1) var(--d,0s) both}
+html.js .ac-f.rv.in::after,html.js .ac-i.rv.in .pg::after{animation:leafshade 1.5s ease var(--d,0s) both}
+@keyframes leaf{0%{opacity:0;transform:perspective(2200px) rotateY(176deg)}6%{opacity:1}
+  68%{transform:perspective(2200px) rotateY(-5deg)}84%{transform:perspective(2200px) rotateY(1.5deg)}100%{opacity:1;transform:perspective(2200px) rotateY(0)}}
+@keyframes leafwide{0%{opacity:0;transform:perspective(4200px) rotateY(176deg)}6%{opacity:1}
+  68%{transform:perspective(4200px) rotateY(-4deg)}84%{transform:perspective(4200px) rotateY(1deg)}100%{opacity:1;transform:perspective(4200px) rotateY(0)}}
+@keyframes leafshade{0%,45%{opacity:1}100%{opacity:0}}
+.ac-f .lt,.ac-i .lt{display:inline-block;transform-origin:50% 0}
+.ac-f .lw,.ac-i .lw{display:inline-block;transform-origin:50% 100%}
+.ac-f .wd,.ac-i .wd{white-space:nowrap;background:linear-gradient(var(--mark),var(--mark)) 0 88%/0 36% no-repeat}   /* буквы — отдельными блоками, слово не рвётся */
 html.js .ac-f.rv:not(.in) .lt,html.js .ac-i.rv:not(.in) .lt,html.js .ac-f.rv:not(.in) .lw,html.js .ac-i.rv:not(.in) .lw{opacity:0}
-html.js .ac-f.rv.in .lt,html.js .ac-i.rv.in .lt{animation:lux 1.3s ease-out calc(var(--d,0s) + .8s + var(--i) * 24ms) backwards}
-html.js .ac-f.rv.in .lw,html.js .ac-i.rv.in .lw{animation:luxw 1.1s ease-out calc(var(--d,0s) + 1.15s + var(--i) * 11ms) backwards}
-@keyframes lux{0%{opacity:0;color:#ffcf7a;filter:blur(6px);text-shadow:0 0 16px rgba(255,190,90,1),0 0 34px rgba(255,140,40,.75)}
-  40%{opacity:1;color:#ffb347;filter:blur(0);text-shadow:0 0 10px rgba(255,190,90,.85),0 0 24px rgba(255,140,40,.45)}
-  100%{opacity:1;text-shadow:0 0 0 rgba(255,190,90,0),0 0 0 rgba(255,140,40,0)}}
-@keyframes luxw{0%{opacity:0;color:#ffb347;text-shadow:0 0 12px rgba(255,190,90,.95)}45%{opacity:1;color:#e89a2c;text-shadow:0 0 8px rgba(255,190,90,.55)}
-  100%{opacity:1;text-shadow:0 0 0 rgba(255,190,90,0)}}
+html.js .ac-f.rv.in .lt,html.js .ac-i.rv.in .lt{animation:flap .75s cubic-bezier(.3,1.45,.5,1) calc(var(--d,0s) + 1s + var(--i) * 22ms) backwards}
+html.js .ac-f.rv.in .wd,html.js .ac-i.rv.in .wd{animation:mark 1.7s cubic-bezier(.6,0,.3,1) calc(var(--d,0s) + 1.6s + var(--w,0) * 110ms) both}
+html.js .ac-f.rv.in .lw,html.js .ac-i.rv.in .lw{animation:wrise .65s cubic-bezier(.2,.8,.2,1) calc(var(--d,0s) + 1.35s + var(--i) * 9ms) backwards}
+@keyframes flap{0%{opacity:0;transform:perspective(420px) rotateX(-100deg)}55%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes mark{0%{background-size:0 36%}40%,70%{background-size:100% 36%}100%{background-size:100% 0}}
+@keyframes wrise{0%{opacity:0;transform:perspective(500px) translateY(.5em) rotateX(-75deg)}100%{opacity:1;transform:none}}
 html.js .ac-f.rv:not(.in) .cta{opacity:0}
 html.js .ac-f.rv.in .cta{animation:rise .7s var(--ease) calc(var(--d,0s) + 1.6s) backwards}
 html.js .ac-i.rv:not(.in) .cta{opacity:0}
@@ -893,9 +903,9 @@ function splitWords(el,cls,i){[].slice.call(el.childNodes).forEach(function(n){
       var s=document.createElement('span');s.className=cls;s.style.setProperty('--i',i++);s.textContent=w;f.appendChild(s)});
     n.parentNode.replaceChild(f,n)}
   else if(n.nodeType===1&&!n.classList.contains('dc'))i=splitWords(n,cls,i)});return i}
-function splitLetters(h,cls){var a=h.querySelector('a')||h,t=a.textContent,i=0;a.setAttribute('aria-label',t);a.textContent='';
+function splitLetters(h,cls){var a=h.querySelector('a')||h,t=a.textContent,i=0,wi=0;a.setAttribute('aria-label',t);a.textContent='';
   t.split(/(\s+)/).forEach(function(w){if(!w)return;if(/^\s+$/.test(w)){a.appendChild(document.createTextNode(w));return}
-    var ws=document.createElement('span');ws.className='wd';ws.setAttribute('aria-hidden','true');
+    var ws=document.createElement('span');ws.className='wd';ws.style.setProperty('--w',wi++);ws.setAttribute('aria-hidden','true');
     for(var k=0;k<w.length;k++){var s=document.createElement('span');s.className=cls;s.style.setProperty('--i',i++);s.textContent=w[k];ws.appendChild(s)}
     a.appendChild(ws)})}
 var FX=d.classList.contains('js');   // «уменьшить движение» — текст как есть, без эффектов
