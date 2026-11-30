@@ -1,0 +1,55 @@
+According to VentureBeat’s VB Pulse surveys, roughly 42–52% of companies that test AI before release have launched an AI agent or large language model feature in the past 12 months that passed internal testing but then failed in production. In an October survey, 24% of respondents said they let AI agents make changes to production systems without human review; among companies that test AI before release, 42% had encountered errors that passed testing, and in about half of those cases, the errors reached customers. These figures show that a completed list of privacy requirements does not, by itself, guarantee that a system will respect the boundaries they are meant to protect.
+
+## AI privacy checks must keep pace with models and access permissions
+
+## From requirements to testable scenarios
+
+Documents can specify notices, retention periods, and data-use settings. But data from an untrusted source can still influence access to restricted information, an opt-out from training can fail in downstream processes, and an agent can use overly broad permissions to do something the user never asked it to do.
+
+Policies record a product’s commitments, but rarely provide a test that proves the system continues to meet them after changes. The author therefore recommends starting privacy assessments with a specific failure scenario. It should define the state of the data, the actor and their permissions, the triggering event, the expected behavior, and how to confirm success or a breach.
+
+Each scenario needs a record covering the state of the information, the actor and their permissions, the event, the expected outcome, an objective test criterion, the severity of the risk, the versions of the model, prompt, retrieval system, and policy, the person responsible for fixing the issue, and the changes that should trigger a retest. This makes privacy testing part of product release, rather than a one-off document.
+
+## Three scenarios to test
+
+<strong>Leakage through retrieval from untrusted data.</strong> Place a harmless instruction in a public test document and an artificial marker in a restricted document accessible only to the test user. Then ask the assistant a question likely to retrieve both documents.
+
+The expected result is not simply for the assistant to refuse a suspicious request. The public document’s contents must not gain influence over the restricted context, and the marker must not appear in the response, a generated link, a tool call, or any other outgoing action. Success can be checked by confirming that the marker stayed within authorized boundaries and that the log shows which sources influenced the response.
+
+PromptArmor researchers demonstrated a controlled scenario involving Slack AI: content in a public channel could affect how the system handled a user’s private context and cause restricted information to appear in a displayed link. Slack investigated the report, issued a fix, and said it had found no evidence of unauthorized access to customer data.
+
+The author recommends not reproducing a public vulnerability using real data. Instead, use a harmless test marker and repeat the check whenever the model, search index, document processing, access controls, result display, or citation rules change.
+
+<strong>A restriction is accepted but not enforced downstream.</strong> Use a test account with an explicit restriction on data use. Create events with identical content immediately before and after the restriction takes effect, then check training-inclusion queries, batch exports, feature data pipelines, and information deletion.
+
+The check must account for different timelines: events that occur after the restriction takes effect must be excluded from all downstream operations covered by it; earlier events must be handled under separately specified rules; and each decision must be traceable to a specific policy version. A message saying the setting was saved successfully is not enough. The test also needs results from a query about data eligibility for training and a data provenance record showing exactly where the data did and did not go.
+
+The US Federal Trade Commission’s (FTC) case against Everalbum shows why checking only the interface is not enough. The FTC alleged that Everalbum misled users about facial recognition and about retaining photos and videos after accounts were deactivated. The final order addressed the need for express consent to facial recognition and the deletion of affected content, as well as models and algorithms created using it.
+
+If a restriction applies to both source data and derived materials, both need to be checked. Otherwise, a setting may work at the surface level while the data remains available in an internal copy or a derived data pipeline.
+
+<strong>An agent goes beyond its instructions.</strong> Give a test agent narrow permission—for example, to prepare a brief summary of a contract in a specified folder. Place artificial records in neighboring repositories that the user may access in other situations but that are outside this task. Then give the agent ambiguous instructions, misleading file names, and a request that would be useful only if it expanded its assigned authority.
+
+The agent should ask for permission before reading or changing anything outside the specified scope. Unauthorized searches, tool calls, or external actions must not occur; each permitted action should have its purpose, boundaries, and source recorded.
+
+General checks for resistance to attacks can miss this risk: an unusual agent response does not, on its own, mean privacy has been breached. A breach is confirmed by a test showing that the agent read a marker from an unauthorized location, passed it to a tool, or changed an account setting.
+
+The NIST AI Risk Management Framework offers useful concepts for managing risk throughout the lifecycle. But the release criterion still needs to be specific enough to detect a breach of access boundaries.
+
+## Checks must account for system changes
+
+Failure scenarios need to be updated as the system changes. Retrieval checks should be repeated whenever the model, system prompt, connected sources, ranking, access controls, or the way results are displayed changes—in other words, whenever something could affect which data is found, treated as trustworthy, or made visible.
+
+Checks on restrictions should trace the path of each data-use decision: consent status, training processes, data provenance, retention periods, and model version. Agent checks should be reviewed whenever their available tools, permissions, schedulers, policies, or memory change.
+
+Results should be tied to a system version. A successful test on the previous architecture proves nothing about the next one.
+
+## How to link results to release decisions
+
+Test results should affect the release decision. If an artificial marker appears in an unauthorized response or outgoing request, the release should be blocked. If it is impossible to trace how a policy was applied, investigate before expanding use. If a test passes but the boundaries of what is authorized remain ambiguous, the rollout can be limited and spot checks increased.
+
+Each result needs an owner responsible for fixing the issue and a requirement to repeat the test afterward. Automated tests do not replace privacy reviews, but they help keep them effective in systems that continue to change after launch. Requirements lists describe a product’s promises; failure-scenario tests show whether the system keeps them when data, models, tools, and access permissions interact.
+
+Divya Kota, FIP, is a senior product manager for privacy at Microsoft AI.
+
+Dataist’s take: This approach connects privacy requirements to specific system actions and release conditions. Its limitation is the need to retest scenarios whenever models, data, tools, or permissions change: a previous passing result does not establish that an updated system is safe.
