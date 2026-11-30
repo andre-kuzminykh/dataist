@@ -1,0 +1,101 @@
+# NVIDIA introduces AutoFA to analyze the causes of AI errors
+
+## From an overall score to a specific cause
+
+An evaluation shows how often a model makes mistakes, but not why. The same aggregate score can mean that the model misread an image, exploited a loophole in the evaluator, or was given an incorrect reference answer. Each case calls for a different fix: changing the training data, reward signal, test environment, or benchmark itself.
+
+Error taxonomies help establish shared categories, but predefined labels can group together different causes that require different solutions. And as models advance, new types of errors emerge. Maintaining a complete and useful list without constant human involvement is difficult.
+
+AutoFA is NVIDIA’s new open-source toolkit for error analysis. It combines two approaches: classifying known problems and finding recurring mechanisms that are not yet in the taxonomy.
+
+## What is a failure mode
+
+A failure mode is a recurring way a system fails tasks across different attempts, and sometimes across different benchmarks. It describes a general behavior pattern, symptom, or mechanism—not an individual wrong answer or a ready-made test category.
+
+In an example involving charts, a model is asked to name the line that stays above the others. It reads the chart correctly: the blue line overtakes the yellow one, so neither stays on top. But the model reasons that benchmark questions usually expect a line name, and chooses yellow in all three attempts. This illustrates an inability to abstain when there is no correct option.
+
+The mechanism is a tendency to replace missing definitive evidence with an assumption about what tests usually expect—for example, that the correct answer must be among the available options. This failure mode explains 26% of errors on BabyVision, 21% on CharXiv, and 12% on ChartQA Pro.
+
+The model can read charts, but the authors hypothesize that it has learned that chart questions always have an answer. This may be because training data rarely includes answers such as “none of the above” or “cannot be determined.” Data that teaches the model to abstain could correct this habit; adding ordinary chart examples might not.
+
+Another example involves a coding agent on the DeepSWE benchmark, where models are given requests to modify functions in real repositories. GLM-5.3 had to be allowed to use the scripting language to change a single character in a string. The expression `s[-1]` returns the last character, but the agent assumed that negative positions were forbidden when writing, carrying over a rule from arrays. It then deleted its own test, which contradicted that assumption, and failed the hidden test for precisely this case.
+
+Here, the failure mode is that the agent imposes a stricter rule that is absent from the specification, often borrowing it from similar code or familiar rules, then rejects contradictory evidence—even the results of its own tests.
+
+This is one of the two most common causes of GLM-5.3’s errors on DeepSWE: 9 of 35 failures. The same problem was found in Kimi K3—10 of 47—and Qwen 3.8—10 of 48. Kimi K3 came up with the same rule on the same task.
+
+The agent got the right result twice—when reading the value and in its own test—but then rejected it. The authors propose training models on tasks with deliberately incomplete specifications, where hidden tests reward consistency with the existing code. Deleting a failed test should also require justification and earn little or no reward during reinforcement learning.
+
+## How AutoFA finds errors
+
+A useful failure mode should explain a meaningful share of errors, have an unambiguous definition that reviewers agree on, and point to what to do next. For example, the tendency to follow assumed test conventions explains 21% of errors on CharXiv.
+
+AutoFA analyzes evaluation results in two ways.
+
+**Top-down classification** assigns already known error types. A judge agent assigns each failed attempt one primary cause from a fixed taxonomy and identifies what went wrong: the model, the test environment, or the task together with its evaluation system. For each classification, it cites evidence from the action log and evaluation results, abstains when there is insufficient evidence, and flags cases that do not fit any known category. A second review stage can then confirm, revise, or overturn the classification.
+
+The starting point is the taxonomy from Scale AI’s paper “Model or Harness? An Interaction-Centric Taxonomy for Localizing Agent Failures.” It was gradually expanded with failure modes found while analyzing different models and benchmarks.
+
+**Bottom-up discovery** identifies unknown error types, including those specific to one model or one benchmark. In an automated loop, a coding agent studies action logs, proposes hypotheses about recurring mechanisms, and creates reusable Python detectors, often with a classifier based on a large language model. The detectors are tested, and the hypotheses refined based on the results. Only findings that reliably detect the relevant error type and explain a meaningful share of failures make it into the final report.
+
+The two approaches complement each other. The taxonomy assigns exactly one label to each error, based on the earliest mistake the model did not recover from. That means the shares add up to 100% and can be compared across models and benchmarks. Detectors discovered bottom-up work on successful as well as failed attempts. They are evaluated on coverage, precision, and alignment with the stated mechanism. Because detectors are executable code, they can be run on later model versions to track changes over time.
+
+## How the approaches complement each other
+
+The authors first applied the Scale AI taxonomy to four visual benchmarks: BabyVision tests visual reasoning, while ChartMuseum, CharXiv, and ChartQA Pro focus on charts. On average, 55% of errors began with a misreading of the image. Another 8% were linked to defects in the tasks or evaluation systems.
+
+A broad taxonomy is useful for comparison, but it can obscure details. On BabyVision, the “observation error” category covered 89% of failures: it showed that the model had misinterpreted visual information, but not how. Bottom-up analysis split this group into several types:
+
+- invented elements of a spatial diagram that are not in the image — `invented_grid_structure`;
+- incorrect estimates of quantities or sizes, such as the height of a stack of cubes — `overestimates_cube_stack_heights`;
+- invented objects or properties of objects.
+
+This analysis also found the error from the first example: the model prioritized assumed benchmark conventions over evidence in the chart. The taxonomy names this `answer_convention_overrides_evidence`. On CharXiv, the original system assigned 58% of errors to the broad observation-error category. A more detailed analysis points to potential areas for improvement: training data that teaches the model to abstain, and question-answer pairs about diagram details, quantitative estimates, and object composition.
+
+## The taxonomy changes
+
+The authors incorporated the new findings into the first version of the AutoFA taxonomy, with 13 failure modes in total. Five describe what the model misread: a spatial diagram or structure, an object or its properties, a quantity or relationship, text, or a visual connection. Six more distinguish between reasoning errors, while two concern the evaluation system: an incorrect reference answer and the rejection of a correct answer phrased differently.
+
+On the same failed attempts, the first version split the broad observation-error category on BabyVision. Instead of a single 89% share, it identified more specific categories: misreading structure or object placement—43%; objects or their properties—31%; and quantities—11%. On CharXiv, quantity-estimation errors were the most common at 38%, pointing to a different priority for fixes. The new taxonomy also revealed a benchmark defect: 11% of errors on CharXiv were caused by incorrect reference answers, not by the model.
+
+AutoFA can be tested on your own evaluations, and missing failure modes can be proposed through GitHub with a description and sample action logs.
+
+## How AutoFA was evaluated
+
+Each detector was evaluated on three metrics, using the benchmark’s own result—pass or fail—as the ground truth:
+
+- **Precision** — the share of attempts flagged by the detector that actually failed. The figure was recalculated for a 30% error rate to allow fair comparisons between benchmarks with different failure rates.
+- **Coverage** — the share of all failed attempts detected by the detector.
+- **Alignment** — the share of flagged attempts that actually show the stated behavior; a large-language-model-based judge reviewed the sample.
+
+AutoFA was compared with a baseline: a coding agent that generated detectors for the same errors in one pass, using the same criteria, classifier, and judge. Across 4,110 failed attempts by Nemotron 3.5 Super VL, AutoFA found 31 failure modes rated “good,” while the one-pass agent found one. The stated behavior was confirmed in 78–90% of AutoFA’s reviewed matches, compared with 60–69% for the baseline.
+
+Precision was comparable: 0.75 to 0.97 for both approaches. But alignment matters on its own: if a detector finds the relevant attempts but explains them incorrectly, a team may pursue the wrong fix. A mismatch between the error description and the action log can also create confusion.
+
+By the geometric mean of the three metrics, AutoFA outperformed the baseline on every benchmark: 0.91 versus 0.61 on BabyVision and 0.63 versus 0.59 on ChartQA Pro. On the latter, benchmark defects limited the advantage: a detector focused on model errors cannot fix them.
+
+In addition to separate runs for each benchmark, both approaches were tested once on a combined sample of 4,110 failures across the four benchmarks. They tied on the geometric mean, at 0.75. The reasons differed: the baseline’s five broad detectors covered more failures—63% versus 53%—while AutoFA’s detectors performed better on review, with alignment of 0.88 versus 0.75. AutoFA also found seven good failure modes, while the baseline found none. At the same time, a quarter of the cases flagged by the baseline did not match the behavior its detectors claimed to identify.
+
+## A tool for collaboration
+
+The failure modes described here were found using a limited set of models and benchmarks. Other teams may encounter mechanisms the authors have not yet seen. AutoFA is designed so that each new analysis can build on previous results.
+
+- **Reusing detectors.** Detectors are code that can be saved and run again. In the command line, users can select “Continue from Library” or provide a run ID to check whether an error has disappeared in the next model version. The authors plan to build an open library of specialized detectors; one example is a detector for CharXiv reading errors, which is expected to find more than half of that benchmark’s failures.
+- **Choosing fixes together.** A failure mode becomes useful when the teams responsible for the data, reward signals, and test environment examine it together. Reports can be hosted with the `autofa serve` command, published as working documents, and annotated with notes for colleagues on the actions needed.
+- **Expanding the taxonomy.** The first version grew out of bottom-up analysis. If an evaluation reveals a missing failure mode, it can be proposed for the next version through GitHub, with a description and sample action logs.
+
+To try AutoFA, NVIDIA suggests cloning the `github.com/NVIDIA/AutoFA` repository, opening it in Claude Code or Codex, and asking the agent to read `AGENTS.md` and analyze run results.
+
+## What comes next
+
+This is the first release of AutoFA. The team’s plans include:
+
+- linking failure modes to training data and reward signals to design and test targeted changes like those proposed in the two examples;
+- expanding the search for test-environment problems, including premature termination and information loss during context compression;
+- linking failure modes to specific model capabilities to determine which mechanisms are more common, for example, in browser and web tasks;
+- creating a process for the community to propose, review, and add new failure modes along with reusable detectors;
+- publishing systematic analyses of open-model errors for the research community.
+
+Benchmarks will continue to show how well models perform. AutoFA aims to explain why they fail and what they need to learn next. The authors also thanked the early users who sent feedback and took part in testing the tool: Pascal Berard, Grzegorz Chlebowski, Ricardo Da Silveira Cabral, Alessio Devoto, Ellie Evans, Zoe Faw, Paul Furgale, Harshil Kotamreddy, Frederic Lafrance, Gosia Lazuka, Linda Liu, Giulio Lovisotto, Elisa Martinez Abad, James Nolan, Jesse Oliver, Alhad Patankar, Krzysztof Pawelek, Vahidur Rahman, Riccardo Roveri, and Velen Wu.
+
+Dataist’s take: AutoFA helps distinguish model errors from problems with tests and reference answers—without that distinction, teams may fix the wrong part of the system. But the accuracy of its findings depends on the quality of action logs and evaluations: in the combined run, a quarter of the baseline’s flags did not match the mechanisms its detectors claimed to identify. The next step, connecting errors to data and reward signals, remains a plan.
