@@ -1,0 +1,116 @@
+EVA-Bench’s developers have released EVA-Multilingual, an expansion of the benchmark that evaluates voice agents across 213 enterprise scenarios and nine languages. Testing six systems showed that results were worse in all eight languages other than English. On average, EVA-A accuracy fell by 17 points, while EVA-X conversation quality fell by 11. Japanese and Korean were especially difficult for completing tasks, while German came closest to English. System rankings also depend on the language: leaders in the English evaluation can trail other models elsewhere. The benchmark tests whether agents can recognize names and numbers, follow grammatical conventions, and transfer data between speech and enterprise systems without errors.
+
+# Multilingual EVA-Bench shows how voice agents perform beyond English
+
+## The kinds of errors that arise across languages
+
+Some voice-agent skills do not depend on language, such as calling the right tools and managing turn-taking. But testing in English alone does not reveal errors that arise in other languages. EVA-Multilingual highlights three groups of challenges:
+
+- <strong>Entity recognition.</strong> Letters, digits, dates, and phone numbers are pronounced differently, and some sound alike. In Japanese, the letter Q and the digit 9 can both be pronounced “kyū.” If a name is spelled out using the names of letters in the speaker’s native language, but stored in a database in Latin characters, the agent needs to convert what it hears into the exact character sequence.
+- <strong>Grammatical agreement and politeness.</strong> In some languages, a verb’s form depends on the speaker’s gender. If an agent uses forms that conflict with its assigned persona, or switches from masculine to feminine forms mid-conversation, its speech sounds unnatural and may undermine trust. In Hindi, agreement can also depend on whom the speaker is addressing: an error can misgender the conversation partner. Languages also have politeness conventions absent from English, such as the tu/vous distinction in French and keigo in Japanese. An agent may complete a task correctly but speak in an inappropriate way.
+- <strong>Language mixing.</strong> Speakers may use English product names and borrowed words while speaking another language. In Hindi, switching between Hindi and English in the same sentence is common. Meanwhile, enterprise databases often store data in English or Latin transliteration. An agent needs to transfer identifiers between speech and the database unchanged, translate tool results before responding, and distinguish familiar borrowings from an incorrect switch to another language.
+
+## How EVA-Multilingual works
+
+EVA scenarios cover three enterprise domains: airline customer service, healthcare human resources, and IT service management (ITSM). Each conversation is evaluated on two groups of measures. EVA-A measures accuracy in task completion, factual correctness, and speech accuracy. EVA-X evaluates conversation flow, concision, and turn-taking. More details about the benchmark are available in the EVA-Bench paper and on the project website.
+
+The new version covers English, European French, European Spanish, Italian, German, Dutch, Japanese, Korean, and Hindi. All three domains are represented in every language. The authors kept the original tasks and business rules so results could be compared with the English version, and made two changes: they localized scenario data and added instructions for language evaluators based on large language models.
+
+Names used in the scenarios were adapted, with local-script spellings and, where appropriate, Latin spellings, along with phone numbers, opening requests, and greetings. Each localized value is used consistently in the instructions for the conversation simulator, the tool database, and the expected results. This makes it possible to run the same scenario in any of the nine languages.
+
+To prepare the evaluation instructions, the authors worked with native-speaking linguists. They clarified what should count as correct:
+
+- Speech accuracy allows for accepted local pronunciations of letters, numbers, and times.
+- Factual correctness distinguishes familiar borrowings from speech in the wrong language, checks whether the agent uses forms that match its assigned gender, and resolves ambiguities that affect the result.
+- Concision allows for politeness forms, forms of address, and sentence lengths that are customary in the language, while still penalizing unnecessary repetition.
+- Conversation flow accounts for letters, digits, and names that sound alike but are spelled differently, and lowers the score if the agent fails to ask for clarification when needed.
+
+## Errors found in testing
+
+In the test-run examples, each conversation is shown alongside the original and an English translation. Tool calls show the expected arguments and what the agent actually passed.
+
+In a Japanese technical-support conversation, the speaker corrected a diagnostic code and specified which character was a letter and which was a digit. The agent still entered a digit instead of the specified letter, so the system record was updated incorrectly.
+
+In a French facilities-service conversation, the agent was assigned a female voice persona but used a masculine grammatical form.
+
+In a Hindi conversation, the speaker spelled out the letters in the name of the Datadog app they wanted access to. When entering the name in Latin characters, the agent added an extra I, so the record could not be found. The ordinary mix of Hindi and English in the conversation, including the words Datadog and match, did not lower the score: switching to English is common in Hindi.
+
+## How the systems were compared
+
+The authors evaluated the systems using three questions.
+
+1. <strong>How does each system perform in each language?</strong> For every system and language, they reported the share of scenarios passed on the first attempt, pass@1, and scores for individual metrics. The three domains were weighted equally. The 95% intervals were calculated by bootstrapping 10,000 samples of scenarios within each domain.
+2. <strong>How different is the result from English?</strong> For each system, language, and metric, the localized score was compared with the English score on the same scenarios. The difference was first averaged within each domain, then the three domains were weighted equally. The authors reported paired 95% bootstrap intervals for the differences. Statistical significance was determined with paired permutation tests, and p-values were adjusted using the Holm–Bonferroni method for 384 comparisons: six systems, eight languages, and eight metrics. Differences are measured in points on a scale from 0 to 100.
+3. <strong>How consistently does each system perform across languages?</strong> For scenarios evaluated in all nine languages, including English, the authors calculated two overall scores. Multilingual pass@1 is the average pass@1 for each scenario across the nine languages. Multilingual pass^k counts a scenario only if the system passes it in every language. Both metrics range from 0 to 1.
+
+## Results for the six systems
+
+Testing covered all 213 scenarios and nine languages. It included four speech systems and two systems with separate speech recognition, language model, and speech synthesis components:
+
+- <strong>Speech systems:</strong> Grok Voice 3.0, Gemini 3.8 Live, Gemini 3.8 Live Extended Thinking (Low), GPT Realtime 2.1.
+- <strong>Systems with separate components:</strong> Cartesia Managed Agents (Ink-2 + GPT-5.5 + Sonic 3.6) and ElevenAgents (Scribe v2 Realtime + GPT-6.2-sol + Eleven Flash v2.5).
+
+Every system performed worse in each of the eight other languages than in English. Averaged across systems and languages, EVA-A pass@1 fell by 17 points and EVA-X pass@1 by 11. Of the 384 paired comparisons with English, 153 showed a statistically significant decline. Results varied by language, system, and metric.
+
+## Rankings change by language
+
+A leader in the English evaluation can end up in the middle of the pack in another language. In Japanese, Cartesia Managed Agents and ElevenAgents, which had the highest English accuracy, scored 0.32 and 0.26, respectively. Gemini 3.8 Live Extended Thinking (Low) led them with a score of 0.50.
+
+In Korean, Cartesia Managed Agents fell from second place to last in conversation quality: its score dropped from 0.96 to 0.35.
+
+## Some languages are harder than others
+
+The largest declines in accuracy relative to English were in Japanese and Korean: EVA-A pass@1 was lower by an average of 35 and 26 points, respectively. The difference was statistically significant for all six systems in both languages. German came closest to English, with an average decline of 6 points, significant for one system.
+
+Conversation quality barely changed in German, French, and Spanish: no system showed a statistically significant decline in EVA-X pass@1 relative to English in those languages. In Korean and Hindi, the metric fell by an average of 29 and 18 points, respectively; in each language, the decline was significant for five of the six systems.
+
+Averages conceal differences between systems. For example, in Korean, ElevenAgents’ EVA-X pass@1 fell by just 4.2 points relative to English, while Cartesia Managed Agents’ score fell by 61.2. The same language can be much harder for one system and comparatively easy for another.
+
+## Not all metrics decline by the same amount
+
+For each metric, the authors averaged the difference from English across 48 system-language combinations. The largest average declines were in conversation flow, at 9.0 points; factual correctness, at 8.5 points; and task completion, at 8.3 points.
+
+The decline was smaller for speech accuracy, at 4.0 points, and concision, at 2.2 points. But statistically significant underperformance relative to English appeared almost as often: in 20 of 48 comparisons for speech accuracy and 19 for concision. There were 22 such comparisons for factual correctness, 18 for conversation flow, and 15 for task completion. Turn-taking changed very little, with an average difference of −0.7 points.
+
+Errors in identifiers, name spelling, and language choice can lower scores for task completion or factual correctness. They can also prolong conversations: if the agent mishears a name or code again, speakers have to repeat or clarify the information. A small decline in speech accuracy across many comparisons is consistent with synthesis systems being worse at pronouncing letters, numbers, and other identifiers in languages other than English.
+
+To pass EVA-A and EVA-X at pass@1, a system must pass all three metrics that make up each score. As a result, these overall measures can decline more sharply than individual metrics: by 16.5 and 10.6 points, respectively.
+
+## No system is accurate in all nine languages
+
+Even systems that pass many scenarios in English rarely handle the same tasks in every language. Cartesia Managed Agents passes 86% of scenarios for accuracy in English, but only 7% in all nine languages at once. No system passes more than 12% of scenarios for accuracy across all nine languages.
+
+For conversation quality, ElevenAgents is the most consistent: it passes 71% of scenarios in all nine languages. The next-best result is 23%. Multilingual pass@1 falls between these figures: it averages each scenario’s result across the nine languages.
+
+Full results for each system, language, and metric, including intervals and statistical significance, are published on the EVA website.
+
+## Limitations of the evaluation
+
+The authors list six limitations:
+
+- <strong>Number of systems.</strong> The evaluation included a small set of voice agents, so the results apply to these systems, not to all voice agents.
+- <strong>Language coverage.</strong> The nine languages exclude many widely spoken languages and writing systems, including tonal languages such as Chinese and logographic scripts, as well as right-to-left scripts such as Arabic.
+- <strong>Localized rather than originally local scenarios.</strong> Each scenario was adapted from English while preserving its tasks and rules. This allows results to be compared, but does not account for processes and expectations specific to individual regions and cultures.
+- <strong>Simulated speakers.</strong> They use synthetic voices. The evaluation does not reproduce the accents, dialects, hesitations, and background conditions of real conversations.
+- <strong>Evaluator reliability.</strong> Although the instructions were prepared with native-speaking linguists, large language model evaluations may be less accurate in some languages than in English.
+- <strong>Number of runs.</strong> Each English scenario was tested three times, while localized versions were run once because of limited resources.
+
+## How to add other languages
+
+The current version covers English (en), European French (fr), European Spanish (es), German (de), Hindi (hi), Italian (it), Dutch (nl), Japanese (ja), and Korean (ko). All three domains are represented in every language.
+
+EVA-Bench includes tools for adding languages and regional variants. The generation script creates localized speaker names and opening requests, translates name variants and greetings, registers the new language, generates initial configuration files for speech-recognition normalization and the conversation simulator, and prepares instructions for language evaluators.
+
+The developers recommend having native speakers of the target language review the generated data and evaluator instructions. To run the evaluation, compatible simulator voices and speech-service providers must be selected. Before scaling up, the database-integrity tests should also be run and conversation examples reviewed by hand. Full instructions are available in the project repository’s guide to adding languages.
+
+## What the authors plan next
+
+The next stage of EVA-Bench’s expansion will cover more challenging and realistic conversational conditions, including interruptions and short listener responses that signal attention.
+
+Works cited by the authors:
+
+1. T. Bogavelli et al. “EVA-Bench: A New End-to-End Framework for Evaluating Voice Agents.” arXiv:2605.13841, 2026.
+2. G.-T. Lin, C. Chen, Z. Chen, and H.-Y. Lee. “Full-Duplex-Bench-v3: Benchmarking Tool Use by Full-Duplex Voice Agents in Realistic Conditions with Speech Disruptions.” arXiv:2604.04847, 2026.
+3. J. Meyer, S. Shayegan, R. Tambi, A. Khan, S. Kim, V. Shih, M. Jamei, and A. Partovi. “VAmoS Bench: A Voice Agent Simulation Benchmark.” arXiv:2607.27453, 2026.
+
+Dataist’s take: the results show that testing voice agents only in English does not give a reliable picture of their performance in multilingual customer service: both scores and system rankings change. But the findings cannot yet be generalized to all languages or real calls. The evaluation covers nine languages, a small group of systems, and simulated speakers, while the localized scenarios retain the original English tasks and rules.
