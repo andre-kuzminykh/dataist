@@ -1,0 +1,64 @@
+China’s MiniMax has introduced M4, a language model with 2.74 trillion parameters. The company says it will release the weights later. For now, the model is available through a paid API and coding subscriptions. According to a 78-page technical report, M4 leads open-weight models in 27 of 30 benchmarks, including tasks involving finance, chip design and computer control. MiniMax also says M4 costs roughly 3–12 times less per output token than leading Western APIs and runs on Huawei’s Chinese-made Ascend 950DT accelerator.
+
+## What M4 can do
+
+MiniMax designed M4 for multistep workflows: the model is meant to use tools, retain context across hundreds of turns and check its own work. It scored highest among open-weight models in 27 of the 30 evaluations in the technical report, ahead of DeepSeek, Moonshot AI and Zhipu AI. On some specialized tasks, M4 matched or outperformed closed models.
+
+The report highlights four areas.
+
+- <strong>Finance, company diligence and actuarial calculations.</strong> M4 achieved the best results among open-weight models in all seven finance and business benchmarks. Its scores were 66.7 on Vals.ai’s Finance Agent v2, 75.5 on Banker Tool Bench and 72.8 on Vals.ai’s Excel Modeling benchmark. On Frontier Finance, M4 scored 64.1: ahead of open-weight models, Claude Opus 5.5 at 57.2 and GPT-6.2 Sol at 47.0, but behind Gemini 4 Neon at 66.6. In the Finance-Last-Exam test, the model processed a deal-diligence data room containing 116 files and 7,877 pages, then built a leveraged buyout model in under two hours: 1,078 rows, 3,846 formulas and no formula errors. In another test, M4 was given a Canadian auto insurance register with 621,255 rows, covering a portfolio worth 485.5 million Canadian dollars. It filtered out 244,805 irrelevant rows and prepared a reconciled actuarial spreadsheet in about three hours: 25 sheets, 557,450 rows and 20,815 live formulas.
+- <strong>Desktop control and office tasks.</strong> M4 scored 80.0 on the full OSWorld v2.1 suite, ahead of Kimi K3.1 Pro at 79.6 and DeepSeek-V4.1-Flash at 69.3. It was 1.8 points behind Claude Opus 5.5 at 81.8. In Arena.ai’s Agent Arena index, M4 leads open-weight models with a score of 1,194.0. MiniMax trained it to perform tasks in virtual Linux, macOS and Windows environments, switching between graphical applications and the command line. The report also notes that image processing in multistep tasks can slow the agent down compared with a human, while on Windows, applications may compete for window focus.
+- <strong>Programming and security auditing.</strong> M4 outperformed other open-weight models in 10 of 11 coding evaluations. It scored 33.0 on Artificial Analysis’s FrontierCode-AA 2.0, 44.0 on SWE-Marathon v1.2, 40.0 on ProgramBench and 1,725.0 in Arena.ai’s WebDev ranking. Claude Fable 5.2 at 48.8 and Claude Opus 5.5 at 46.9 remained ahead on FrontierCode-AA 2.0. For a security test, M4 was run inside Claude Code on 10 production open-source repositories, including Django, Ruby on Rails, Grafana, Apache httpd and 7-Zip. The repositories had been seeded with 556 confirmed vulnerabilities. An internal version of the model detected and fixed 48.2% of the bugs in one pass without hints and 70.9% in three passes.
+- <strong>Chip design and electronic design automation.</strong> M4 scored 88.7 on Analog Design Bench and 94.3 on Razavi-Bench. On the second benchmark, that was above GPT-6.2 Sol’s 92.7 and below Claude Opus 5.5’s 97.7. In practical tests, using Empyrean’s Aether and ALPS analog tools, the model converted 200 publicly available schematics into verified electrical schematics. It also wrote RTL code for a 7-nanometer sparse-attention accelerator that achieved timing closure at 100 MHz on an AMD Alveo V80 FPGA.
+
+M4 offers five reasoning-effort levels for each request to help manage compute costs: low, medium, high, xhigh and max. Moving from low to max increased the success rate on internal coding tasks by 18.3 percentage points while multiplying output tokens by 1.5. On Frontier Finance, the gain was 7.4 points, while output tokens increased 5.7-fold.
+
+## Architecture and memory
+
+M4 is a multimodal mixture-of-experts (MoE) model with 2.74 trillion parameters in total, of which 66 billion are active for each token. Its context window holds 1 million tokens. By comparison, MiniMax-M3 and M3.1-Flash each have 428 billion parameters, with 23 billion active.
+
+A 631-million-parameter vision transformer processes images and video. It is trained to perceive them directly, using three-dimensional rotary positional encodings and spatiotemporal compression. This cuts the number of tokens by a factor of four for images and by a factor of eight for pairs of video frames.
+
+MiniMax Sparse Attention 2 (MSA2) and the MFlashKV system underpin the model’s memory savings. MSA2 cuts the key-value cache per token by a factor of four: one 256-dimensional key-value head serves 128 query heads. Each 16-token attention block corresponds to a 4-kilobyte solid-state drive page.
+
+A two-layer indexer estimates in advance which blocks the later layers will need. This lets MFlashKV asynchronously load infrequently used conversation history from local or networked SSDs into high-bandwidth memory (HBM) before computation needs it. Compared with MiniMax’s first-generation sparse attention, MSA2 makes FP8 decoding eight times faster and prompt prefill 4.48 times faster.
+
+This memory design makes it possible to use different accelerators rather than relying on one manufacturer’s GPUs. On Huawei Ascend 950DT, with 144 GB of HBM, 4 TB/s of bandwidth and 13% of Nvidia GB300’s peak FP4 compute, M4 delivers 1,589 tokens per second per chip at 100 tokens per second for the user. That is comparable to results from smaller open-weight models on GB300 and higher than results on GB200.
+
+MiniMax also optimized its compute stack for Alibaba T-Head’s Zhenwu M890 supernodes. During post-training, the MSynth automatic task generator and the Mill verification system helped train 28 specialized experts in parallel using reinforcement learning. The experts were then combined through teacher distillation using the MOPD method. The company spent 21% of its pretraining compute budget on this stage.
+
+## Price and access
+
+M4 is already available through the MiniMax Open Platform API, the MiniMax Code coding environment and annual M Plan subscriptions. Plans range from $220 for Go to $2,000 for Scale. They provide API keys compatible with Claude Code, Codex CLI, Cursor and OpenCode.
+
+The API costs $0.80 per million input tokens, $3.10 per million output tokens and $0.05 per million cached tokens read. The rates are the same across the full 1-million-token context window.
+
+Among open-weight models, M4 competes directly with Amazon Ergo 1.0. Amazon introduced the 1.1-trillion-parameter MoE model, with 55 billion active parameters, on December 1. At Amazon Bedrock’s global cross-region endpoints, one million input tokens cost $1 and output tokens cost $3; third-party providers on OpenRouter charge $0.85 and $2.65. MiniMax’s input tokens are 20% cheaper, at $0.80 versus $1, while output tokens are 3.3% more expensive, at $3.10 versus $3. M4 has 2.5 times as many total parameters, and its context window reaches 1 million tokens, compared with Ergo’s 869,000.
+
+Compared with other frontier open-weight models, M4’s input tokens are 60% cheaper than Moonshot AI’s Kimi K3.1 Pro: $0.80 versus $2 on the Moonshot API or $1.90 on DeepInfra. Output tokens are 69% cheaper: $3.10 versus $10 on the Moonshot API or $9.50 on DeepInfra. Zhipu AI’s GLM-5.3 costs $1.40 for input tokens and $4.40 for output tokens, making M4’s rates 43% and 30% lower, respectively. Only the smaller MiniMax-M3.1-Flash and DeepSeek-V4.1-Flash models cost less, at $0.15 per million input tokens and $0.60 per million output tokens.
+
+Against closed Western models, M4’s $3.10 per million output tokens is 3.2 times cheaper than OpenAI’s GPT-6.2 Sol at $10; 4.8 times cheaper than Google’s Gemini 4 Neon at $15; 6.5 times cheaper than Anthropic’s Claude Opus 5.5 at $20; and 12.9 times cheaper than Claude Fable 5.2 at $40.
+
+## When the weights will arrive and what the license will be
+
+Despite being positioned as an open-weight model, M4’s weights and license file have not been published. A MiniMax post on X says the open version will arrive later; the company’s GitHub repository also promises a release soon, but gives no specific date.
+
+If MiniMax applies the same MiniMax Community License to M4 as the one used for MiniMax-M3 on Hugging Face, companies will need to account for three restrictions:
+
+- Commercial applications must prominently display “Built with MiniMax” in the interface, on the website or in the documentation.
+- Organizations with annual revenue above $20 million will need a separate commercial license from MiniMax.
+- The license prohibits military use and other harmful scenarios.
+
+By comparison, DeepSeek releases V4.1-Flash and V4 Pro under the standard MIT license, with no revenue threshold. Moonshot AI distributes Kimi K3.1 Pro under a modified MIT license, while Zhipu AI requires large model-as-a-service operators using GLM-5.3 to undergo a security review.
+
+## Early reactions
+
+Developers on X and Reddit showed interest in how M4 uses hardware, but questioned the benchmarks MiniMax chose. Independent evaluations have not yet become widespread.
+
+AI infrastructure engineers on X drew attention to the speed of 100 tokens per second on Huawei Ascend 950DT. In their assessment, offloading the key-value cache to SSDs could make it possible to run trillion-parameter models without Nvidia HBM memory budgets.
+
+Developer communities discussed connecting M4 to coding tools and the quality of its code in real projects. Soon after early access opened, a user in the r/opencode community on Reddit posted a screenshot of the model running and asked when it would be available in OpenCode.
+
+In r/cursor, participants discussed whether Cursor would add M4 to its editor and suggested treating MiniMax’s demos of 3D modeling, a ski simulator and video generation with caution. One commenter urged people not to draw conclusions from 3D and voxel demos until the model had been tested on real codebases.
+
+Dataist’s take: M4 shows how architectural efficiency and support for different accelerators could bring open-weight models closer to closed systems at lower compute costs. But the weights, license and release date are still unknown, and the model’s capability claims rest on MiniMax’s own tests and await independent verification.
