@@ -1,0 +1,107 @@
+Google Cloud engineers Chu-Cheng Lin and Eugene Yi have introduced commitment tuning, a method for fine-tuning reasoning models with a parameter q that combines reinforcement learning and training on correct answers. At an appropriate value of q, a model can learn from question-answer pairs without labeled reasoning chains. Across three benchmarks, the method helped models overcome cold start; with 20% incorrect answers in the training data, setting q = 0.75 limited the drop in performance to no more than 3%. The study tested Qwen 3 0.6B, Qwen 3 8B, and Gemma 4 E4B.
+
+## A new approach teaches models to reason without labeled chains
+
+## Why the usual approach takes two stages
+
+Reasoning models are usually fine-tuned in two stages. First, they undergo supervised fine-tuning on labeled reasoning examples, which helps them learn a step-by-step format. Distillation or carefully written prompts are sometimes used instead. Then reinforcement learning with verifiable rewards improves accuracy on problem-solving tasks.
+
+This pipeline is widely used, but questions remain: why does reinforcement learning often fail without prior supervised fine-tuning, what does that fine-tuning contribute, and why must the stages come in that order?
+
+The method also requires high-quality reasoning chains. If they are unavailable, there is nothing to use for pretraining, while reinforcement learning stalls when a model almost never solves a problem on its first attempt. If the chains or answers contain errors, supervised fine-tuning teaches the model to reproduce those too.
+
+This problem may become more pronounced beyond text: in robotics, multimodal control, and science, reasoning is not always expressed in words and can be difficult to label. It might take the form of waypoints a robot plans before moving, an agent’s clicks in an app, or a sequence of changes to chemical bonds.
+
+The authors propose describing both stages with a single parameter, commitment, or “degree of commitment,” q. Their experiments use text questions and answers, but the method is also intended for more complex fields where reasoning is hard to label.
+
+## How the q parameter works
+
+The method is based on a family of loss functions, JQ, built on the Tsallis q-logarithm. This logarithm has previously been used in place of the natural logarithm in cross-entropy loss for robust classification. In the new approach, the parameter q sets the position between two training methods:
+
+- At q = 0, the loss function corresponds to reinforcement learning with verifiable rewards. If exact-match accuracy is used, the probability of a correct answer equals the model’s expected accuracy.
+- At q = 1, the objective is the log-likelihood of the correct answer, with the reasoning chain treated as a latent variable. Supervised fine-tuning on labeled chains maximizes a lower bound on this quantity by fixing the chain to the labeled one.
+
+Intermediate values of q create a smooth transition from reinforcement learning to density estimation. The parameter changes the contribution of each example: the lower the current probability of a correct answer, the more its gradient is amplified. This happens separately for each example, so adjusting the overall learning rate cannot produce the same effect: that changes the step size for all examples at once.
+
+For example, a model encounters a difficult financial problem from FinQA for the first time and has almost no chance of producing the correct numerical answer. A standard training step will do little to change its behavior. With a high q, the gradient for that particular example is amplified, helping the model start solving the problem.
+
+The authors compare commitment to generation temperature: when producing an answer, temperature determines how closely the model follows its own probability distribution; during training, q determines how strongly the model update follows a signal it cannot yet reproduce. A high q helps a model overcome cold start faster, but makes it more susceptible to errors in the data. A low q is more robust to noise but less effective at helping the model start solving a task.
+
+[FIGURE:0]
+
+## Why supervised fine-tuning usually comes first
+
+At cold start, a model almost never gives the correct answer. A high q helps it move past this state quickly: the time required grows only logarithmically as the initial probability of success approaches zero. But this loss function closely fits the training signal, including incorrect answers.
+
+A low q filters corrupted data more effectively because the loss is bounded. However, the time required to overcome cold start then grows at least inversely with the initial probability of success, leaving the model with almost no progress.
+
+This explains the usual order of stages: supervised fine-tuning at a high q first helps the model overcome cold start, then reinforcement learning at a low q helps it handle noisy rewards more robustly. If the stages are reversed, at q = 0 the model barely gets past cold start, and when q moves to 1 it begins fitting the noise.
+
+## One stage instead of training on labeled reasoning
+
+If training is treated as a continuous transition between two extremes, there is no need for a sharp shift from high q to low q. An intermediate value can amplify the signals needed to overcome cold start while preserving robustness to noise. In this case, labeled reasoning chains are unnecessary.
+
+GARL, or gradient-amplified reinforcement learning, is built on this principle. It trains a model in one stage on input-output pairs: it generates reasoning chains and amplifies the gradient for each example according to the probability that it will lead to a correct answer.
+
+At q = 1, GARL corresponds to training on the model’s own generated chains, each weighted according to the probability of a correct answer. For example, if a model almost never solves a problem and its probability of success is 10⁻⁹, at q = 1 its gradient is amplified a billion times relative to reinforcement learning. The authors measured this probability for Qwen 3 0.6B without task prompts. As q falls from 1 to 0, GARL approaches reinforcement learning; at q = 0, it reduces to the VeriFree algorithm.
+
+For Qwen 3 0.6B without prompts, the initial probability of success on benchmark questions was no higher than 10⁻⁸. At a probability of 10⁻⁹, setting q = 0.75 amplified the gradient by about 5.6 million times, while q = 1 amplified it by a billion times. On logarithmic axes, the relationship between gradient amplification and probability of success is a straight line with slope −q. The authors note that this weighting is preserved when using adaptive optimizers, including Adam.
+
+[FIGURE:1]
+
+## The threshold for overcoming cold start
+
+The authors trained models only on question-answer pairs, without prompts or labeled reasoning, and compared GARL with standard reinforcement learning using Group Relative Policy Optimization, or GRPO. Without prompts, GRPO achieved no accuracy on any of the three benchmarks: FinQA, HotPotQA, and MuSiQue.
+
+GARL’s results depended on the model and the value of q:
+
+- On Qwen 3 0.6B, GARL also failed to overcome cold start at q ≤ 0.5. At q = 0.75 and above, the model began solving problems on all three benchmarks.
+- On Qwen 3 8B, the threshold was q = 0.85.
+- On Gemma 4 E4B, the threshold was q = 0.5 for FinQA and HotPotQA, and q = 0.75 for MuSiQue.
+
+These observations are consistent with the authors’ theoretical prediction: as q decreases, the time required to overcome cold start rises sharply. With a fixed training budget, this creates a threshold below which the model cannot get past this state in time, and accuracy drops sharply.
+
+Accuracy on held-out questions was evaluated in three ways:
+
+- <strong>pass@1</strong> — the share of cases in which one attempt produces the correct answer.
+- <strong>pass@16</strong> — the share of cases in which at least one of 16 attempts produces the correct answer.
+- <strong>majority vote @16</strong> — the share of cases in which the most frequent answer among 16 attempts is correct.
+
+For GARL without prompts, the threshold value of q varied by model: below it, accuracy was zero, as with GRPO without prompts. At the best q for each model, GARL outperformed GRPO with prompts and reward correction across all tested models and benchmarks. Results for Qwen 3 0.6B were averaged over three runs with different random seeds; the other results came from single runs.
+
+[FIGURE:2]
+
+## Robustness to incorrect answers
+
+The authors tested how different q values respond to noise in the labels. They replaced the correct answers in 20% of FinQA training examples with answers from other training questions. They then trained Qwen 3 0.6B from scratch at q = 1 and q = 0.75 — both settings let the model overcome cold start in this configuration — and compared the results with training on clean data.
+
+The result was the opposite of the cold-start trend. A low q amplifies unlikely target answers more slowly, so it should be less sensitive to corrupted examples. A high q follows any signal more strongly and may therefore memorize incorrect answers just as readily as correct ones.
+
+- At q = 1, pass@1 fell 29% from its initial value, from 21.9 to 15.6. pass@16 fell 12%, and majority vote across 16 attempts fell 19%.
+- At q = 0.75, the drop was no more than 3% on each of the three metrics.
+
+In the chart, the metrics at q = 1 fell by 12–29% with noise, while at q = 0.75 the decline was no more than 3%. Error bars for the q = 1 results show one standard deviation across three runs with different random seeds; the other bars are based on a single run.
+
+[FIGURE:3]
+
+Together, these results define the working range of the parameter for Qwen 3 0.6B on FinQA: at q = 1, the model overcomes cold start but fits the noise; at q ≤ 0.5, it does not overcome cold start at all. A value of q = 0.75 lets it do both: start answering and remain robust to 20% incorrect answers.
+
+## Comparison with GRPO using prompts
+
+GARL does not use the usual cold-start aids that rely on prior knowledge of the task: prompts and reward adjustment. The authors also compared it with GRPO using both. They chose the value of q for GARL using validation data.
+
+On every tested benchmark and for every model, GARL achieved higher majority vote @16 and pass@16 scores, even though GRPO was trained directly on the reward used to evaluate the models. GARL’s advantage in majority vote @16 was:
+
+- 1.5–2.0 percentage points on Qwen 3 0.6B;
+- 3.7–6.9 points on Qwen 3 8B;
+- 2.8–29.7 points on Gemma 4 E4B.
+
+GARL’s lead on pass@16 was even larger, ranging from 3.6 to 43.6 points.
+
+## Applications beyond text
+
+The experiments used text questions and answers with Qwen 3 0.6B, Qwen 3 8B, and Gemma 4 E4B. The approach is also designed for fields where labeled reasoning is difficult or impossible to collect. If suitable chains are unavailable for a preliminary stage, training on input-output pairs may offer an alternative way to get a model started.
+
+The authors thanked Jun Qin, Zeru Mei, Min Zhang, and Arya McCarthy for feedback on the work.
+
+Dataist's take: the method offers a way to combine two fine-tuning stages and dispense with labeled chains on the tasks tested. But the experiments cover only text questions and three models, so the results alone do not establish that the approach works in robotics, control, and science, the other fields it is intended for.
