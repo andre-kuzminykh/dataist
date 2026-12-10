@@ -1,0 +1,41 @@
+Ai2 and Google Cloud trained a new version of the open language model Olmo: a mixture of experts with 72.6 billion parameters, of which 4.1 billion are active for each token. For pretraining, they used one 3,072-chip Cloud TPU v4 slice. The model processed 14 trillion tokens in 17.8 days. In preliminary evaluations, it performed at or above the level of Olmo 3 32B while using about 70% fewer compute resources for training. Ai2 expects to release the model in early 2027.
+
+# Ai2 trained a new version of Olmo on Google Cloud TPUs
+
+## Open training on a new platform
+
+Since the first version of Olmo was released in February 2024, Ai2 has published the model weights, training data and code. This lets researchers examine the entire development process and identify problems that might go unnoticed in closed models. For the new pretraining run, Ai2 chose Google Cloud as its hardware provider.
+
+In September, the Google Cloud team showed that it could reproduce pretraining and mid-training for Olmo 3 7B using MaxText and Cloud TPUs. Evaluation results matched those from Ai2’s original PyTorch runs. This work confirmed that Olmo’s training recipe could be transferred between platforms and laid the groundwork for jointly developing a new model.
+
+Max Sapo, senior product manager for TPU co-development and performance, noted that Olmo’s openness makes it possible to study and reproduce the entire model-building process. He said Ai2’s research expertise, Google Cloud’s infrastructure, joint hardware and model development, and an open software stack help expand the capabilities of the research community.
+
+Before launching on a full TPU slice, Ai2 checked whether the new training recipe behaved consistently in two frameworks: Olmo-core on PyTorch and Google Cloud’s MaxText. The teams converted checkpoints between frameworks, ran both training systems with the same data loader, and aligned how they measured and recorded loss. The loss curves and evaluation results matched, allowing them to scale training in MaxText without changing the data.
+
+The entire run took place on the same TPU slice. Of 422 hours of wall-clock time, 406.5 hours, or 96.3%, went to training; 7 hours, or 1.7%, went to checkpointing and model evaluation; and another 8.4 hours, or 2%, went to recovery after unplanned restarts. Peak model FLOPs utilization (MFU) rose from 12% in early October to about 30% during the main run.
+
+[INFO:facts] 14 trillion :: tokens | 17.8 days :: pretraining | 406.5 hours :: training | 96.3% :: of total time
+
+## Architecture and token routing
+
+In each mixture-of-experts layer, a router sends each token to 8 of 256 experts. There is also a shared expert that processes every token. Although the model has 72.6 billion parameters in total, 4.1 billion are active for any given token.
+
+The model also builds on the Olmo Hybrid architecture, which combines two ways of accounting for previous tokens. Every eighth layer uses full attention and can access individual context tokens. The other layers use Kimi Delta Attention, a form of linear attention that maintains a fixed-size summary of preceding tokens.
+
+Another component is EMO, Ai2’s approach to training groups of experts that specialize in areas such as math and programming. In a standard mixture of experts, the router selects specialists separately for each token, so a single document may activate a substantial portion of the expert set. Specialization makes it possible to test how much of the model’s ability to solve problems in a given domain can be retained with fewer experts.
+
+At first, Ai2 selected a set of experts for each document based on all its tokens. This created a gap between training and model use: when choosing specialists for the first tokens, the router could rely on information from the rest of the document that would not be available during text generation. Results on initial tokens worsened, especially on short-document datasets.
+
+Six days into pretraining, the team changed the routing: the expert set for each token is now selected only from text the model has already processed. Early results suggest that for some tasks, much of the model’s capability is retained even when using far smaller subsets of experts.
+
+## What remains to be completed
+
+Ai2 also moved its mid-training setup to MaxText. Pretraining ended on November 18. The model then trained on a new dataset and underwent supervised fine-tuning, which teaches it to follow instructions, on the same TPU slice. Reinforcement learning is underway; the post-training stages are not yet complete.
+
+Ai2 and Google Cloud are demonstrating that an open training recipe can be transferred to a different hardware and software platform. The teams are exploring ways to reduce the cost of training and running open models. Ai2 expects to release the new Olmo in early 2027. After post-training is complete, it plans to share more about the model’s capabilities, how it compares with other open models, the resources needed to run it, and the training process.
+
+On Thursday, December 10, Ai2 researchers will present methods and results from training the new Olmo at NeurIPS in Atlanta. The presentation will take place at Google’s booth No. 316 at 10:00 a.m. Eastern Time and will include a question-and-answer session; an interactive demo will follow at 11:15.
+
+Ai2 also said that the models, training data and code for previously released versions are available for study. Those interested in using checkpoints from the new Olmo for noncommercial research can request early access. Google Cloud supported the research with Cloud TPU v4 compute resources and engineering assistance.
+
+Dataist’s take: The joint run tests how well an open training recipe transfers across software and hardware platforms. But the assessment of the new model’s capabilities remains preliminary: post-training is still underway, and release is expected in early 2027.
