@@ -1,0 +1,64 @@
+Meta FAIR has introduced Universal Brain Model, a model that processes data from five brain-recording methods. It was trained on 113,100 hours of recordings from around 38,100 participants across 526 studies. On the NeuralBench benchmark, it ranked first for each method among 60 models and outperformed specialized systems on several tasks. However, the researchers warn that the model is not suitable for diagnosing patients. For now, Meta is releasing the code and weights for four smaller versions.
+
+# Meta combines five brain-recording methods in one AI model
+
+## From separate models to a shared system
+
+The Brain & AI team at Meta FAIR, led by Jean-Rémi King, spent several years developing separate models for language, images and text decoding from brain signals. Universal Brain Model brings five recording methods together in one architecture and outperformed the team’s earlier specialized models.
+
+Each method has its own capabilities and limitations:
+
+- **EEG** — electrodes on the scalp record activity with millisecond precision, but cannot pinpoint its source.
+- **MEG** — magnetic-field sensors also capture rapid changes, but cannot locate their source with high precision.
+- **iEEG** — electrodes placed inside the brain provide precise measurements, but require surgery.
+- **fMRI** — functional magnetic resonance imaging can observe deep brain tissue, but records changes at intervals of several seconds.
+- **fNIRS** — functional near-infrared spectroscopy uses light to measure blood flow near the brain’s surface.
+
+King’s team’s work developed gradually. In late 2021, researchers studied similarities between language algorithms and the human brain. In spring 2022, they launched a program to use knowledge about the brain to improve AI. Specialized models followed: in 2022, the team decoded speech participants had heard from MEG and EEG recordings; in 2023, it reconstructed images they had seen from MEG data in milliseconds.
+
+In February 2025, the first version of Brain2Qwerty learned to reconstruct typed sentences from brain signals, and Brain2Qwerty v2 came out in July 2026. In parallel, researchers studied language development in children. In March 2026, they introduced TRIBE v2, a model that predicts the brain’s response to images, sounds and language from fMRI data.
+
+In an interview with THE DECODER in April 2025, King discussed the convergence of AI and neuroscience through multimodal systems and shared principles of cognition. Universal Brain Model, developed by his team with international partners, extends this approach from specialized systems to a general model.
+
+[FIGURE:0]
+
+## How the model was trained
+
+Training used 113,100 hours of publicly available brain recordings from around 38,100 people, collected across 526 studies. iEEG accounted for 61,100 hours and EEG for 42,300. The remaining data included 6,500 hours of fMRI, 1,600 hours of MEG and 1,500 hours of fNIRS.
+
+The model takes recordings in segments of 8–16 seconds and divides each segment into parts across time and space. Each recording method has its own adapter, which converts the signal into a shared format and uses three-dimensional coordinates to map sensors and brain regions to a common anatomical coordinate system.
+
+During training, the system randomly masks 75% of the data. A shared transformer encoder receives the remaining quarter and reconstructs the missing parts. For recordings made while participants looked at images, listened to speech or read text, there is also an additional task: the model must predict features of those same stimuli, extracted in advance by frozen AI models — DINOv2, w2v-BERT and Llama 3.2.
+
+According to the study, this additional task improved results across all five recording methods, even though recordings with stimuli made up just 3% of training time. The largest version of the model has an encoder with 308 million parameters. Training took around 590 hours of GPU time — about three days on eight H100 accelerators.
+
+[FIGURE:1]
+
+## Results across different tasks
+
+The team expanded NeuralBench, previously an EEG-only benchmark, to cover all five recording methods, allowing models to be compared under the same conditions. It includes 74 tasks across 99 public datasets in seven categories, including vision, language, motor activity, sleep and clinical applications.
+
+Universal Brain Model ranked first for every recording method among 60 competitors: 40 general models and 20 specialized architectures. It placed in the top three in 73% of task-method combinations.
+
+In individual tests, the model:
+
+- Decoded typed sentences from MEG signals with 71% character accuracy. Brain2Qwerty v1 scored 63%; the new model outperformed its predecessor for all 23 participants in the test.
+- Detected an average of 75% of seizures per patient in clinical EEG recordings, with one false alarm per hour. SeizureTransformer, the winner of the 2025 Seizure Detection Challenge, detected 60%.
+- Classified sleep stages with 79% accuracy, compared with 69% for the previous leader.
+- Achieved the best results when estimating grip strength from brain-implant recordings and matching brain activity to images participants had seen.
+
+The study also identified clear scaling patterns for the first time across all five recording methods. As the model grew from 1.6 million to 308 million parameters, prediction error steadily declined according to a power law, with no sign that improvements were slowing. Joint training on MEG data and the much larger volume of related EEG data also substantially improved results on MEG recordings.
+
+## Why the model is not suitable for diagnosis
+
+Despite its strong benchmark results, the model performed poorly at predicting personality traits and identifying conditions such as ADHD, autism and dementia from fMRI scans. The researchers found that earlier benchmarks may have allowed models to rely on indirect clues: for example, a diagnosis could be inferred from the hospital where a study was conducted or from a fixed schedule. When those clues were removed, all tested models performed close to chance.
+
+Clinical tests were conducted exclusively on data that had already been collected. The authors explicitly state that the model should not be used to diagnose patients.
+
+## What Meta is releasing now
+
+Meta is releasing the Universal Brain Model code and NeuralBench under the MIT open-source license. On Hugging Face, the company is currently publishing weights only for four smaller versions, ranging from 1.6 million to 85 million parameters, under a license that prohibits commercial use. These models were trained for less time and on a subset of datasets cleared for publication.
+
+The paper does not give a specific reason for the phased release, but mentions legal and privacy reviews of the studies used for training. According to the project pages on GitHub and Hugging Face, Meta plans to publish updated checkpoints soon, along with the 308-million-parameter model used in the benchmarks.
+
+Dataist's take: Universal Brain Model shows that a shared architecture can bring together different types of brain data and outperform specialized systems on a range of measured tasks. But benchmark results do not yet mean the model is ready for medical use: diagnostic tests exposed models’ vulnerability to indirect clues, and the tests used only retrospective data.
