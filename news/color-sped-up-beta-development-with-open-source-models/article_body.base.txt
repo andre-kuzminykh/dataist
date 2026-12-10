@@ -1,0 +1,44 @@
+Color’s developers rebuilt speech processing so the assistant could better understand pauses and avoid interrupting people. In the new setup, Pipecat Smart Turn v3.2 analyzes how speech sounds, while Qwen3-ASR transcribes the words. In tests, the time spent waiting for a decision that a turn had ended fell by 61%, while premature processing of a turn became 25% less frequent. The team also simplified voice synthesis startup and cut the time needed to prepare lip animation.
+
+# Color sped up its voice assistant with open models
+
+Color is designed as a voice AI assistant that remembers details important to the user and can act without a separate request. For example, it should help prepare dinner in time for the user’s mother’s birthday and, in conversation, wait until the other person has finished a thought. To do that, the system needs to account for complete phrases and the flow of conversation: everyday speech can be fragmented, hesitant and ambiguous.
+
+The team built its speech-processing architecture on Hugging Face’s speech-to-speech framework. It made it possible to swap individual components—such as the turn-ending detector and speech recognition and synthesis engines—and test them in conversation. The LiveKit Agents pipeline remained the foundation for managing rooms, tools and interruptions. The developers adapted Hugging Face’s analyzer for Pipecat Smart Turn and its HTTP client for streaming speech generation. The modular system lets the team tune when Color responds and how it sounds, as well as update the product as new open models become available.
+
+## How Color detects the end of a turn
+
+In the first version, Silero VAD detected pauses, while the LiveKit MultiLingual model analyzed the transcript and decided whether a turn had ended. The system could not distinguish a confident “yes” followed by silence from an uncertain “yes” followed by more speech. As a result, it too often mistakenly treated a turn as finished.
+
+Silero still marks short pauses, but Pipecat Smart Turn v3.2 now analyzes the user’s audio. The model evaluates not only the words spoken but also how they sound, while Qwen3-ASR completes speech recognition. The team’s Smart Turn reference copy in ONNX format is 8.68 MB—98% smaller than the LiveKit multilingual model reference copy.
+
+In a comparative test, the same recordings were run through both systems in real time. Both retained acoustic noise processing and the same speech recognition mechanism. The new setup cut the detector’s decision latency by 61% and the share of prematurely processed turns by 25%. This sped up responses and reduced interruptions and tokens wasted on cut-off replies.
+
+The lightweight model also made incoming audio processing faster and simpler—local audio processing and turn-end detection:
+
+- Startup time fell from 1.63 seconds to 178 milliseconds, a reduction of 89%.
+- Processing one minute of audio took 3.45 rather than 6.33 seconds of CPU time, reducing CPU use in this part of the pipeline by 45%.
+
+[INFO:facts] 61% :: less detector latency | 25% :: fewer premature turns | 89% :: faster startup | 45% :: lower CPU use
+
+[FIGURE:0]
+
+## How Color simplified voice synthesis startup
+
+Previously, speech synthesis used a modified version of the vLLM-Omni inference engine to serve a specially trained Qwen3-TTS reference copy with Color’s voice. The settings kept the voice consistent between turns and helped avoid abrupt changes in intonation. But the team had to maintain its own version of vLLM-Omni. The images the developers built lagged behind official releases, and updating them required extra work.
+
+The team switched to the Qwen speech synthesis client from Hugging Face’s framework, which is compatible with a separate inference engine such as vLLM-Omni. To preserve the characteristics of the voice, they added a fine-tuned reference copy and speaker-voice binding to this layer.
+
+Instead of building its own multi-gigabyte image, the team placed the voice embedding from the Qwen3-TTS reference copy and reference audio codes in an 11 KB speaker profile. This made it possible to use the standard vLLM-Omni image and move to new versions more easily. The system streams audio while preserving decoder context between segments of a single response and between turns within a session. Engine modifications are no longer needed: Color’s voice is stored alongside the model data.
+
+## How speech and lip movement were synchronized
+
+To animate Color’s lips without adding latency, the team ran Charsiu—a neural alignment model based on wav2vec2—in a GPU container beside the speech synthesis service. Charsiu estimates when each sound occurs in the audio, and the system maps sounds to visemes, or mouth shapes.
+
+In the first version, the model ran after every 40 milliseconds of generated speech, which meant 25 GPU calls per second for each speaker. Each call tried to predict the mouth position before the model had received further context, worsening lip-sync accuracy. The team kept the 40-millisecond step but began running the model once for every 200 milliseconds of audio—five frames. The calculation uses up to 3.2 seconds of recent speech and up to 200 milliseconds of future audio. Each frame is then sent to the client with its corresponding visemes.
+
+With eight simultaneous requests on the same H100 GPU running the speech synthesis service, the median time to deliver a fully aligned response fell from 23 to 7.6 seconds, a reduction of 67%. The additional audio context improved real-time alignment against post-processed alignment: on a test set of recordings in Color’s voice, the match across all speech frames rose from 33% to 93%.
+
+The developers thanked Andy Marafioti and the Hugging Face team for creating open-source tools and models and working together on these tasks. They describe Color’s goal as an assistant that remembers important events, lets people finish their thoughts and helps with everyday tasks, including booking dinner.
+
+Dataist’s take: Open components helped the team change individual parts of the speech system and measure results on specific tasks, from pause detection to lip synchronization. The reported figures come from the developers’ tests, including a test set of recordings in Color’s voice; the source provides no data on how the assistant performs in broader use.
