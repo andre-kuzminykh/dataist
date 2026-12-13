@@ -1,0 +1,63 @@
+# How to check AI-generated code before putting it into production
+
+## How LawOnSight is built
+
+Behind the service’s chat interface is a data platform. It brings together information about lawyers and law firms from several public sources, data on areas of practice, a library of legal materials for AI responses, and an API that connects the components.
+
+Supabase formed the foundation of the stack, providing PostgreSQL, authentication and vector search through pgvector for legal materials. The system also included Python data-loading jobs and an API layer. The author used coding assistants throughout development: GitHub Copilot worked in the editor, while AI agents helped with larger tasks, including building source connectors, a data model and draft database migrations.
+
+In four days, data could travel all the way from its sources to the application, which could already answer questions and suggest lawyers. Connectors that would previously have taken a full day each took one to two hours. Migrations and row-level security policies were also ready. But a working first version did not mean the system could be trusted.
+
+## AI writes code for the expected path
+
+Generated code typically handled situations where everything went to plan: a source returned clean records, a page loaded, and the data schema matched expectations. That may be enough for a demo, but a data platform’s reliability depends above all on how it handles errors.
+
+Errors are common in lawyer data: the same person may appear in three sources with different spellings of their name, a firm may change its areas of practice, or a lawyer’s license status may change without notice. For a legal service, a bad recommendation can undermine users’ trust—for example, if the lawyer no longer practices or does not handle the type of case the user needs.
+
+The generated code did not account for these cases unless the developer specifically asked for them. AI tools did not know how messy the particular sources were; the developer had to spell out those conditions. In the end, about four days went into development and the next eight into preparing the system to run without constant supervision. In the author’s assessment, AI significantly reduced the time needed to build the platform, but not the time needed to make it reliable.
+
+## What changed before launch
+
+Data loading was made idempotent: rerunning a job should not create duplicate lawyer records or leave records only partly updated. Several mechanisms were used:
+
+- Updating records by stable identifiers instead of simply adding new ones.
+- Assigning an identifier to each data batch.
+- Using staging tables that replace the production tables only after the entire load completes successfully.
+- Matching records so information about the same lawyer from different sources is combined into a single profile.
+
+Once the developer described the required behavior precisely, AI handled the code changes well. It could not come up with this approach on its own.
+
+The team then defined requirements for each source’s data: the fields to expect, their types, whether null values were allowed, and the approximate number of records. Checks ran before data was loaded into the main database. If a source failed to meet the requirements, the pipeline stopped and sent an alert. This prevented invalid information from being loaded silently and potentially causing a bad recommendation later.
+
+AI helped create these checks: providing a sample file was enough to produce a draft schema check in seconds. But the developer still had to decide which violations should stop a load and which should only trigger a warning.
+
+Tests became a description of the system’s expected behavior, not the final stage of development. Because AI wrote a lot of the code, the author focused on tests that checked whether it met the requirements:
+
+- Unit tests for record-matching and data-transformation logic.
+- End-to-end checks using a small, fixed set of lawyers and legal questions. They ran data through the entire platform and compared the results with expected outcomes.
+
+If generated code failed the tests, it was fixed or rewritten.
+
+## Monitoring from the first week
+
+The author added logs, metrics and alerts in the first week. Each job sent information on record counts, execution time and failures to a central location. By launch, the developer already knew what normal system behavior looked like, making deviations easier to spot.
+
+With tight deadlines, monitoring is often postponed or dropped from the plan. In the author’s view, AI makes that temptation stronger: the product quickly starts to look finished.
+
+## Errors that are easy to miss on a quick read
+
+In several cases, AI-generated code looked convincing but contained a hidden error. One version of the record-matching logic merged two different lawyers who had the same name and city. Users could have been shown the wrong person’s areas of practice.
+
+Another generated Supabase migration dropped a table and recreated it instead of altering it in place, which would have caused data loss. A test caught the first error; running the migration in a test project caught the second. Neither was obvious from a quick read of the code.
+
+The author believes AI-generated code should be reviewed with the same discipline as a junior engineer’s code, and perhaps more strictly: generated code often looks flawlessly confident. The risk is a plausible error that is easy to mistake for a correct solution.
+
+## How to plan the time
+
+For teams using AI to build data infrastructure quickly, the author recommends allowing for development to take less time than expected. The days saved should go toward idempotent data loading, source validation requirements, tests of expected behavior and monitoring from the start.
+
+AI tools helped LawOnSight become operational in two weeks, while additional engineering work made it reliable before public launch. In the author’s words, engineering judgment is still what helps determine what code needs to withstand in real-world conditions.
+
+Sajud Hamza Elinjulipparambil is a senior data engineer and Python full-stack developer.
+
+Dataist's take: This experience shows that faster code generation does not remove the need to design checks. Those checks help catch errors that are hard to spot in plausible-looking code. In this case, reliability came from specific measures—data validation, tests and monitoring—not from development automation alone.
