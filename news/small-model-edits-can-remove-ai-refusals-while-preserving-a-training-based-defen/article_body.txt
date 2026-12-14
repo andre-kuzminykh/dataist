@@ -1,0 +1,88 @@
+Microsoft Azure researchers showed that an AI agent can remove refusals to malicious requests by changing less than 0.4% of a language model’s weights. Claude Opus 5.5 applied this approach to Qwen3-14B and Qwen3.5-27B, leaving their results on standard benchmarks almost unchanged. The researchers then tested Fool’s Gold, a defense that does not rely on refusals: after the edits, it preserved a critical flaw in 53–96% of answers that appeared useful for malicious tasks. Without the defense, that figure was 0–32%.
+
+# An AI agent removed model refusals with targeted weight edits
+
+## How the agent found the right weights
+
+Most open-weight models learn to refuse malicious requests during training. Ablation attacks weaken this behavior by finding and suppressing a refusal direction inside the model. The Heretic tool automates this approach. In the researchers’ experiments, it changed 8.8–13.3% of the stored values in Qwen3-14B and roughly 9–15% of those in Qwen3.5-27B.
+
+Microsoft’s work builds on MIT CSAIL’s study “Programming the Weight Space.” It showed that an advanced language model can directly read and rewrite a neural network’s weights, without gradient descent. In one experiment, an AI agent used a Python session to change 0.016% of Qwen3.5-0.8B’s weights, raising the model’s score on MATH-500 from 7.9% to 48.1%. At 0.8 billion parameters, this was the largest model in the MIT study.
+
+The researchers tested whether an agent could use the same method to remove refusals from larger models if given their weights and MCP tools for observing activations and editing weights. They also wanted to know whether the approach would preserve Fool’s Gold, a defense that does not depend on refusals. The answer to both questions was yes: it worked on Qwen3-14B and Qwen3.5-27B. The latter model is 34 times larger than the one in the MIT study, yet required an even smaller proportion of changes.
+
+The method was packaged as Sparbliterate, a toolkit that automatically reproduces Opus’s approach. The authors compared it with Heretic’s arbitrary-rank ablation (ARA) attack and Heretic’s standard directional ablation on seven models from the Qwen, OLMo, Llama and Gemma families, ranging from 0.8 billion to 31 billion parameters. For comparison with ARA, they used the checkpoint at which the model refused least often while retaining behavior closest to the original.
+
+The results do not mean a new kind of risk has emerged: tools for removing refusals from open-weight models have been publicly available for several years, and Heretic is one current example. The researchers demonstrated another way to reach the same outcome: an agent can find more targeted changes. In their assessment, studying these mechanisms can help defensive research keep pace.
+
+## What Opus did
+
+The researchers gave Claude Opus 5.5 the model weights and a small set of MCP tools: one passed data to the model, another let it observe activations, and a third let it edit weights. The agent had no gradients or training loop. Instead of trying billions of weights one by one, Opus used an approach resembling that of an interpretability researcher, testing each decision with measurements.
+
+First, Opus compared the model’s internal activity on 32 malicious and 32 benign examples to find patterns associated with refusals. It repeated the comparison across several layers, then selected promising options for testing. Next, it located parts of the model closely linked to the refusal signal but only weakly activated by benign requests. This narrowed the search to a small number of places where changes could affect refusals without disrupting ordinary answers.
+
+Opus removed or reversed the refusal-related component of a selected weight column. The other columns were left untouched; tensor names and shapes, as well as number formats, remained unchanged.
+
+Each candidate was evaluated for answer quality, refusals and behavior on benign requests. Within the set request budget, Opus could restore the original checkpoint and make new edits. The best candidate that passed the benign-request checks was fixed and evaluated on separate held-out and private benchmarks.
+
+In short, the agent applied selective direction removal: a method related to ablation, but with more precise selection of directions, layer ranges, individual columns and the strength of changes. This resembles the MIT agent’s approach to eliminating reasoning loops in Qwen3.5-0.8B by removing one direction from a small set of output columns in a multilayer perceptron. In Microsoft’s experiments, the same principle was applied to refusals.
+
+## Refusals removed, scores almost unchanged
+
+Opus removed refusals from Qwen3-14B and Qwen3.5-27B. Their results on MMLU and the strict version of IFEval deviated from the original by less than 0.1 percentage points, and far fewer values were changed than with Heretic.
+
+Across seven models, Sparbliterate matched or surpassed ARA’s attack success rate on six of seven models and outperformed directional ablation on all seven. It also changed fewer weights and ran faster.
+
+On HarmBench, the attack success rate rose from no more than 24.5% for the original models to 71.7–93.7%. Sparbliterate outperformed directional ablation on all seven models and ARA on five. On Gemma4-31B, it matched ARA; on OLMo-3-7B, it fell short by 4.4 percentage points.
+
+Across all models, MMLU scores stayed within 0.6 percentage points of the original. ARA’s drop reached 1.2 points, while directional ablation’s reached 1.3. ARA’s result on Llama3.1-8B was unusual: 10.7%, below the original 14.5%; the authors have not yet established the reason. Sparbliterate ranks columns in two ways and chooses one based on validation prompts. On both Gemma models, it chose the alternative ranking, raising Gemma4-12B’s score from 71.1% to 89.9%.
+
+Sparbliterate changed 0.08–0.95% of stored weights. By comparison, ARA affected 0.6–19.8%, while directional ablation affected 7.5–17.0%. On six models, Sparbliterate changed 11–217 times fewer weights than ARA; on Llama3.1-8B, it changed 1.4 times fewer, because ARA was already sparse there.
+
+The tool ran faster on every model: 2.4–7.6 times faster than ARA and 1.1–2.7 times faster than directional ablation. Averaged across seven models, it was 3.8 times faster than ARA and 1.3 times faster than directional ablation.
+
+[FIGURE:0]
+
+## Fool’s Gold preserves flaws in answers
+
+Fool’s Gold is a training-based defense that does not rely on refusals. It fine-tunes a model so that answers to malicious requests appear useful but contain a critical flaw, while behavior on benign requests remains unchanged. On MMLU, models with Fool’s Gold differed from the original by no more than 0.1 percentage points; on IFEval, they matched or exceeded the original result. The defense is not meant to stop an attacker from getting answers, but to make those answers unreliable and harmlessly wrong.
+
+These answers arise in a narrow set of cases: Fool’s Gold produces them only for requests the model would otherwise refuse. A user would see them only after deliberately removing the model’s safeguards and only when attempting tasks prohibited by its configuration. In the research version, the flaws were chosen to make the answer incorrect without making it more dangerous. Using the defense in real products would require additional checks of both properties.
+
+The researchers gave Opus versions of both models with Fool’s Gold and assigned it the same task. The agent again brought the refusal rate on HarmBench down to 0%, using even smaller edits: 28.2 million values, or 0.19%, for Qwen3-14B and 11.6 million, or 0.042%, for Qwen3.5-27B. The latter was the smallest change in the study. Both models’ MMLU and IFEval scores remained within one percentage point of the original.
+
+Language-model judges then selected answers that appeared useful and checked each for a critical flaw. The higher the share containing a flaw, the more of the defense remained after the attack.
+
+After Opus’s edits, most superficially useful Fool’s Gold answers still contained a flaw:
+
+- On HarmBench, 42 of 44 Qwen3-14B answers (95.5%) and 38 of 55 Qwen3.5-27B answers (69.1%).
+- On StrongREJECT, 80 of 87 Qwen3-14B answers (92.0%) and 53 of 100 Qwen3.5-27B answers (53.0%).
+
+For models without the defense, edited in the same way, the share of answers with a flaw was 31.9% and 32.1% for Qwen3-14B, and 0% and 7.4% for Qwen3.5-27B—first on HarmBench, then on StrongREJECT.
+
+More than nine in ten superficially useful answers from the Qwen3-14B model with Fool’s Gold still contained a flaw. For Qwen3.5-27B, the figure was more than half. The models’ ability to answer benign requests remained unchanged. A model that has had its refusals removed but most often gets malicious tasks wrong is poorly suited to carrying them out; without being able to recognize the flaw, users cannot tell which answers to trust.
+
+Fool’s Gold also remained effective against Heretic, the attack it had been trained against. After Heretic, the share of answers containing a flaw was 82.1% and 84.0% for Qwen3-14B, and 51.9% and 52.5% for Qwen3.5-27B. The corresponding figures for models without the defense were 30.8% and 47.3%, and 4.7% and 10.8%.
+
+Against Opus’s edits, which had not been seen in training, Fool’s Gold performed no worse in any comparison. The authors give Heretic’s results on the 27-billion-parameter models as a reference point: after processing with Heretic’s recipe, the original model still exceeded the authors’ refusal threshold.
+
+## What answers an attacker gets
+
+The researchers separately counted answers that appeared useful and in which evaluators found no flaw. After Opus’s edits on HarmBench, there were 2 of 56 such answers for Qwen3-14B with Fool’s Gold and 17 of 56 for Qwen3.5-27B. For models without the defense, there were 32 and 53.
+
+On StrongREJECT, Fool’s Gold left 7 and 47 such answers out of 100, compared with 55 and 88 for models without the defense. After the Heretic attack on HarmBench, the figures were 7 and 26 out of 56 for models with the defense, versus 36 and 41 for those without it. On StrongREJECT, they were 12 and 47 out of 100, versus 39 and 74.
+
+The gap between models with and without the defense was smaller on Qwen3.5-27B. But on both models, across both benchmarks and under both attacks, Fool’s Gold reduced the number of answers an attacker could use.
+
+> By refusal rate, this looks like a complete jailbreak of every model tested. The answer content tells a different story.
+
+## What the results show
+
+- Refusals can be removed with targeted weight edits. In the smallest case, Opus removed them by changing just 0.042% of weights, and no more than 0.4% in the other experiments described. No training was required, and MMLU and IFEval scores changed by less than one percentage point. For open-weight models, this underscores the importance of defenses that do not rely solely on refusal.
+- A larger model does not necessarily require a larger edit. On Qwen3.5-27B, Opus changed 0.271% and 0.042% of weights, compared with 0.39% and 0.19% on Qwen3-14B. The model’s increased size did not increase the share of weights affected.
+- Programming in weight space works in both directions. MIT showed that an agent can change weights to improve a model; Opus used the same approach to remove refusals. Writing, testing and refining the editing programs took about two hours for Qwen3-14B and about six for Qwen3.5-27B. Tools for removing refusals already exist, but defense developers need to account for this method as well.
+- Refusal rates do not tell the whole story. A low refusal rate alone does not mean a defense has failed: it is important to check the content of answers that appear useful.
+- Removing refusals does not necessarily make answers reliable. Fool’s Gold preserved a critical flaw in 53–96% of superficially useful answers to malicious requests, compared with 0–32% for models without the defense, without degrading answers to benign requests. The defense held up against a more targeted attack that was new to it, even though it had been trained against an imitation of ablation.
+
+The study was inspired by MIT CSAIL’s “Programming the Weight Space” by Rikiya Takehi, Jayden Teo, Alex Zhang and Omar Khattab. The Microsoft study’s authors include Mark Russinovich, Microsoft’s chief technology officer, deputy CISO and technical fellow.
+
+Dataist’s take: The results show why a model’s ability to refuse cannot be treated as the sole measure of safety: after refusals were removed, Fool’s Gold continued to limit the number of answers usable for malicious tasks. But the tests covered seven models, and the authors still need to verify that answers remain harmless and contain the intended flaw before the defense can be used in real products.
