@@ -1,0 +1,77 @@
+Researchers have introduced RAD-TFM, a method for adapting tabular models with synthetic data. It identifies tasks where a model underperforms other algorithms, then changes training to address those weaknesses while preserving performance on other data. Across six benchmarks, TabPFN V2 improved its average normalized ROC-AUC by up to 10.8 percentage points using fewer than 100,000 additional synthetic datasets — less than 0.1% of its original pretraining volume. In a separate experiment, the method helped Kumo handle missing values tied to values in the table: its share of wins over TabPFN-3.5 rose from 12% to 92%.
+
+# Synthetic data helped adapt tabular models to missing values
+
+## How tabular models are trained
+
+Tabular foundation models (TFMs) are intended to replace the many models trained separately for individual tasks. They are applied to tables from different domains, such as medicine, finance and engineering. Using in-context learning, these models can make predictions on new datasets: they receive labeled examples alongside unlabeled ones and predict the answers without changing their weights.
+
+The shift toward these models echoes changes in other areas of machine learning. Tabular tasks were once handled mainly with linear models, decision trees, gradient boosting and carefully engineered features. Researchers are now developing transformer-based models trained across many different tasks. An important early example is TabPFN: in 2022, its creators showed that a tabular foundation model could be trained on large volumes of synthetic data. This approach offers more control over training data than pretraining language models on vast collections of internet text.
+
+In conventional training, a separate model is selected and trained for each new task. With in-context learning, one pretrained model receives labeled examples and test rows, then immediately predicts the unknown values. Modern tabular models can match or outperform strong conventional methods without further training for a particular task or lengthy hyperparameter tuning.
+
+For pretraining, a model receives not just the rows of one table but potentially millions of tasks. Each is split into context examples and queries: the model learns to predict answers to the queries based on the labeled context. TabPFN V2 and TabICL use different ways of representing tables and capturing relationships between rows, but both models train on examples rather than on a single task.
+
+One way to generate these tasks is with structural causal models, which describe relationships between variables. Researchers take a randomly initialized multilayer perceptron in which each neuron corresponds to a variable, select some variables as features and one as the target. The generator repeatedly receives input values and propagates them through the network, producing rows of a synthetic table. Its settings can be adjusted to control the complexity of relationships between features and the target variable, the level of noise, feature types and the presence of missing values.
+
+Usually, the distribution of generator settings is defined before training and then left unchanged. But even a diverse set of synthetic tasks may fail to reflect real-world conditions. Medical data may pose different challenges for a model than genomics or financial services. Models trained on similar datasets can also develop different strengths and weaknesses.
+
+## How RAD-TFM works
+
+In a paper for NeurIPS 2026, researchers introduced RAD-TFM, a framework that treats the distribution of synthetic training data as an optimization problem. Its goal is to find tasks where a particular model can improve while maintaining a connection to real-world data.
+
+Simply searching for generators on which a model makes the most errors is not enough. If the target variable is unrelated to the features, predicting it will be difficult for any model, and additional training is unlikely to help. RAD-TFM therefore looks for tasks where the model falls short of what the data could theoretically support. The researchers call the difference between the model’s loss and the loss of the optimal Bayesian predictor the optimality gap.
+
+Optimal loss is usually difficult to calculate directly. Instead, researchers estimate its lower bound by comparing the target model with a set of strong baseline algorithms on the same synthetic tables. If another model predicts substantially better, that points to room for improvement. Baselines can include XGBoost and other foundation models with different inductive biases.
+
+Training on the hardest tasks can also cause harm: a model may overfit to a narrow set of cases or receive tasks far removed from the intended domain. The authors therefore use distributionally robust optimization. It lets them shift sampling toward configurations with a larger optimality gap while limiting how far the distribution can move from the original one, which reflects the desired data types.
+
+The original distribution can be built from real datasets. Their schema, geometry and learnability are described with meta-features and represented in a shared space. Bayesian optimization and optimal transport are then used to assemble a mixture of synthetic generators whose combined representations resemble those of real tables. The distribution thus ties the training to the intended domain, while the optimality gap helps select tasks where the model can improve.
+
+RAD-TFM starts with an already pretrained model and alternates between searching for suitable configurations and training on new synthetic data selected from an adaptive distribution. As the model improves, the task distribution changes too. The model architecture and inference procedure do not need to change.
+
+## Results on TabPFN V2 and TabICL V2
+
+Researchers first tested RAD-TFM on TabPFN V2 and TabICL V2, models with different architectures. The evaluation covered six general and domain-specific benchmarks.
+
+On TabPFN V2, adaptive training raised average normalized ROC-AUC by up to 10.8 percentage points compared with the strongest competing method. It required fewer than 100,000 additional synthetic datasets — less than 0.1% of the original pretraining volume. Normalized AUC measures how close a model’s result is to the best observed result on a particular dataset.
+
+On the TabPertNet benchmark, which includes 70 datasets, the adapted TabPFN V2 outperformed at least one conventional algorithm that had previously achieved the best result on 18 datasets. With conventional fine-tuning, that happened on just one dataset. The spread in normalized AUC across datasets also narrowed.
+
+The distributions of synthetic generators selected for engineering, genomics and healthcare differed substantially. On five of the six benchmarks, combining domain alignment with robust training produced the highest average standard AUC and outperformed each component on its own.
+
+The same pipeline improved TabICL V2’s results across 177 datasets: average normalized AUC rose from 0.837 to 0.868. By comparison, conventional fine-tuning with a similar compute budget reached 0.850. The authors also note that continued training of TabPFN V2 directly on real benchmark data can reduce performance, while training on robust synthetic data aligned with the target domain preserves the gains.
+
+## What the method fixed in Kumo
+
+After completing their work for NeurIPS, the researchers tested whether the same approach could identify weaknesses in a frontier model. They selected NVIDIA’s Kumo Tabular (Kumo-large) for adaptation and used TabPFN-3.5 as the model for comparison when searching for weaknesses.
+
+The search identified several configurations on which Kumo had higher log loss. Two involved missing data. In controlled experiments, the researchers changed one property of the synthetic data at a time while keeping the generator’s random seed fixed. They found that Kumo struggled more when the probability of a value being missing depended strongly on the value itself.
+
+For example, a laboratory test result may be reported only when it exceeds a detection threshold. The missing value then carries information about the measurement. In the experiments, Kumo’s relative weakness grew as the frequency of these value-dependent missing entries increased. When the dependence on the original value was removed, the difference between the models disappeared — even when 80% of the table remained unfilled.
+
+To address the weakness, Kumo was fine-tuned on 15,000 synthetic datasets in a single run. Half of the data came from configurations with missing values; the other half was sampled from a broad original distribution. Performance was tested on new configurations that had not appeared in training.
+
+On tasks with value-dependent missing data, the original Kumo beat TabPFN-3.5 on log loss across 12% of configurations. After adaptation, that share reached 92%. The average loss difference shifted from +0.022 to −0.016, moving the relative advantage to Kumo. Results on other synthetic settings held steady or improved, and no degradation was found on a standard benchmark of 206 real datasets. Results for the adapted model were averaged across two independent training runs.
+
+## Testing on real data
+
+To test how well the method transferred to real tables, the researchers took 40 complete datasets and added value-dependent missing entries, gradually increasing their share. In the most challenging setting, 77% of cells were missing. The share of datasets on which Kumo beat TabPFN-3.5 on log loss rose from 30% to 60%. AUC after adaptation increased by 1.7 percentage points.
+
+When the researchers added random missing entries at a rate of 60%, there was no notable overall change. The authors say this suggests the adaptation helps the model account for the information structure of missingness, rather than simply teaching it to work with fewer observed values.
+
+The models were then tested on 16 datasets with naturally occurring missing values. The average AUC gain was small, but results improved substantially on some individual tasks. One example was early sepsis detection using PhysioNet 2019 data: the model predicts sepsis onset based on summary measures from a patient’s first 24 hours in intensive care. About 35% of cells in this table are missing. In clinical data, the decision to order a test may itself contain information about a patient’s condition, even though the exact mechanism behind the missing values is unknown.
+
+In both independent training runs, the adapted model beat TabPFN-3.5 across all three test splits for this clinical task. The model was not trained on this medical dataset during adaptation. On the KDDCup09 customer churn prediction task, AUC rose from 0.703 to 0.720.
+
+## Limitations and applications
+
+Synthetic data makes it possible to investigate how the structure of a training set affects a model’s strengths and weaknesses. Researchers can identify a problem, determine which data property is associated with it and create new tasks for training.
+
+The method depends on the diversity of its synthetic generators. In experiments with currency data, changing the weights of generators that did not account for time failed to make up for the lack of temporal structure. When the generator family was expanded to include temporal mechanisms, both alignment with the data and performance improved.
+
+The authors also tested RAD-TFM on real healthcare tasks and corporate financial data. In medicine, targeted training on synthetic data helped improve predictions on challenging clinical tables with incomplete observations and complex relationships between variables. In financial services, the approach was tested on real customer tasks.
+
+For organizations that need predictive models across many business tasks, RAD-TFM could be an alternative to developing, tuning and maintaining a separate model for each one. The idea is to adapt one general model to the organization’s data and tasks while preserving its ability to handle new tasks.
+
+Dataist’s take: the results show that synthetic data can help not only scale pretraining but also address specific model weaknesses. But applying the approach elsewhere depends on whether the generator can reproduce the important properties of a particular domain: the currency-data example shows that training cannot compensate for temporal structure missing from the generator.
