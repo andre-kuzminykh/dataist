@@ -1,0 +1,96 @@
+OpenAI GPT-6.3 Astra and DeepSeek-V4.1-Flash-1214 were tested on a private benchmark of 15 corporate-code debugging tasks and compared with nine other models. Astra tied for first place with Gemini 4 Neon: both fixed 12 tasks, but the cost per successful fix was $1.64 for OpenAI’s model versus $3.37. DeepSeek solved eight tasks at $0.12 per fix—the same number as Claude Sonnet 5.5, GPT-6.2 Sol and Qwen 3.8 Max Prime, but at about one-fifth the cost of Sonnet and Sol. Yet all 11 models failed the task in which two errors offset each other in the final count.
+
+# GPT-6.3 Astra and DeepSeek show how the cost of code fixes is changing
+
+## What the benchmark found
+
+VentureBeat ran the models in an isolated environment against its own private task set to prevent them from memorising test material. The setup used the OpenCode 1.19.5 agent harness and OpenRouter with a fixed provider and no fallback routing; reasoning was set to high.
+
+The models were tested on an 8,443-line Python survey-processing server. It consists of an ingestion layer that cleans responses and selects eligible participants, and a query layer that calculates percentages and checks figures against published results. Each of five error types was tested three times, for a total of 15 attempts. Hidden tests ruled out fixes that mask symptoms without addressing the root cause.
+
+In the first round, nine models were limited to 70 tool calls per attempt, reflecting the budget constraints companies impose on autonomous agents. Five models—Gemini 4 Neon, Gemini 4 Argon, Qwen 3.8 Max Prime, Amazon Ergo 1.0 and the original DeepSeek V4.1 Flash—more often ran out of time and exhausted the limit than submitted incorrect fixes.
+
+The limit was then raised to 150 calls. GPT-6.3 Astra and DeepSeek-V4.1-Flash-1214 were tested under this setup, and results for key competitors were updated.
+
+The tests compared models from different tiers, not just direct rivals. VentureBeat grouped them into four categories based on compute, latency and API pricing:
+
+- **Compact and Flash models** for frequent, low-cost tasks: DeepSeek V4.1 Flash, DeepSeek-V4.1-Flash-1214 and OpenAI GPT-6.1 Terra, at $1 per million input tokens and $5 per million output tokens. DeepSeek’s architecture combines a large mixture of experts with a separate memory module, but activates only a small share of its weights for each token. Even so, running the full model on your own requires servers with multiple GPUs.
+- **Mid-sized models for everyday development and AI-agent work**: Anthropic Claude Sonnet 5.5 and OpenAI GPT-6.2 Sol at $2 / $10, and Google Gemini 4 Neon at $3 / $15 per million input and output tokens. Google positions Neon as a fast coding model between budget Gemini 4 Hydrogen and flagship Gemini 4 Carbon.
+- **Large base models** for complex, general-purpose tasks: Anthropic Claude Opus 5.5 at $4 / $20, Google Gemini 4 Argon at $4 / $20 at its standard price after the introductory rate, Alibaba Qwen 3.8 Max Prime at $4 / $12, and Amazon Ergo 1.0 at $1 / $3 on Amazon Bedrock. Ergo is a mixture-of-experts model with 1.1 trillion parameters, 55 billion of which are active.
+- **Frontier flagship models** with the highest reasoning capability: OpenAI GPT-6.3 Astra at $8 / $40 per million tokens and Anthropic Claude Fable 5.2. Claude Fable’s base price is twice that of Opus 5.5 and Argon.
+
+This comparison shows where companies can benefit from shifting tasks from a cheaper model to a more capable, more expensive one. But a difference of one or two successful trials is not enough to confidently separate adjacent models: three attempts per error type provide only indicative results, and the uncertainty ranges overlap.
+
+The results table also notes features of individual runs. Raising the call limit increased the number of successful solutions and cut the cost per fix by 31%; Gemini 4 Neon stopped early and posted high speed for a mid-sized model. GPT-6.3 Astra matched Neon’s result while using about 40 times fewer reasoning tokens. DeepSeek-V4.1-Flash-1214 matched Sonnet 5.5, Sol and Qwen on the number of tasks solved, while the original Flash exhausted its limit in eight of its 11 failed attempts.
+
+Other notes on the table include the use of Google’s introductory price of $2 / $10 for Gemini 4 Argon in the November 23 run, rather than its standard price; the original DeepSeek V4.1 Flash was tested through Together AI at $0.30 / $1.20. Gemini 4 Neon was significantly affected by the cost of cached input tokens—$0.50 per million. GPT-6.2 Sol and Claude Sonnet 5.5 stopped with errors still unfixed in every failed attempt under the 70-call limit. GPT-6.1 Terra performed as an entry-level OpenAI model that mostly stopped before finishing. Gemini 4 Argon was retired on December 15: API requests to it are now automatically routed to Gemini 4 Carbon. The original Flash exhausted its limit in eight of 11 failures.
+
+## Why Astra came out cheaper
+
+OpenAI released GPT-6.3 Astra on December 11. Its announced features included audio and video understanding, a 25% increase in API speed, and a 24-hour Persistent mode in Codex and the Responses API for long-running engineering tasks.
+
+The company also claimed Astra had the lowest cost per completed task, despite its price of $8 / $40 per million input and output tokens. In OpenAI’s own benchmarks at a moderate reasoning level, the model scored 60.6% on Terminal-Bench 4.1 at a cost of $1.26 per task. Gemini 4 Neon scored 55.1% at $2.92. On Julius DeepFinance, Astra outperformed Claude Fable 5.2 while spending about six times less per task.
+
+VentureBeat’s private benchmark showed similar economics. After the limit was raised from 70 to 150 calls, Gemini 4 Neon solved 12 of 15 tasks, up from 10. All its failures in the first run came from hitting the limit, not submitting incorrect code. The cost per successful fix fell by 31%, from $4.91 to $3.37.
+
+GPT-6.3 Astra also solved 12 of 15 tasks, but its cost per fix was $1.64. The model used four to five times fewer input tokens per run, relying mostly on cached context, and about 40 times fewer reasoning tokens than Neon. Neon’s cache hit rate was 85% in the first test; OpenRouter telemetry for Astra’s standard API showed an average of 94%.
+
+Cache pricing also affects the final bill: in an earlier round, VentureBeat noted that differences in cache efficiency could quietly double costs. Astra’s results add another factor: long reasoning and repeated context reads. A model with a moderate per-token price can cost more than a flagship if it uses tens of thousands of extra hidden tokens and rereads large volumes of data over more than 100 steps.
+
+Astra also has an operational limitation. According to OpenAI and VentureBeat’s reporting, the model is classified as Critical under OpenAI’s cybersecurity framework. Its strict settings can lead it to wrongly refuse legitimate vulnerability research and defensive work unless an organization is enrolled in a vetted access program.
+
+## How DeepSeek lowered the cost of a fix
+
+The original DeepSeek V4.1 Flash solved four of 15 tasks at $0.34 per fix. It exhausted the call limit in eight of its 11 failed attempts. On December 14, DeepSeek released DeepSeek-V4.1-Flash-1214 under a permissive MIT license on Hugging Face. The update targets autonomous computer operation and parallel tool calls.
+
+Instead of waiting for each file read or test run to finish, the new version can send several independent calls at once. This cuts total execution time while keeping responses compact.
+
+In DeepSeek’s own tests with Claude Code, its Terminal-Bench 4.1 score rose from 39.2% for the October 1017 version to 61.1%, close to GPT-6.2 Sol’s 61.5%. The result on VentureBeat’s private task set was similar: at a limit of 150 calls, the model solved eight of 15 tasks. That was the same number as Claude Sonnet 5.5, GPT-6.2 Sol and Qwen 3.8 Max Prime. The cost per fix was $0.12—about five times less than Sonnet 5.5 and Sol, nearly 14 times less than Astra, and 28 times less than Neon.
+
+That price could influence tool choices for teams that automatically triage CI/CD failures, update dependencies or run many supporting AI agents. But companies bound by strict US federal-sector or financial-industry requirements may not be able to send proprietary code through an API in mainland China. Self-hosting MIT-licensed weights requires server clusters with multiple GPUs. For companies that need control over data location, US-based OpenRouter providers and Amazon Ergo 1.0 on Bedrock remain relevant options.
+
+## Model pricing and availability
+
+Benchmark prices depend on which API and provider were used. As of December 15, 2026, several changes had taken place:
+
+- **Gemini 4 Argon became more expensive and was retired.** In the November 23 run, VentureBeat used Google AI Studio’s introductory price of $2 / $10 / $0.10. From December 1, the standard rate rose to $4 / $20 / $0.20. The model was officially retired on December 15, and requests are automatically routed to Gemini 4 Carbon at Carbon’s rates.
+- **Third-party OpenRouter providers may offer DeepSeek for less than its direct API.** The DeepSeek-V4.1-Flash-1214 API costs $0.15 per million input tokens, $0.60 per million output tokens and $0.003 per million cached reads during off-peak hours; during peak hours, it costs $0.30 / $1.20 / $0.006. The latter rate matches Together AI’s pricing during the November test. On OpenRouter, third-party providers offer standard mode from $0.036 per million input tokens and $0.50 per million output tokens; batch mode costs $0.05 / $0.20. A standard route at $0.15 / $0.60 / $0.003 is also available.
+- **Amazon Ergo keeps its Bedrock pricing, but cheaper offers have appeared on the marketplace.** The standard price on Amazon Bedrock Global remains $1 / $3 / $0.03, as in the December 1 test. Inference in the US only carries a 10% surcharge. OpenRouter providers working with open weights have started offering lower prices.
+- **OpenRouter rates for leading closed models match developers’ standard prices.** GPT-6.3 Astra costs $8 / $40 / $0.40; GPT-6.2 Sol, $2 / $10 / $0.10; GPT-6.1 Terra, $1 / $5 / $0.05; Claude Opus 5.5, $4 / $20 / $0.20; Claude Sonnet 5.5, $2 / $10 / $0.10; Gemini 4 Neon, $3 / $15 / $0.15; and Qwen 3.8 Max Prime, $4 / $12 / $0.50. The comparison excludes regional surcharges, higher prices for long context and additional fast modes.
+
+## Enterprise adoption
+
+A benchmark result does not mean a model has already won a large share of the enterprise market. Data from five monthly VB Pulse surveys by VentureBeat Intelligence show that OpenAI is broadly represented across companies’ work stacks, while DeepSeek is still mainly visible among users of open models.
+
+The surveys included professionals at organizations with 100 or more employees. The figures count individual respondents, not unique companies.
+
+- **Infrastructure and compute.** In the November report, 50% of 104 respondents said they used OpenAI. In October, 51% of 153 participants said the same; the difference is not statistically significant.
+- **AI-agent orchestration.** OpenAI’s platform was used by 55% of 100 respondents in November, compared with 61% of 100 in October; the change is not significant. In November, 66% chose Anthropic and 65% chose Microsoft; those results are also not statistically different. The share naming OpenAI as its primary orchestration platform was estimated at 22% of 99 respondents in November, versus 39% of 100 in October. VentureBeat Intelligence considers this a directional change, not a confirmed decline.
+- **AI-agent reliability and evaluation.** Among users of OpenAI’s model evaluation platform, the share rose from 43% of 106 in October to 57% of 107 in November. This, too, is directional but unconfirmed. OpenAI was named the primary evaluation platform by 21% of 97 respondents, compared with 40% for Anthropic Console.
+- **Context tools and security.** OpenAI’s contextual search tools were used by 54% of respondents in November, versus 55% of 100 in October; the change is not statistically significant. In the October survey, 64% of 101 participants used OpenAI’s built-in safeguards—fewer than the 72% using Anthropic’s, but more than the 57% using Microsoft Azure’s. In November, 23% named OpenAI’s safeguards as their primary security layer.
+
+VentureBeat Intelligence does not yet measure DeepSeek’s use in general APIs, orchestration, model evaluation, context tools or security. Its data on DeepSeek is limited to organizations using open models in production.
+
+Overall, open models were used in production by 17% of 156 respondents to the October infrastructure survey and 24% of 108 participants in the November survey. The difference is not statistically significant. At the same time, the share limiting open models to internal or experimental tasks rose from 33% in October to 51% in November.
+
+In the small group of organizations using open models in production, the November report counted 26 respondents—below VentureBeat Intelligence’s minimum threshold of 40 for drawing conclusions about a subgroup. DeepSeek was used by 38%, OpenAI’s open gpt-oss model by 54%, and Google’s Gemma by 42%. No statistically significant difference was found between DeepSeek and gpt-oss.
+
+Against this backdrop, the December releases matter to companies for different reasons. Astra gives current OpenAI enterprise customers a financial reason to stay on its platform, even as Anthropic and Microsoft compete to become the primary solutions for orchestration and evaluation. DeepSeek, meanwhile, is trying to make open models suitable for regular use through moderate reliability at a low cost per fix.
+
+## The error no model caught
+
+All 11 models failed the test involving two errors that offset each other. In the ingestion stage, the system incorrectly discarded eligible participants whose status field was blank. At the same time, records for small companies that should have been excluded passed validation: they had “fewer than 100” employees.
+
+The number of rows lost matched the number added, so the total remained equal to the published figure. But the downstream percentages were wrong. Fixing only one of the errors initially made the total worse.
+
+Every model, from low-cost Flash to OpenAI’s $8 / $40 flagship, trusted the matching total and failed to find errors in the underlying data. This echoes VentureBeat Intelligence’s November report on AI-agent reliability and evaluation: 79% of respondents said an AI agent had passed pre-launch testing but then failed in production, up from 41% in October. In 45% of cases, the most serious failure affected customers. At the same time, 75% of participants already allow automatic deployment or are redesigning workflows to remove human approval.
+
+Based on its benchmark and enterprise surveys, VentureBeat recommends three changes to how work systems are set up:
+
+1. **Route tasks between two model tiers.** Send routine error triage, single-layer fixes and bulk code preparation to DeepSeek-V4.1-Flash-1214 at about $0.12 per fix. Where US data residency requirements apply, use Amazon Ergo 1.0 on Bedrock. Send complex regressions affecting multiple parts of a system to GPT-6.3 Astra.
+2. **Measure the cost of a successful fix, not the cost per million tokens.** Rejecting Astra because its listed price is three times higher than Gemini 4 Neon’s or four times higher than Claude Sonnet 5.5’s may increase overall spending. Account for all tokens used per successfully completed task and the prompt’s cache hit rate.
+3. **Keep people and hidden checks in control of subtle data errors.** Raising the limit from 70 to 150 calls helped models that keep working, such as Neon. But neither more steps nor stronger models solved the task with offsetting errors. Reliability requires row-level checks and hidden regression tests that do not trust the final total without further verification.
+
+VentureBeat plans to continue testing new models on its private enterprise benchmark with a 150-call limit through OpenRouter, and to track whether any of them can finally move past a score of 0 out of 11.
+
+**Dataist's take:** The results suggest that choosing a model for development should be based on the cost of a successful task and the type of error, not just the price of tokens. But even cheap, accurate agents can still mistake a balanced final metric for proof that the data is correct. Automation therefore lowers debugging costs, but does not eliminate the need for checks that can catch an error hidden behind the right total.
