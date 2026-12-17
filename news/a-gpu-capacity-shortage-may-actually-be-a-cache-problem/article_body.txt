@@ -1,0 +1,43 @@
+An inference service can appear overloaded even when some GPU capacity is being spent reprocessing requests that have already been handled, says Liran Zvibel, WEKA’s co-founder and CEO. At VentureBeat’s AI Impact Series, he advised companies to track not only GPU utilization but also the share of requests served from cache. During training, a capacity shortage usually means buying more GPUs; during inference, the problem can sometimes be solved by reusing saved computations.
+
+# Cache may be hiding the cause of GPU capacity shortages
+
+## Why the cache outgrows GPU memory
+
+Customers want more accurate answers, faster. Adding context to a prompt or AI agent usually improves the response—much as an employee who knows a company’s history may perform better than a newcomer. More context does not necessarily increase the number of errors, but it can help surface them. Evaluating responses remains an unresolved challenge: companies find it difficult to tell whether they have put enough safeguards in place and whether a particular answer is correct.
+
+AI agents increase the amount of context models have to process. Users rarely get the result they want from their first prompt, and leading models can run their own subagents in sequence, each sending many prompts. By the fourth or tenth turn, some computations may already be reusable: they are stored in the key-value cache, or KV cache.
+
+High-bandwidth memory (HBM) on an accelerator costs GPU buyers more than compute cores. When the KV cache no longer fits in HBM, it is moved to server DRAM, which is also expensive and limited in capacity. WEKA proposes storing data that does not fit in memory on flash drives shared across multiple servers.
+
+According to Zvibel, storing context on shared NAND is only 3% slower than using DRAM and costs 150 times less. That makes it possible to keep context in shared storage and reuse it. The approach can speed up subsequent prompts and the work of subagents launched by Claude and Gemini models. In some cases, WEKA has seen speedups of 20–100 times.
+
+## A low cache hit rate overloads GPUs
+
+In VentureBeat’s November AI Infrastructure and Compute Pulse survey, 39% of respondents said budget overruns had delayed, reduced or canceled an AI project. Another 25% said they lacked computing capacity. In October, 12% had given that answer.
+
+The larger the KV cache, the more previously completed work an inference service can reuse. In Zvibel’s example, increasing the cache hit rate from 90% to 98% cuts the share of requests with no data in the cache from 10% to 2%. Cheaper flash drives make it possible to expand the cache at lower cost.
+
+According to WEKA, companies it has worked with were able to raise their cache hit rates from 50–60% to 98%. High GPU utilization can make it seem as though a service needs more hardware, even when a significant share of its capacity is being spent on repeated computations. That is why Zvibel recommends tracking the cache hit rate alongside GPU utilization.
+
+## Companies move inference onto their own infrastructure
+
+Some companies are unsure what happens to data they give AI service providers, even when contracts restrict how customer information can be used. More organizations are running inference on their own premises or on infrastructure they control, using their own encryption keys. This lets them decide which data to keep in-house, which to send to a service running on neocloud infrastructure, and which to share with a large AI lab.
+
+According to Zvibel, as companies move from testing AI to using it more broadly, rising costs are forcing them to choose which requests to send to external providers. Eighteen months ago, many simply paid AI labs such as Anthropic whatever they asked. Now companies can run their own router and handle simple requests themselves.
+
+A provider’s service usually includes a cache. But for companies that depend on AI, it is important to control the entire software and hardware stack and understand in advance when demand will exceed infrastructure capacity. Zvibel believes AI is becoming a critical resource that needs to be managed like other resources the business depends on.
+
+## How WEKA organizes a shared KV cache
+
+WEKA calls its approach Augmented Memory Grid. It is a feature of the NeuralMesh software platform that moves KV-cache data between GPU memory and flash drives. First, a model router chooses where to send a request; then an inference router selects a server with a GPU. The KV cache runs in the infrastructure that receives the request, close to the GPU.
+
+Without a shared cache, the inference router has to send the user back to the server holding their context. That server is initially chosen almost at random. If many active users end up on one machine, they slow one another down and delays build up.
+
+A shared KV cache simplifies routing: a request can go to a server with available capacity, which can retrieve the required context from shared storage. This means the system does not have to repeat computations that have already been done.
+
+WEKA’s support model depends on the provider. Some neocloud companies work directly with WEKA engineers. Others train their own specialists and call on WEKA when serious problems arise, or hire outside consultants to maintain the system.
+
+WEKA also runs small language models trained on telemetry from these systems. They look for the causes of problems and suggest fixes, but an engineer checks each recommendation before it reaches the customer. Zvibel expects AI to be able to identify and resolve problems autonomously in the future. His vision is a system of independent agents operating in clearly defined, isolated environments where every action can be checked.
+
+Dataist’s take: managing the cache can help companies determine more accurately whether they really lack GPU capacity or are spending it on repeated work. But the results depend on how well the cache and routing are designed: WEKA cites figures from its own customers, not universal results for all inference systems.
