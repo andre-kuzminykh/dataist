@@ -1,0 +1,77 @@
+## Google warns of risks in sharing search data in Europe
+
+## What data must be shared
+
+The Digital Markets Act requires Google to share users’ search data from the European Economic Area: the 27 EU countries, Iceland, Liechtenstein and Norway. In July 2026, the European Commission published a decision setting technical requirements for anonymising the data before it is shared.
+
+The dataset includes query text, date, location, language, device type and user session identifier, search result positions, clicked links, interaction time and the titles of open tabs.
+
+The European Commission’s requirements set out five measures:
+
+- Limit a session to three consecutive linked queries.
+- Remove the 5% longest queries in each language: for English, this is about 55 characters.
+- Check queries for personal information, such as names, addresses and phone numbers. Then separately assess how often each word and each string containing personal information appears. If either has not appeared in searches by 50 signed-in users over the previous 13 months, the query is deleted. If it has, the query is kept unchanged.
+- First round location to a NUTS 3-level region. If that cell does not contain 1,000 queries with the same language and device type in a single day, round the location to the country level. If the threshold is still not met, delete the record.
+- Divide interaction time into five broad ranges.
+
+As an example, the researchers cite the query “treatment for leukemia, stage 2.” Its four words are common enough to pass the check for 50 unique search queries over 13 months. In practice, Google says, only 8.2% of search events are removed, while the remaining 91.8% are shared with their original query text: more than 700 billion search events, 10 trillion results and 1 trillion clicks a year.
+
+[FIGURE:0]
+
+The study’s authors argue that the chosen measures do not rely on established approaches such as k-anonymity and differential privacy. They point to cases where informal anonymisation methods failed to withstand attacks using additional data: AOL search logs from 2006, the Netflix Prize dataset, Melbourne’s myki transit cards and summary tables from the US census.
+
+In its paper “How Not to Anonymise Search Logs,” Google describes four sources of risk: queries that directly reveal someone’s identity; inferences drawn from queries and metadata; linking one person’s queries into a session history; and matching data against external datasets. Google also cites a 2026 study by Sanchez and colleagues, in which users managed to identify people from shared data. The search queries they found included questions from a lawyer about workplace harassment and from someone looking for medication related to a prostate problem.
+
+## Queries can directly reveal identity
+
+The researchers tested whether a person could be identified from the text of a shared query alone. Over 30 days, they estimate, the rules let through more than 2.8 billion distinct queries containing detected personal information. These include 54.2 million unique values.
+
+Google compared this data with public French death records. The researchers estimate that nearly 6% of people — equivalent to about 4.1 million in France’s population — pass the protection thresholds, after which their full name could appear in a query. The authors note that having 50 searches for a name over 13 months does not mean that person is widely known.
+
+The dataset also contains about 370 million unique queries each month with at least two separate types of personal information. More than 116 million of these link a name to a location, phone number, email address, financial account or identification number.
+
+Over six months, the researchers used an AI model to examine three categories of queries containing potentially compromising details:
+
+- Translation: users paste personal messages, addresses and even account login details into the search engine.
+- Italian tax codes: about 200 users a week enter their full name, date and place of birth, as well as their gender, to obtain a 16-character national tax code — codice fiscale.
+- Arrests and warrants: queries contain names of people linked to arrests, warrants or convictions that may not yet have become public.
+
+The problem, the authors say, is that the system checks how common words and strings containing personal information are separately. But ordinary words can reveal precise details about someone when combined. For example, a query about the owner of the largest hardware store in Ballymore, arrested for fraud, could point to a specific person even though each word is common in searches on its own.
+
+A name may also pass the filter if it is searched for at least 50 times, even if it belongs to several people. But combining the name with a common address can single out one person. Google says this risk extends beyond isolated examples, affecting addresses, identification numbers and tax codes.
+
+## Metadata can narrow the field
+
+The European Commission’s requirements call for each group to contain at least 1,000 queries with the same location, language and device type. But queries and results are shared in their original form and may narrow that group down to a single person.
+
+In one example, the researchers examined the query “tell me a joke suitable for an art gallery’s 100th anniversary,” along with the search date and the NUTS 3 region of Gozo, Malta. Searching public Gozo news from that date quickly led to a report about a local official who spoke at the gallery’s centenary celebration. Although the location group contained more than 1,000 queries, the researchers linked the phrase to one person preparing a speech.
+
+The language of the results can also narrow the group — for example, when a bilingual user receives results in a language different from the query. When groups were split by this attribute, 30.7% of subgroups, according to Google, consisted of just one person.
+
+The NUTS 3 region can also be narrowed down. An off-the-shelf AI model identified the location of 79% of queries with local intent in Ireland — such as “pediatrician near me” — with a typical error of 2.9 km. In 20% of cases, the error was no more than 1 km. The authors estimate that the attack affected at least 700,000 people in Ireland in a single week.
+
+## How queries are linked into a history
+
+Removing account identifiers does not prevent someone from reconstructing one user’s search history if the queries and metadata themselves make that person identifiable.
+
+In one example, someone first searched for information about safe exercise at 13 weeks and 5 days of pregnancy, then later searched for sharp pain in the cervix at 15 weeks and 1 day after IVF. Subtracting the stated pregnancy duration from the date of each query gives the same conception date. This method linked 27 queries over 104 days and produced a detailed medical profile.
+
+Queries can also be linked without reading their text. The shared data retains exact tab titles, such as the Italian “Immagini” and Polish “Wszystko.” Rare combinations of query language and tab language allowed the researchers to link one user’s queries with 84% accuracy.
+
+An AI model tasked with linking queries by their text expanded the scale of the attack. In one week, the researchers reconstructed, by their estimate, 4.6 million individual users’ search histories. These histories covered between 3.1 million and 3.6 million people, with 70% accuracy.
+
+## Matching against external data
+
+Many search clicks lead to unique pages, such as individual forum posts, local business websites or news articles. These clicks can be matched against website visit logs and commercial clickstream data.
+
+Over one month, nearly 29.8% of clicks to external websites were unique within their country and day. This affects more than 5 billion records, 77.4% of signed-in users and over 100 million people. Google says a data recipient could use commercial click records to link a user’s identity to their search query by country and click date. Combined with session-level query linking, this could reconstruct a search history.
+
+In two examples, the researchers linked search queries to specific people: one case used public university IP address records and external click data; the other used information about a colleague’s train trips between regions on different days. Even one click on an ordinary page, the authors note, could reveal all the queries already linked to the same session.
+
+Google argues that these risks cannot be eliminated with minor adjustments to individual rules: they stem from using special-purpose heuristics instead of established privacy standards. The authors recommend relying on methods that have already been studied and peer-reviewed, and regularly testing their resilience as AI advances. They say they shared information about the vulnerabilities with the European Commission.
+
+The study was conducted by Google’s privacy team, which had restricted and audited access to search data. The work took place in a secure environment under the supervision of Google privacy and legal specialists. The researchers used only data that the Digital Markets Act requires to be shared with third parties, and applied the European Commission’s methodology in full. Examples in the paper and study were altered to protect users.
+
+Google lists Tom Belulovich, Alex Bi, Alan Blount, Arthur Janz, Chloe Kiddon, Alexander Knop, William Kong, Dennis Kraft, Alex Kuleza, Sebastien Lae, Ethan Lyman, Harley Lee, Andres Munoz Medina, Ken Nagata, Natalia Ponomareva, Daniel Popescu, Adam Silfon, Mahim Singla, Yuri Sushko, Marika Swanberg, Umar Syed, Sergei Vasilvitsky and Royce Wilson among the paper’s co-authors and team members.
+
+Dataist’s take: the dispute is not only about the quality of a particular anonymisation scheme. The rules require a large dataset of queries to be shared almost unchanged, while researchers describe ways to link it to external data and specific people. At the same time, the assessment was prepared by Google specialists, and the company itself acknowledges that it cannot change the current scheme without the European Commission revising its requirements.
