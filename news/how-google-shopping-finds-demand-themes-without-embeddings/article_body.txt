@@ -1,0 +1,91 @@
+# Google introduces a way to find themes in queries without vector embeddings
+
+## Why vectors were not enough
+
+People shop through Google more than a billion times a day. To plan their assortments and understand demand, sellers need to see more than individual search terms: they need the context behind a query, such as whether someone is preparing for a marathon, furnishing a small apartment, or looking for an outfit for a summer wedding.
+
+As AI-powered shopping services become more capable, users share more context, making privacy protection especially important. Earlier analytics systems used query-frequency thresholds based on strict k-anonymity. This helped protect data, but worked well mainly for short search phrases: long queries rarely recur verbatim, so a substantial share of search volume was filtered out. Reports on individual words also failed to group semantically similar queries into intent categories useful to sellers.
+
+In response, Google’s research and commerce teams built the Conversational Architecture for LLM-Led Iterative Organization and Partitioning Engine framework. It uses large language models to find themes in text and provides formal guarantees of differential privacy. The system powers AI Insights in Google Merchant Center, covering hundreds of product categories and millions of commercial queries.
+
+The conventional approach to finding themes has three stages:
+
+1. Text is converted into vector embeddings, from TF-IDF and Word2Vec representations to modern Transformer encoders.
+2. Vectors are grouped using geometric algorithms such as k-means, Gaussian mixture models, or (H)DBSCAN.
+3. The resulting cluster centers are given human-readable names, sometimes with the help of large language models.
+
+Even Google’s early Urania prototypes, which used large language models to extract aspects or tune embeddings, still relied on geometric clustering. The authors identify three limitations:
+
+- **Semantic detail gets lost.** Compressing multifaceted text into a single point in vector space erases subtle connections between its parts. Trying to reconstruct a coherent text description from a cluster center often produces vague or unnatural labels.
+- **New themes are hard to detect.** Fixed embeddings rely on representations learned during pretraining. New products, popular trends, software libraries, or sudden seasonal demand may not cluster properly and can end up in unrelated, generic categories.
+- **Privacy can reduce usefulness.** In differentially private clustering, such as DP k-means, continuous noise is added to cluster centers. As privacy constraints tighten—that is, as ε decreases—the centers quickly lose accuracy and cluster boundaries become incoherent.
+
+## How the system finds themes
+
+Like some other approaches to analyzing themes directly with large language models, including TopicGPT, the new algorithm does not use continuous vector space. It builds a hierarchy of themes by processing text data in sequence. The pipeline has three stages: abstraction compresses queries into semantic elements, synthesis proposes a category schema, and assignment places the full set of queries into that schema and divides themes into levels from L1 to L3.
+
+[FIGURE:0]
+
+The algorithm’s three main stages:
+
+- **Abstraction.** Each document or query is turned into a compact semantic representation: keywords, requirements for a product’s physical properties, or the circumstances behind the search.
+- **Synthesis.** A large language model receives the collected semantic representations and proposes a schema of theme categories T.
+- **Assignment.** The model assigns each element to the proposed schema. Queries that fit no category go into a fallback group called “Not covered.”
+
+The algorithm repeats these operations to build an intuitive, top-down tree of themes—for example, from a category to a subcategory and then a specific intent. It does not need to calculate distances between vectors.
+
+## How differential privacy works
+
+For Google Shopping, it was important that published demand information provide strong mathematical privacy guarantees. Differential privacy was therefore applied directly during discrete synthesis.
+
+### Selecting keywords
+
+The algorithm counts the frequency of semantic keywords extracted from queries, forming a discrete histogram. Before using the words, the system applies a private selection process:
+
+- Discrete noise drawn from a Gaussian distribution NZ(0, σ²) is added to each word’s frequency.
+- A privacy threshold τ is then applied: only words whose noisy count exceeds the threshold are retained.
+- Rare, sensitive, or potentially identifying words are discarded with mathematically proven guarantees.
+
+[FIGURE:1]
+
+In the illustrative example, after noise is added and the threshold is applied, the frequent words “running” and “arch support” remain in the safe set. The rare, potentially identifying phrase `rare_user_detail` is discarded before the category schema is created.
+
+### Privacy in later stages
+
+The post-processing property of differential privacy means that computations using only the output of a private mechanism retain its guarantees without consuming additional privacy budget. The theme schema T is created only from the safe set of keywords, so it also has provable differential privacy.
+
+Millions of queries are then assigned to the published safe schema. The authors say this stage does not consume additional privacy budget because of the post-processing property.
+
+### What changes under stricter constraints
+
+In geometric clustering, noise can destroy cluster centers and boundaries. In the new algorithm, a higher noise level σ leaves fewer keywords that pass the threshold with sufficient confidence. The language model uses those keywords to build a more general, broader schema of themes. The authors claim that semantic coherence is preserved at 100%.
+
+## Launching in Google Shopping
+
+To launch the system in Google Merchant Center, the team had to solve machine learning and systems-engineering challenges involved in operating across more than a hundred product categories.
+
+### Category schemas for sellers
+
+To make the schemas useful to sellers, the instructions for the language model were tuned to make it act as an expert in product classification and consumer strategies. It was given three requirements:
+
+- **Describe reasons and situations, not just products.** Categories should reflect a need or an event—for example, “Preparing for a wedding” or “Starting a fitness routine”—rather than name a product (“Sneakers,” “Boots”) or a stage in the search process (“Price comparison”).
+- **Use a consistent grammatical format.** Neighboring categories should be phrased in parallel, such as “Planning competitions and tournaments” or “Setting up a home gym.”
+- **Use designated fallback categories.** Queries containing only a product name, with no situational context, must go into “Unknown”; there is also an “Other” category. These categories help ensure that categories do not overlap, collectively cover all queries, and do not force the model to make up answers.
+
+### Safety review
+
+Before publication, category schemas are checked against brand safety, legal requirements, and internal policies. An automated system based on a large language model reviews each generated node for safety and compliance with Google Merchant Center policies. Categories with borderline or policy-violating content are removed before publication.
+
+### Query classification and evaluation
+
+Once a safe schema has been created, hundreds of millions of search queries need to be assigned to it. Running a language model on every query would be too expensive and slow because of compute and latency constraints.
+
+Google therefore trains compact distilled classifier models to classify the full volume of queries. This hybrid approach combines the semantic depth and privacy of schemas created by a language model with low latency and efficient use of computing resources.
+
+The product aims to give sellers a reliable picture of shoppers’ broad intentions, not to label every individual query. Quality is therefore measured using symmetric mean absolute percentage error (SMAPE) on aggregated theme distributions. The metric shows how accurately the system reflects the distribution of trends that product users see.
+
+The authors argue that queries do not have to be converted into vector space before themes can be identified: abstraction, synthesis, and assignment can be performed directly on text. The system is already used in Google Shopping to provide sellers with privacy-preserving demand analytics; the authors also say it is better at detecting new trends while maintaining mathematical privacy guarantees.
+
+The work was carried out jointly by Google Research and Google Shopping. Co-authors and project contributors include Prem Eruvabettain, Jibek Rakhymbekkyzy, Ravi Kumar, Pritish Kamat, Biren Anand, Sanjeev Koranga, Diptrisha Boral, Seung Woo Shin, Marika Svanberg, Grigory Stekhin, David Ko, Mandy Leung, Simona Wu, Stephen Inoue, Stephen Do, Vidhya Anantanarayanan, Kunal Shah, Risa Park, Peter Secchi, Pim Dubbeldam, Cosmin Boaca, Ethan Liman, Mikhail Pravilov, Yuri Sushko, and Chris Dibak.
+
+Dataist’s take: The system separates the creation of a theme schema from the processing of the full set of queries: language models generate categories, while lighter classifiers scale their use. Sellers see aggregated trends rather than labels for individual queries. The claim that 100% semantic coherence is preserved as noise increases comes from the authors; they propose evaluating product quality by the accuracy of theme distributions.
