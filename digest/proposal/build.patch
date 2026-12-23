@@ -1,16 +1,17 @@
 diff --git a/digest/build.py b/digest/build.py
-index b864667..49fbe28 100644
+index b864667..50d38a7 100644
 --- a/digest/build.py
 +++ b/digest/build.py
-@@ -33,6 +33,7 @@ import argparse, base64, datetime as dt, html, io, json, re, sys, time, urllib.r
+@@ -33,6 +33,8 @@ import argparse, base64, datetime as dt, html, io, json, re, sys, time, urllib.r
  import xml.etree.ElementTree as ET
  from pathlib import Path
  
 +import cover as cover_art
++import fx
  import magazine
  
  ROOT = Path(__file__).resolve().parent.parent
-@@ -52,8 +53,13 @@ T = {
+@@ -52,8 +54,13 @@ T = {
          "brand": "ДАТАИСТ", "issue": "Выпуск № {n}", "kind": "Еженедельный дайджест",
          "hello": "Привет! Это Датаист — всё главное об ИИ за неделю в одном письме: {parts}. Устраивайтесь поудобнее.",
          "parts": {"video": "новые видео", "author": "новые статьи", "video_author": "новые видео и статьи",
@@ -26,7 +27,7 @@ index b864667..49fbe28 100644
          "sign": "Андрей Кузьминых", "sign_role": "Основатель Andre AI Technologies",
          "missed": "Если пропустили", "browser": "Открыть в браузере",
          "s_video": "Видеожурнал", "s_author": "Авторская колонка", "s_research": "Лаборатория", "s_edu": "Академия",
-@@ -71,7 +77,7 @@ T = {
+@@ -71,7 +78,7 @@ T = {
          "ait_stats": [("30+", "компаний"), ("$100+ млн", "эффекта"), ("10+ лет", "в ИИ")],
          "ait_cta": "Бесплатная ИИ-диагностика →", "ait_url": "https://andre.technology/?lang=ru",
          "ait_media": "ait-explainer-ru", "ait_web": "ait-vertical-ru", "nr_media": "neuronium-explainer-ru",
@@ -35,7 +36,7 @@ index b864667..49fbe28 100644
          "nr_text": "ИИ-суперагент управляет 100 готовыми ИИ-сотрудниками в десяти отделах.",
          "nr_cta": "Попробовать бесплатно →", "nr_url": "https://neuronium.ai/",
          "socials": [("YouTube", "https://www.youtube.com/@andre_dataist"), ("Telegram", "https://t.me/+AXsoJ7OiMG4zMzFi"),
-@@ -82,14 +88,18 @@ T = {
+@@ -82,14 +89,18 @@ T = {
          "months": ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"],
          "mon": ["янв", "фев", "мар", "апр", "мая", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"],
          "wd": ["понедельник", "вторник", "среда", "четверг", "пятница", "суббота", "воскресенье"],
@@ -56,7 +57,7 @@ index b864667..49fbe28 100644
          "sign": "Andre Kuzminykh", "sign_role": "Founder of Andre AI Technologies",
          "missed": "In case you missed it", "browser": "View in browser",
          "s_video": "Video Journal", "s_author": "Author’s Column", "s_research": "Lab", "s_edu": "Academy",
-@@ -107,7 +117,7 @@ T = {
+@@ -107,7 +118,7 @@ T = {
          "ait_stats": [("30+", "companies"), ("$100M+", "impact"), ("10+ yrs", "in AI")],
          "ait_cta": "Free AI assessment →", "ait_url": "https://andre.technology/?lang=en",
          "ait_media": "ait-explainer-en", "ait_web": "ait-vertical-en", "nr_media": "neuronium-explainer-en",
@@ -65,7 +66,7 @@ index b864667..49fbe28 100644
          "nr_text": "AI Superagent manages 100 ready AI employees across ten departments.",
          "nr_cta": "Start free trial →", "nr_url": "https://neuronium.ai/",
          "socials": [("YouTube", "https://www.youtube.com/@andre.dataist"), ("X", "https://x.com/andre_dataist"),
-@@ -119,7 +129,7 @@ T = {
+@@ -119,7 +130,7 @@ T = {
          "months": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
          "mon": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
          "wd": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
@@ -74,7 +75,7 @@ index b864667..49fbe28 100644
      },
  }
  
-@@ -179,6 +189,7 @@ def fmt_week(a, b, lang):
+@@ -179,6 +190,7 @@ def fmt_week(a, b, lang):
  
  
  ARCHIVE = Path(__file__).resolve().parent / "issues.json"
@@ -82,7 +83,7 @@ index b864667..49fbe28 100644
  
  
  def load_archive(path):
-@@ -210,6 +221,27 @@ def by_sentences(text, limit):
+@@ -210,6 +222,27 @@ def by_sentences(text, limit):
      return " ".join(out)
  
  
@@ -110,7 +111,7 @@ index b864667..49fbe28 100644
  LIST_ITEM = re.compile(r"^(\d{1,2}[.)]|[-•–—▪●])\s")
  
  
-@@ -247,16 +279,18 @@ def strip_prefix(teaser, title):
+@@ -247,16 +280,18 @@ def strip_prefix(teaser, title):
  
  
  PER_SECTION = 7          # материалов в каждом разделе выпуска
@@ -136,7 +137,7 @@ index b864667..49fbe28 100644
  
  
  # ───────────────────────── источники ─────────────────────────
-@@ -282,6 +316,11 @@ def video_text(paras, limit=420):
+@@ -282,6 +317,11 @@ def video_text(paras, limit=420):
      return [by_sentences(squash(text), limit)] if text else []
  
  
@@ -148,7 +149,7 @@ index b864667..49fbe28 100644
  def youtube(lang):
      cid = YOUTUBE.get(lang)
      if not cid:
-@@ -302,7 +341,7 @@ def youtube(lang):
+@@ -302,7 +342,7 @@ def youtube(lang):
          vid = e.find("yt:videoId", ns).text
          stats = e.find("m:group/m:community/m:statistics", ns)
          desc = e.find("m:group/m:description", ns)
@@ -157,7 +158,7 @@ index b864667..49fbe28 100644
                      "url": f"https://www.youtube.com/watch?v={vid}",
                      "date": parse_date(e.find("a:published", ns).text),
                      "views": int(stats.get("views")) if stats is not None and stats.get("views") else None,
-@@ -363,8 +402,9 @@ def research(lang):
+@@ -363,8 +403,9 @@ def research(lang):
              continue
          ru_dir = x["cover"].replace(SITE + "/", "").rsplit("/", 1)[0]
          cover = f"{SITE}/{ru_dir}/cover_card.jpg" if (ROOT / ru_dir / "cover_card.jpg").exists() else x["cover"]
@@ -169,7 +170,25 @@ index b864667..49fbe28 100644
      return sorted(out, key=lambda x: x["date"], reverse=True)
  
  
-@@ -597,7 +637,7 @@ def card(url, meta, title, paras, cta, img=None, first=False):
+@@ -463,6 +504,8 @@ def author_en():
+ # ───────────────────────── картинки ─────────────────────────
+ def _image_bytes(src):
+     """Картинка по URL; адреса dataist.ai берём из локальной копии сайта."""
++    if isinstance(src, Path):
++        return src.read_bytes()
+     if src.startswith(SITE + "/"):
+         p = ROOT / src[len(SITE) + 1:]
+         if p.exists():
+@@ -476,7 +519,7 @@ def save_cover(src, out_path, ratio=16 / 9, width=1120):
+     try:
+         im = Image.open(io.BytesIO(_image_bytes(src))).convert("RGB")
+     except Exception as e:
+-        print("cover:", src[:80], e, file=sys.stderr)
++        print("cover:", str(src)[:80], e, file=sys.stderr)
+         return False
+     w, h = im.size
+     if w / h > ratio:
+@@ -597,7 +640,7 @@ def card(url, meta, title, paras, cta, img=None, first=False):
      text = "".join(f'<p style="margin:{10 if i == 0 else 12}px 0 0;{sans(15, BODY)}">{esc(p)}</p>' for i, p in enumerate(paras))
      return divider + row(f'''{media}
  {f'<div style="padding-top:{18 if media else 0}px;{mono(11, MUTED, 400, ".12em")}">{meta}</div>' if meta else ''}
@@ -178,7 +197,7 @@ index b864667..49fbe28 100644
  {text}
  <p style="margin:16px 0 0">{link_cta(url, cta)}</p>''', f"{20 if first else 34}px 40px 0")
  
-@@ -626,15 +666,35 @@ def ad_card(gif, url, kicker, title, text, cta, stats=None, nr_tile=False):
+@@ -626,15 +669,35 @@ def ad_card(gif, url, kicker, title, text, cta, stats=None, nr_tile=False):
  </td></tr></table>''', "56px 40px 0")
  
  
@@ -217,7 +236,7 @@ index b864667..49fbe28 100644
  </tr>''')
      return row(f'<table role="presentation" class="tn" width="100%" cellpadding="0" cellspacing="0" border="0">{"".join(rows)}</table>', pad)
  
-@@ -649,15 +709,38 @@ def top_news_rows(items, imgs, more=None):
+@@ -649,15 +712,38 @@ def top_news_rows(items, imgs, more=None):
                   f'style="display:block;width:120px;height:80px;border:0;border-radius:10px"></a>') if img else ""
          rows.append(f'''<tr>
  <td class="tn-img" width="120" valign="middle" style="width:120px;padding:14px 0;border-top:1px solid {LINE}">{thumb}</td>
@@ -259,7 +278,7 @@ index b864667..49fbe28 100644
      t = T[lang]
      n = (issue - FIRST_ISSUE).days // 7 + 1
      date_long = f"{t['wd'][issue.weekday()]}, {fmt_date(issue, lang)}"
-@@ -669,11 +752,13 @@ def render(lang, issue, sections, web_url, unsub_url):
+@@ -669,11 +755,13 @@ def render(lang, issue, sections, web_url, unsub_url):
                  continue
              merged = True
              k = "video_author" if "video" in keys and "author" in keys else k
@@ -276,7 +295,7 @@ index b864667..49fbe28 100644
  
      body = []
      for i, s in enumerate(sections, 1):
-@@ -685,11 +770,16 @@ def render(lang, issue, sections, web_url, unsub_url):
+@@ -685,11 +773,16 @@ def render(lang, issue, sections, web_url, unsub_url):
      socials = " &nbsp;·&nbsp; ".join(f'<a href="{esc(u)}" style="color:{INK};text-decoration:none">{esc(name)}</a>'
                                      for name, u in t["socials"])
  
@@ -296,7 +315,7 @@ index b864667..49fbe28 100644
  
      return f'''<!DOCTYPE html>
  <html lang="{lang}" xmlns="http://www.w3.org/1999/xhtml">
-@@ -723,7 +813,16 @@ def render(lang, issue, sections, web_url, unsub_url):
+@@ -723,7 +816,16 @@ def render(lang, issue, sections, web_url, unsub_url):
      .tn-img{{width:96px!important}}
      .tn-thumb{{width:96px!important;height:64px!important}}
      .tn-txt{{padding-left:14px!important}}
@@ -314,7 +333,7 @@ index b864667..49fbe28 100644
    }}
  </style>
  </head>
-@@ -732,27 +831,10 @@ def render(lang, issue, sections, web_url, unsub_url):
+@@ -732,27 +834,10 @@ def render(lang, issue, sections, web_url, unsub_url):
  <div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all">{esc(preheader)}&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;</div>
  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" style="background:#ffffff">
  <tr><td align="center" style="padding:0">
@@ -345,7 +364,7 @@ index b864667..49fbe28 100644
  
  <tr><td class="px" style="padding:30px 40px 0">
  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
-@@ -774,7 +856,8 @@ def render(lang, issue, sections, web_url, unsub_url):
+@@ -774,7 +859,8 @@ def render(lang, issue, sections, web_url, unsub_url):
  <td valign="middle" style="padding:0 8px"><div style="width:22px;height:22px;border:1px solid #c7c7cc;border-radius:5px;text-align:center;{sans(11, INK, 700, 1, '-.05em')}line-height:22px">Nr</div></td>
  <td valign="middle" style="{sans(12, INK, 700, 1)}">{esc(t['made_name'])}</td></tr></table></td></tr>
  
@@ -355,7 +374,7 @@ index b864667..49fbe28 100644
  </div>
  </body></html>
  ''', subject, preheader, hello
-@@ -782,7 +865,8 @@ def render(lang, issue, sections, web_url, unsub_url):
+@@ -782,7 +868,8 @@ def render(lang, issue, sections, web_url, unsub_url):
  
  # ───────────────────────── сборка ─────────────────────────
  def build(lang, issue, outdir, fill=False, inline=False, web_url="#",
@@ -365,7 +384,16 @@ index b864667..49fbe28 100644
      """Собирает выпуск: email.html (письмо), index.html (веб-журнал), meta.json."""
      t = T[lang]
      start, end = issue - dt.timedelta(days=6), issue
-@@ -813,6 +897,9 @@ def build(lang, issue, outdir, fill=False, inline=False, web_url="#",
+@@ -797,7 +884,7 @@ def build(lang, issue, outdir, fill=False, inline=False, web_url="#",
+ 
+     def local_img(path, absolute):
+         if inline:
+-            return "data:image/jpeg;base64," + base64.b64encode(path.read_bytes()).decode()
++            return f"data:image/{'gif' if path.suffix == '.gif' else 'jpeg'};base64," + base64.b64encode(path.read_bytes()).decode()
+         if absolute and base_url:
+             return f"{base_url.rstrip('/')}/img/{path.name}"
+         return f"img/{path.name}"
+@@ -813,6 +900,9 @@ def build(lang, issue, outdir, fill=False, inline=False, web_url="#",
      def attach(sec, html_, front=False):
          sec["after"] = html_ + (sec.get("after") or "") if front else (sec.get("after") or "") + html_
  
@@ -375,7 +403,47 @@ index b864667..49fbe28 100644
      sections = []   # разделы письма по порядку
      mag = {}        # те же материалы для веб-журнала
  
-@@ -868,7 +955,7 @@ def build(lang, issue, outdir, fill=False, inline=False, web_url="#",
+@@ -829,6 +919,16 @@ def build(lang, issue, outdir, fill=False, inline=False, web_url="#",
+             print(f"telegram {channel}:", e, file=sys.stderr)
+             return []
+ 
++    def mail_img(src, path, i, prefix=None):
++        """Картинка материала в письме: у строк — миниатюра, у главной карточки Лаборатории и Академии — анимация, как в газете."""
++        if i >= FULL_CARDS:
++            small = path.with_name(path.stem + "-s.jpg")
++            return local_img(small, True) if small.exists() or save_cover(src, small, width=288) else None
++        gif, effect = path.with_suffix(".gif"), {"lab": "laser", "academy": "sketch"}.get(prefix)
++        if effect and (gif.exists() or ((path.exists() or save_cover(src, path)) and fx.make(effect, path, gif))):
++            return local_img(gif, True)
++        return local_img(path, True) if path.exists() else src
++
+     def tg_cards(posts, cta, link_of, prefix):
+         """Посты Telegram: карточки письма + материалы журнала. Обложка — превью первой ссылки, текст — целые абзацы."""
+         mail, items = [], []
+@@ -840,15 +940,18 @@ def build(lang, issue, outdir, fill=False, inline=False, web_url="#",
+                 if not (path.exists() or save_cover(src, path)):
+                     path = None
+             url, paras = link_of(p), excerpt(clean_post(p["paras"]))
+-            img_m = local_img(path, True) if path else None
++            img_m = mail_img(path, path, i, prefix) if path else None
+             mail.append(card(url, "", p["title"], paras, cta, img=img_m, first=i == 0) if i < FULL_CARDS else (url, p["title"], img_m))
+             items.append({"title": p["title"], "url": url, "paras": paras, "img": local_img(path, False) if path else None, "cta": cta})
+         return email_list(mail), items
+ 
+-    def site_items(xs, cta):
++    def site_items(xs, cta, prefix):
+         """Материалы с сайта (EN): обложка по адресу, текст — анонс."""
+-        mail = email_list([card(x["url"], "", x["title"], [x["text"]], cta, img=x["cover"] or None, first=i == 0) if i < FULL_CARDS
+-                           else (x["url"], x["title"], x["cover"] or None) for i, x in enumerate(xs)])
++        def img(i, x):
++            name = x["url"].split("?")[0].strip("/").rsplit("/", 1)[-1][:60]
++            return mail_img(x["cover"], outdir / "img" / f"{prefix}-{name}.jpg", i, prefix) if x["cover"] else None
++        mail = email_list([card(x["url"], "", x["title"], [x["text"]], cta, img=img(i, x), first=i == 0) if i < FULL_CARDS
++                           else (x["url"], x["title"], img(i, x)) for i, x in enumerate(xs)])
+         return mail, [{"title": x["title"], "url": x["url"], "paras": [x["text"]] if x["text"] else [], "img": x["cover"] or None,
+                        "cta": cta} for x in xs]
+ 
+@@ -868,7 +971,7 @@ def build(lang, issue, outdir, fill=False, inline=False, web_url="#",
          cnt = len(tops)
          sections.append({"key": "news", "title": t["s_news"], "label": t["l_news"], "url": t["u_news"], "stale": False,
                           "html": top_news_rows(tops, {k: local_img(p, True) for k, p in thumbs.items()}, more),
@@ -384,7 +452,7 @@ index b864667..49fbe28 100644
                           "count": (f"{cnt} {plural(cnt, ('новость', 'новости', 'новостей'))}" if lang == "ru"
                                     else f"{cnt} {'story' if cnt == 1 else 'stories'}")})
          mag["news"] = {"items": [{"num": x["num"], "title": x["title"], "url": x["url"],
-@@ -883,7 +970,8 @@ def build(lang, issue, outdir, fill=False, inline=False, web_url="#",
+@@ -883,7 +986,8 @@ def build(lang, issue, outdir, fill=False, inline=False, web_url="#",
      except Exception as e:
          print("youtube:", e, file=sys.stderr)
          vids = []
@@ -394,7 +462,16 @@ index b864667..49fbe28 100644
      if items:
          mail, web = [], []
          for i, v in enumerate(items):
-@@ -907,7 +995,8 @@ def build(lang, issue, outdir, fill=False, inline=False, web_url="#",
+@@ -892,7 +996,7 @@ def build(lang, issue, outdir, fill=False, inline=False, web_url="#",
+             pc = outdir / "img" / f"yt-{v['id']}-c.jpg"
+             okc = pc.exists() or youtube_thumb(v["id"], pc, play=False)
+             paras = video_text(v["paras"])
+-            img_m = local_img(p, True) if ok else None
++            img_m = mail_img(p, p, i) if ok else None
+             mail.append(card(v["url"], "", v["title"], paras, t["watch"], img=img_m, first=i == 0) if i < FULL_CARDS
+                         else (v["url"], v["title"], img_m))
+             web.append({"id": v["id"], "title": v["title"], "url": v["url"], "text": " ".join(paras),
+@@ -907,7 +1011,8 @@ def build(lang, issue, outdir, fill=False, inline=False, web_url="#",
  
      # 03 — Авторская колонка
      if lang == "ru":
@@ -404,7 +481,7 @@ index b864667..49fbe28 100644
          if items:
              mail, mag["author"] = tg_cards(items, t["open_post"], lambda p: p["url"], "tg")
              cnt = len(items)
-@@ -915,7 +1004,8 @@ def build(lang, issue, outdir, fill=False, inline=False, web_url="#",
+@@ -915,16 +1020,17 @@ def build(lang, issue, outdir, fill=False, inline=False, web_url="#",
                               "stale": stale, "html": mail, "lead": items[0]["title"],
                               "count": f"{cnt} {plural(cnt, ('пост', 'поста', 'постов'))}"})
      else:
@@ -412,9 +489,11 @@ index b864667..49fbe28 100644
 +        items, stale = pick(author_en(), start, end, fill=fill, sent=sent)
 +        shown += [x["url"] for x in items]
          if items:
-             mail, mag["author"] = site_items(items, t["read_article"])
+-            mail, mag["author"] = site_items(items, t["read_article"])
++            mail, mag["author"] = site_items(items, t["read_article"], "blog")
              cnt = len(items)
-@@ -924,7 +1014,7 @@ def build(lang, issue, outdir, fill=False, inline=False, web_url="#",
+             sections.append({"key": "author", "title": t["s_author"], "label": t["l_author"], "url": t["u_author"],
+                              "stale": stale, "html": mail, "lead": items[0]["title"],
                               "count": f"{cnt} post{'s' if cnt > 1 else ''}"})
  
      ait_args = (t["ait_url"], t["ait_kicker"], t["ait_title"], t["ait_text"], t["ait_cta"])
@@ -423,7 +502,7 @@ index b864667..49fbe28 100644
      mag["ait"] = ad_web(t["ait_web"], *ait_args, stats=t["ait_stats"])   # в узкой колонке газеты — вертикальный ролик
      if sections and sections[-1]["key"] == "author":
          attach(sections[-1], ait)
-@@ -932,7 +1022,8 @@ def build(lang, issue, outdir, fill=False, inline=False, web_url="#",
+@@ -932,7 +1038,8 @@ def build(lang, issue, outdir, fill=False, inline=False, web_url="#",
  
      # 04 — Исследования: RU — посты Лаборатории (@dataist_lab), EN — исследования сайта
      if lang == "ru":
@@ -433,7 +512,7 @@ index b864667..49fbe28 100644
  
          def research_link(p):
              return first_site_link(p, "research/") or first_site_link(p) or p["url"]
-@@ -944,7 +1035,8 @@ def build(lang, issue, outdir, fill=False, inline=False, web_url="#",
+@@ -944,9 +1051,10 @@ def build(lang, issue, outdir, fill=False, inline=False, web_url="#",
                               "stale": stale, "html": mail, "lead": items[0]["title"],
                               "count": f"{cnt} {plural(cnt, ('исследование', 'исследования', 'исследований'))}"})
      else:
@@ -441,9 +520,12 @@ index b864667..49fbe28 100644
 +        items, stale = pick(research(lang), start, end, fill=fill, sent=sent)
 +        shown += [x["url"] for x in items]
          if items:
-             mail, mag["research"] = site_items(items, t["read"])
+-            mail, mag["research"] = site_items(items, t["read"])
++            mail, mag["research"] = site_items(items, t["read"], "lab")
              cnt = len(items)
-@@ -954,7 +1046,8 @@ def build(lang, issue, outdir, fill=False, inline=False, web_url="#",
+             sections.append({"key": "research", "title": t["s_research"], "label": t["l_research"], "url": t["u_research"],
+                              "stale": stale, "html": mail, "lead": items[0]["title"],
+@@ -954,7 +1062,8 @@ def build(lang, issue, outdir, fill=False, inline=False, web_url="#",
  
      # 05 — Обучение: посты Академии (@dataist_academy), только RU
      if lang == "ru":
@@ -453,7 +535,7 @@ index b864667..49fbe28 100644
  
          def lesson_link(p):
              return first_site_link(p, "education/") or (p["links"][0] if p["links"] else p["url"])
-@@ -976,8 +1069,26 @@ def build(lang, issue, outdir, fill=False, inline=False, web_url="#",
+@@ -976,8 +1085,26 @@ def build(lang, issue, outdir, fill=False, inline=False, web_url="#",
      attach(sections[-1], ad_card(asset(f"{t['nr_media']}.gif"), with_utm(nr_args[0]), *nr_args[1:], nr_tile=True))
      mag["nr"] = ad_web(t["nr_media"], *nr_args)
  
@@ -481,7 +563,7 @@ index b864667..49fbe28 100644
      # архив: все выпуски этого языка (свежие сверху), текущий — всегда в списке
      entry = {"n": n, "date": issue.isoformat(), "year": issue.year, "week": fmt_week(start, end, lang),
               "title": sections[0]["lead"], "url": web_url if web_url.startswith("http") else ""}
-@@ -994,7 +1105,7 @@ def build(lang, issue, outdir, fill=False, inline=False, web_url="#",
+@@ -994,7 +1121,7 @@ def build(lang, issue, outdir, fill=False, inline=False, web_url="#",
          return entry["url"].replace(f"/{lang}/", f"/{code}/") if f"/{lang}/" in entry["url"] else None
      langs = [{"code": c, "label": c.upper(), "url": issue_url(c), "current": c == lang} for c in ("ru", "en")]
      webpage = magazine.render({
@@ -490,7 +572,7 @@ index b864667..49fbe28 100644
          "hello": hello.replace("в одном письме", "в одном выпуске").replace("in one letter", "in one issue"),
          "sign": t["sign"], "sign_role": t["sign_role"], "avatar": f"{SITE}/about/andre.jpeg", "home": f"{SITE}/",
          "sections": [{k: s.get(k) for k in ("key", "title", "label", "url", "count")} for s in sections],
-@@ -1016,6 +1127,9 @@ def build(lang, issue, outdir, fill=False, inline=False, web_url="#",
+@@ -1016,6 +1143,9 @@ def build(lang, issue, outdir, fill=False, inline=False, web_url="#",
              raise SystemExit("--record: нужен --web-url с адресом выпуска")
          book[lang] = issues
          Path(archive).write_text(json.dumps(book, ensure_ascii=False, indent=1) + "\n", "utf-8")
@@ -651,6 +733,241 @@ index d207d2c..0b40c94 100644
  tmp = tempfile.mkdtemp(prefix='gifenc-')
  prev = None
  B = a.block
+diff --git a/digest/fx.py b/digest/fx.py
+new file mode 100644
+index 0000000..3fab312
+--- /dev/null
++++ b/digest/fx.py
+@@ -0,0 +1,229 @@
++#!/usr/bin/env python3
++"""Анимации разделов для письма — те же, что в веб-газете, но гифками: почта не выполняет скриптов.
++
++laser(src, out)  — Лаборатория: кадр гаснет, салатовый лазер выжигает его сверху вниз, как в приборе ночного видения, и он «остывает»
++sketch(src, out) — Академия: картинка теряет цвет, и за жёлтой линией маркера цвет заливает её по диагонали
++
++Первый кадр — готовая картинка: её покажет Outlook, который гифки не проигрывает. Дальше круг: пауза, анимация, снова готовая картинка.
++Нужны Pillow и numpy. С gifsicle файл заметно легче и чётче; без него гифка делается меньшего размера.
++Не вышло или всё равно тяжелее LIMIT — в письме остаётся обычная картинка.
++"""
++import io
++import shutil
++import struct
++import subprocess
++import sys
++from pathlib import Path
++
++SIZES = ((680, 382), (560, 315))      # колонка письма 560, на телефоне около 350; второй размер — если первый вышел тяжёлым
++HOLD, STEP = 340, 7                   # пауза на готовой картинке и шаг анимации, сотые доли секунды
++LIMIT = 1_300_000                     # тяжелее — письмо долго грузится по мобильной сети
++
++
++# ───────────── цвет: те же фильтры, что в стилях газеты ─────────────
++def _mat(np, a, m):
++    return np.clip(a @ np.array(m, dtype=np.float32).T, 0, 1)
++
++
++def _gray(np, a):
++    return np.repeat((a @ np.array([.2126, .7152, .0722], dtype=np.float32))[..., None], 3, axis=2)
++
++
++def _night(np, a):
++    """grayscale(1) sepia(1) hue-rotate(48deg) saturate(5) brightness(1.08) contrast(1.15)"""
++    c, s, k = np.cos(np.radians(48)), np.sin(np.radians(48)), 5
++    a = _mat(np, _gray(np, a), [[.393, .769, .189], [.349, .686, .168], [.272, .534, .131]])
++    a = _mat(np, a, [[.213 + c * .787 - s * .213, .715 - c * .715 - s * .715, .072 - c * .072 + s * .928],
++                     [.213 - c * .213 + s * .143, .715 + c * .285 + s * .140, .072 - c * .072 - s * .283],
++                     [.213 - c * .213 - s * .787, .715 - c * .715 + s * .715, .072 + c * .928 + s * .072]])
++    a = _mat(np, a, [[.213 + .787 * k, .715 - .715 * k, .072 - .072 * k], [.213 - .213 * k, .715 + .285 * k, .072 - .072 * k],
++                     [.213 - .213 * k, .715 - .715 * k, .072 + .928 * k]])
++    return np.clip((np.clip(a * 1.08, 0, 1) - .5) * 1.15 + .5, 0, 1)
++
++
++def _ease(x1, y1, x2, y2):
++    """cubic-bezier из CSS: время 0…1 → положение 0…1."""
++    f = lambda t, a, b: 3 * (1 - t) ** 2 * t * a + 3 * (1 - t) * t * t * b + t ** 3
++
++    def at(x):
++        lo, hi = 0.0, 1.0
++        for _ in range(24):
++            m = (lo + hi) / 2
++            lo, hi = (m, hi) if f(m, x1, x2) < x else (lo, m)
++        return f(lo, y1, y2)
++    return at
++
++
++# ───────────── запись GIF: у каждого кадра своя палитра, хранятся только изменившиеся места ─────────────
++KEEP = 216                            # цветов готовой картинки в общей части палитры; остальные — для маркера
++
++
++def _palette(np, Image, px, n):
++    """n самых нужных цветов для точек px (хватает выборки)."""
++    px = px[::max(1, len(px) // 40_000)]
++    side = -(-len(px) // 512)
++    strip = np.resize(px, (side * 512, 3)).reshape(side, 512, 3)
++    got = Image.fromarray(strip).quantize(colors=n, method=Image.Quantize.MEDIANCUT, kmeans=2).getpalette()[:n * 3]
++    return got + [0] * (n * 3 - len(got))
++
++
++def _write(np, Image, frames, out, lite=False, thr=5, block=4, lossy=45):
++    """frames: [(картинка 0…1, пауза, приём)]. Приёмы: dither — плавные переходы точками, flat — без точек,
++    still — первый кадр и всё, что уже стало таким же: эти места повторяются точь-в-точь, круг замыкается без мигания.
++    lite — промежуточные кадры проще: меньше цветов и без точек."""
++    body, ref, first, first_idx, first_pal = [], None, None, None, None
++    for a, delay, mode in frames:
++        cur = (np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)
++        h, w = cur.shape[:2]
++        if ref is None:
++            ref, ch = cur.copy(), np.ones((h, w), bool)
++        else:
++            d = np.abs(cur.astype(np.int16) - ref).max(axis=2)
++            hb, wb = -(-h // block), -(-w // block)
++            pad = np.zeros((hb * block, wb * block), d.dtype); pad[:h, :w] = d
++            hot = pad.reshape(hb, block, wb, block).max(axis=(1, 3)) >= thr
++            ch = np.repeat(np.repeat(hot, block, 0), block, 1)[:h, :w]
++            if not ch.any():
++                body[-1][1] += delay
++                continue
++            ref[ch] = cur[ch]
++        ys, xs = np.where(ch.any(1))[0], np.where(ch.any(0))[0]
++        y0, y1, x0, x1 = ys[0], ys[-1] + 1, xs[0], xs[-1] + 1
++        same = None
++        if mode == "still" and first is None:
++            first_pal = _palette(np, Image, ref[ch], KEEP)
++            table = first_pal + first_pal[:3] * (255 - KEEP)            # свободные места заняты повтором цвета № 0
++        elif mode == "still":
++            same = np.abs(ref.astype(np.int16) - first).max(axis=2) <= 3
++            new = ref[ch & ~same]
++            table = first_pal + (_palette(np, Image, new, 255 - KEEP) if len(new) else first_pal[:3] * (255 - KEEP))
++        else:
++            n = 96 if lite and first is not None else 255
++            table = _palette(np, Image, ref[ch], n); table += table[:3] * (255 - n)
++            mode = "flat" if n < 255 else mode
++        pal = Image.new("P", (1, 1)); pal.putpalette(table + table[:3])
++        q = Image.fromarray(ref[y0:y1, x0:x1]).quantize(palette=pal, dither=Image.Dither.NONE if mode == "flat" else Image.Dither.FLOYDSTEINBERG)
++        idx = np.array(q)
++        idx[idx >= (KEEP if first is None and mode == "still" else 255)] = 0         # повтор цвета № 0; 255 — прозрачность
++        if first is None:
++            first, first_idx = ref.copy(), idx.copy()
++        elif same is not None:
++            m = same[y0:y1, x0:x1]; idx[m] = first_idx[y0:y1, x0:x1][m]
++        idx[~ch[y0:y1, x0:x1]] = 255
++        p = Image.fromarray(idx, "P"); p.putpalette(table + [0, 0, 0])
++        b = io.BytesIO(); p.save(b, "GIF", optimize=False, interlace=0)
++        body.append([_data(b.getvalue()), delay, (x0, y0, x1 - x0, y1 - y0), bytes(table + [0, 0, 0])])
++    h, w = frames[0][0].shape[:2]
++    gif = [b"GIF89a", struct.pack("<HHBBB", w, h, 0x70, 0, 0), b"\x21\xff\x0bNETSCAPE2.0\x03\x01\x00\x00\x00"]
++    for data, delay, (x, y, bw, bh), table in body:
++        gif += [b"\x21\xf9\x04", struct.pack("<BHB", 0x05, delay, 255), b"\x00", b"\x2c", struct.pack("<HHHHB", x, y, bw, bh, 0x87), table, data]
++    out = Path(out)
++    out.write_bytes(b"".join(gif) + b"\x3b")
++    if shutil.which("gifsicle"):
++        subprocess.run(["gifsicle", "-w", "-O3", f"--lossy={lossy}", "-b", str(out)], check=True, timeout=60)
++    return out.stat().st_size
++
++
++def _data(b):
++    """Сжатые точки единственного кадра из файла, который записал Pillow."""
++    i = 13 + (3 << ((b[10] & 7) + 1) if b[10] & 0x80 else 0)
++    while b[i] == 0x21:                                    # служебные блоки
++        i += 2
++        while b[i]:
++            i += b[i] + 1
++        i += 1
++    flags = b[i + 9]
++    i += 10 + (3 << ((flags & 7) + 1) if flags & 0x80 else 0)
++    return b[i:b.rindex(b"\x3b")]
++
++
++def _open(np, Image, src, size):
++    return np.asarray(Image.open(src).convert("RGB").resize(size, Image.LANCZOS), dtype=np.float32) / 255
++
++
++# ───────────── Лаборатория ─────────────
++def laser_frames(np, Image, src, size=SIZES[0]):
++    base = _open(np, Image, src, size); h, w = base.shape[:2]; k = w / 560
++    night, dark = _night(np, base), base * .07 + np.array([.004, .02, 0], dtype=np.float32)
++    lime, hot, glow = (np.array(c, dtype=np.float32) / 255 for c in ((157, 255, 30), (241, 255, 214), (130, 255, 0)))
++    ys = np.arange(h, dtype=np.float32)[:, None]
++    xs = np.linspace(0, 1, w, dtype=np.float32)[None, :]
++    edge = np.clip(np.minimum(xs, 1 - xs) / .08, 0, 1)                        # к краям луч гаснет
++    core = (1 - np.abs(xs - .5) * 2)[..., None] * (hot - lime) + lime          # посередине почти белый
++    # уголки видоискателя, как у картинок Лаборатории в газете
++    pad, arm, th = round(13 * k), round(24 * k), max(2, round(2 * k))
++    corner = np.zeros((h, w, 1), dtype=np.float32)
++    for y in (0, 1):
++        for x in (0, 1):
++            cy, cx = (h - pad - th if y else pad), (w - pad - th if x else pad)
++            corner[cy:cy + th, (cx + th - arm if x else cx):(cx + th if x else cx + arm)] = 1
++            corner[(cy + th - arm if y else cy):(cy + th if y else cy + arm), cx:cx + th] = 1
++
++    def finder(a, o):
++        return a * (1 - corner * o) + lime * corner * o
++
++    yield base, HOLD, "dither"
++    for i in range(1, 4):                                                       # гаснет
++        yield finder(base + (dark - base) * (i / 3), i / 3), STEP, "dither"
++    go, n, tail = _ease(.6, 0, .35, 1), 18, 110 * k
++    for i in range(1, n + 1):                                                   # луч идёт сверху вниз
++        y = go(i / n) * (h + 14 * k) - 4 * k
++        up = y - ys                                                             # сколько точек до луча: выше него — больше нуля
++        a = np.where((up >= 0)[..., None], night, dark)
++        trail = np.interp(up[:, 0], [0, 8 * k, tail / 2, tail], [.85, .5, .14, 0], left=0)[:, None, None]
++        a = a + (glow + (lime - glow) * trail - a) * trail
++        d = np.abs(up)
++        halo = (.75 * np.exp(-(d / (6 * k)) ** 2) + .4 * np.exp(-(d / (17 * k)) ** 2)) * edge
++        a = a + (glow - a) * np.clip(halo, 0, 1)[..., None]
++        line = np.clip(1.6 * k - d, 0, 1) * edge
++        a = a + (core - a) * line[..., None]
++        yield finder(a, 1), STEP, "flat"
++    yield finder(night, 1), STEP, "flat"
++    m = 9
++    for i in range(1, m):                                                       # остывает до настоящих цветов
++        t = 1 - (1 - i / m) ** 1.7
++        yield finder(night + (base - night) * t, 1 - t), STEP + 2, "dither"
++
++
++# ───────────── Академия ─────────────
++def sketch_frames(np, Image, src, size=SIZES[0]):
++    base = _open(np, Image, src, size); h, w = base.shape[:2]; k = w / 560
++    pencil = np.clip(((_gray(np, base) - .5) * 1.08 + .5) * 1.05, 0, 1)         # grayscale(1) contrast(1.08) brightness(1.05)
++    yellow = np.array([1, .8, 0], dtype=np.float32)
++    ys, xs = np.mgrid[0:h, 0:w].astype(np.float32)
++    lean = (h / 2 - ys) * np.tan(np.radians(20))                                # линия наклонена, как в газете
++    yield base, HOLD, "still"
++    for i in range(1, 5):                                                       # цвет уходит
++        yield base + (pencil - base) * (i / 4), STEP + 1, "flat" if i == 4 else "dither"
++    yield pencil, 45, "flat"
++    go, n, out = _ease(.65, 0, .3, 1), 20, h / 2 * np.tan(np.radians(20)) + 26 * k
++    for i in range(1, n + 1):                                                   # маркер ведёт цвет слева направо
++        x = -out + go(i / n) * (w + 2 * out)
++        d = xs - lean - x                                                       # справа от линии — больше нуля
++        a = np.where((d > 0)[..., None], pencil, base)
++        halo = np.clip(.62 * np.exp(-(d / (11 * k)) ** 2), 0, 1)
++        a = a + (yellow - a) * halo[..., None]
++        line = np.clip(1.9 * k - np.abs(d), 0, 1)
++        a = a + (yellow - a) * line[..., None]
++        yield a, STEP, "still"
++
++
++def make(kind, src, out, limit=LIMIT):
++    """kind: laser | sketch. Возвращает путь к гифке или None — тогда в письме останется обычная картинка."""
++    out = Path(out)
++    try:
++        import numpy as np
++        from PIL import Image
++        for size in SIZES:
++            frames = list((laser_frames if kind == "laser" else sketch_frames)(np, Image, src, size))
++            if _write(np, Image, frames, out, lite=size != SIZES[0]) <= limit:
++                return out
++        print(f"анимация {out.name}: тяжелее {limit // 1000} КБ, оставляю картинку", file=sys.stderr)
++    except Exception as e:
++        print(f"анимация {out.name}:", e, file=sys.stderr)
++    out.unlink(missing_ok=True)
++    return None
++
++
++if __name__ == "__main__":
++    print(make(*sys.argv[1:4]))
 diff --git a/digest/magazine.py b/digest/magazine.py
 index 817d053..cb22841 100644
 --- a/digest/magazine.py
