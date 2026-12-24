@@ -1,0 +1,86 @@
+name: Публикация из dataist-media
+
+# Материалы и оформление живут в andre-kuzminykh/dataist-media. Раз в час (и
+# вручную) собранные там страницы попадают сюда, а сайт сам подтягивает main.
+# Пишется только отличие: правка материала — одна страница, правка шаблона —
+# все новости (tools/publish.py в dataist-media).
+#
+# Генераторы пишут сюда как раньше: перед публикацией их новое сначала
+# переносится в материалы (tools/sync.py), поэтому оно не затирается. Папки
+# scripts/, .github/, editor_rules/, editor_state/ не трогаются.
+#
+# Вручную без галочки — только показать, что изменится. Остановить публикацию:
+# Actions → «Публикация из dataist-media» → Disable workflow. Откатить —
+# git revert коммита «site: …».
+
+on:
+  schedule:
+    - cron: '41 * * * *'
+  workflow_dispatch:
+    inputs:
+      push:
+        description: 'Записать в main (без галочки — только показать)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-from-media
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      # Оба репозитория — без картинок и видео: их гигабайты, а нужны страницы.
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          path: dataist
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/
+      - uses: actions/checkout@v5
+        with:
+          repository: andre-kuzminykh/dataist-media
+          ref: main
+          path: media
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/
+            /theme/
+            /data/
+            /editor/
+            /migration/
+            /requirements.txt
+            /content/**/index.md
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r media/requirements.txt
+      - name: Собрать и отправить
+        env:
+          PUSH: ${{ github.event_name == 'schedule' || inputs.push }}
+        run: |
+          for r in media dataist; do
+            git -C $r config user.name "github-actions[bot]"
+            git -C $r config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          done
+          export MEDIA_SHA=$(git -C media rev-parse HEAD)
+          flag=""; if [ "$PUSH" = true ]; then flag="--push"; fi
+          for i in 1 2 3 4; do
+            git -C dataist fetch -q --depth 1 --filter=blob:none origin main
+            head=$(git -C dataist rev-parse FETCH_HEAD)
+            code=0; python media/tools/sync.py dataist --ref "$head" || code=$?
+            if [ $code != 0 ] && [ $code != 2 ]; then exit $code; fi
+            git -C media commit -q -m sync || true
+            code=0; python media/tools/publish.py dataist --ref "$head" $flag || code=$?
+            # 75 — генератор тем временем изменил те же файлы: взять новое и повторить
+            if [ $code != 75 ]; then exit $code; fi
+          done
+          exit 1
