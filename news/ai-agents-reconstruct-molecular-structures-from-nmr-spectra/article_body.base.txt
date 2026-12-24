@@ -1,0 +1,70 @@
+## AI agents identify molecular structures from NMR spectra
+
+## Why reconstruct structures from NMR
+
+In drug development, chemical synthesis and materials science, a compound’s properties depend on its precise two-dimensional structure and three-dimensional shape. Even a small difference—for example, connecting two bonds incorrectly or inverting a stereocenter—can turn a promising drug candidate into an inactive compound and cost years of laboratory work.
+
+Molecules with different structures can have the same mass and chemical formula. To determine their structure, scientists use NMR spectroscopy: they place molecules in a strong magnetic field and measure how atomic nuclei absorb and re-emit radiofrequency energy. The spectrum reveals the chemical environment of atoms and the bonds between them. Fast, accurate structure verification is needed for synthesizing compounds, discovering drugs and running automated laboratories.
+
+Reconstructing a structure from experimental data is difficult: a single formula can correspond to millions of candidates, and overlapping peaks can make a spectrum look like a puzzle. Even experienced chemists often need to run additional two-dimensional NMR experiments for complex compounds, although they usually start with one-dimensional spectra.
+
+Comparing measured one-dimensional proton NMR (¹H) and carbon-13 NMR (¹³C) spectra with calculated ones helps predict and rank possible structures, reducing time spent on instrument work. If similar isomers remain, calculated two-dimensional spectra indicate which cross-peaks should distinguish them. This helps determine which experiment to run next.
+
+The system is described in a technical report titled “Chemically Grounded Agentic Molecular Structure Elucidation from Experimental NMR Data.” In a test of 20 challenging chemistry problems, it correctly identified 95% of structures, nearly doubled the result of a single AI agent and outperformed other advanced models.
+
+## How the system checks candidates
+
+Models that immediately return one structure without checking it can fail on difficult problems: similar isomers produce closely related spectral signals, and small differences can be lost because of prediction errors or overlapping peaks. Google Research’s system works without searching external databases and uses five interconnected mechanisms.
+
+1. **Checks against chemical rules.** Automated tools verify that each proposed molecule is chemically valid and conforms to the rules of molecular structure and three-dimensional geometry.
+
+2. **AI agents working together and spectrum simulation.** A team of specialized agents runs multiple rounds of checks on tens or hundreds of two-dimensional structures and three-dimensional shapes. A multi-level simulator combines physical principles, cheminformatics tools, scientific programming libraries and open neural-network models. These include NMRNet, built on Uni-Mol. For each candidate, the system calculates a spectrum and assesses how closely it matches the experimental data.
+
+   Starting from the original spectrum, the agents test, critique and refine candidates, gradually narrowing down the isomers. An exact structure match is checked against its canonical SMILES representation; the Tanimoto score is 1.00.
+
+3. **Self-checking and correction.** A separate group of agents checks proposed structures for mismatches between calculated and experimental data. If they find an error, they flag it, correct specific chemical bonds or the three-dimensional shape, and send the candidate back for another check.
+
+4. **Final verification and rationale.** Before completion, chemical agents acting as judges account for molecular symmetry, signal overlap and laboratory measurement conditions. The result is a ranked list of structures with predicted stereochemistry and a verifiable chain of evidence.
+
+5. **Interactive analysis.** The workspace for chemists is built on Gemini 4 Argon. Users can examine spectra, check their own structures and compare similar candidates. The system highlights structural features and NMR peaks that distinguish similar isomers, and explains why one candidate ranked above another.
+
+In an example from the authors, chemists compare similar structures with the formula C₁₃H₁₂N₂O₄ in CDCl₃. The workspace combines deterministic chemical checks, NMR simulation based on physical principles and evaluation by chemical judges.
+
+## Test results
+
+The system with its team of Gemini 4 Argon agents was compared with single-agent Gemini 4 Argon, OpenAI GPT-6-Astra, Gemini 4 Carbon, Claude Opus 5.5 and Gemini 4 Neon. The test included 20 experimental problems. For each, a model had to identify the exact structure from the chemical formula and laboratory NMR data.
+
+The problems were selected from the open NMRBank database and checked against the original research papers in PubMed Central. Eighteen were part of the held-out NMRGym test set. Half the set consisted of cases that had proved difficult for single-agent Gemini 4 Argon; the other half was randomly selected from the remaining problems.
+
+The models returned ranked lists rather than a single answer. First place meant the most likely candidate, second place the next most likely, and third place the third most likely. A top-three accuracy of 100% means the correct structure appeared among the three best candidates every time.
+
+The structures were compared using the mean Morgan Tanimoto coefficient. It is calculated from two components:
+
+- **Morgan fingerprints** — digital representations of a structure that encode its atoms, rings and their immediate chemical environments.
+- **Tanimoto coefficient** — a measure of similarity between two fingerprints: 0.0 means they share no structural features, while 1.0 means they match completely.
+
+On the 20-problem test, the agent team achieved the following results:
+
+- **Exact match in first place:** 95.0%, or 19 of 20 problems.
+- **Exact match in the top three:** 100.0%, or 20 of 20 problems.
+- **Mean Morgan Tanimoto coefficient for first-ranked answers:** 0.98.
+- **The only incorrect first-ranked answer:** Tanimoto coefficient of 0.66.
+- **Comparison with a single model:** the agent team nearly doubled the baseline result of Gemini 4 Argon and outperformed the other advanced models in the comparison.
+
+## How to reproduce the system
+
+The authors suggest running the system on a personal computer, even with limited programming experience: users can provide the technical report to Google Antigravity and run Teamwork. Experimental NMR data can be used to predict structures, examine similar isomers and small differences between them, and compare calculated one- and two-dimensional spectra. In the interactive workspace, users can enter their own molecules or edit them as SMILES strings to test different hypotheses.
+
+Teamwork brings together specialized creator agents and an independent checking agent. The latter rechecks both the chemistry and the code. The NMR simulator runs on a standard laptop and uses built-in physical models by default. Open three-dimensional neural-network models or other predictors can be connected if needed.
+
+The report’s appendix includes ready-to-use prompts, a quality-check checklist and automated tests. These are intended to help researchers apply the pipeline reliably.
+
+## From individual molecules to living systems
+
+Determining the structure of an isolated molecule is only the first step in developing drugs and functional materials. The next challenge is to understand how a purpose-designed molecule binds to proteins and other biomolecules, changes shape and interacts with them in a living environment.
+
+The authors believe that applying iterative processes with AI agents to these molecules and interactions could reduce interpretation errors and make observations of molecules in action more reliable. But in dynamic biological systems, thousands of signals overlap, so studying these interactions requires a combination of automated methods and physical experiments.
+
+The work involved Shashir Reddy, Ujing Xian, Jane Shapiro, Sarvesh Bhardwaj, Yajit Jain, Mohammad Hossein Bateni, Vincent Cohen-Addad, Lalit Jain, Ruijie (Kelly) Zhang, Josh Abramson and Vahab Mirrokni. The authors thanked them for their contributions, technical feedback and support for the project.
+
+**Dataist’s take:** The system shows how AI agents can help chemists check several possible structures instead of relying on a model’s single answer. But the test covers 20 problems, and the authors describe extending the approach from isolated molecules to interactions within living systems as future work. The method’s reliability under those conditions remains a separate scientific challenge.
