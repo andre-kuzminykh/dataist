@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""Страница для владельца: письмо и газета в телефонах, «было / стало», стена обложек, анимации разделов.
+"""Страница для владельца: свежий номер (письмо и газета), «было / стало», анимации разделов, стена обложек.
 
 Сайт пока не выложен, поэтому показать письмо можно только так: собрать папку и отдать её целиком в артефакт
 «Письмо с обложкой» (инструмент publish_files). Всё лежит рядом, наружу ведут только ссылки.
-    python3 digest/page/make.py /tmp/page                 # из digest/preview/{ru,en}
+    python3 digest/page/make.py /tmp/page /tmp/issue      # /tmp/issue/{ru,en} — папки, собранные build.py с --preview
+    python3 digest/page/make.py /tmp/page                 # без второй папки — выпуск № 1 из digest/preview
 Картинки названы по содержимому: при обновлении артефакта отправлять нужно только имена, которых в нём ещё нет, и страницы.
 Нужны Pillow, numpy, Node и Playwright с Chromium.
 """
+import datetime as dt
 import hashlib
 import html
 import json
@@ -15,7 +17,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -23,6 +25,12 @@ ROOT = HERE.parent.parent
 PREVIEW = ROOT / "digest" / "preview"
 SITE_FILE = re.compile(r'https://dataist\.ai/[^"\'\s)<>]*\.(?:jpe?g|png|gif|mp4|webp)')
 sys.path.insert(0, str(HERE.parent))
+
+
+def base_of(letter):
+    """Адрес папки, под которым собран выпуск: digest/2026-12-25/ru."""
+    m = re.search(r"https://dataist\.ai/([^\"'\s]*?)/img/", letter)
+    return m[1] if m else ""
 
 
 class Page:
@@ -39,11 +47,11 @@ class Page:
 
     def pack(self, text, folder, to, inner):
         """Письмо или газета → папка to: картинки рядом, ссылки в новой вкладке, переходы в газету остаются внутри показа."""
-        lost = []
+        lost, base = [], base_of(text)
 
         def sub(m):
-            u = html.unescape(m.group(0))
-            path = folder / u if u.startswith("img/") else ROOT / u.split("dataist.ai/", 1)[1]
+            u = html.unescape(m.group(0)).replace("https://dataist.ai/", "")
+            path = folder / u if u.startswith("img/") else folder / u[len(base) + 1:] if base and u.startswith(base + "/") else ROOT / u
             if not path.exists():
                 lost.append(str(path))
                 return m.group(0)
@@ -72,8 +80,8 @@ def covers(page):
     tmp = Path(tempfile.mkdtemp())
     jobs = [{"art": str(ROOT / x["slug"] / "cover_vertical.png"), "out": str(tmp / f"{i:02d}.jpg"), "issue": "", "date": "", "brand": "ДАТАИСТ",
              "title": re.sub(r"^[A-Za-z0-9][\w.\- ]{1,30}:\s+", "", build.squash(build.meta_tag(x["slug"], "og:title")))} for i, x in enumerate(rows)]
-    with ThreadPoolExecutor(4) as pool:
-        list(pool.map(lambda k: cover.make(jobs[k:k + 6]), range(0, len(jobs), 6)))
+    with ProcessPoolExecutor(4) as pool:
+        list(pool.map(cover.make, [jobs[k:k + 6] for k in range(0, len(jobs), 6)]))
     wall, names = Image.new("RGB", (11 * 288, 4 * 360), "#1b1240"), []
     for i, j in enumerate(jobs):
         im = Image.open(j["out"]).convert("RGB")
@@ -92,14 +100,16 @@ await p.goto('file://'+P+'/'+n+'/index.html',{waitUntil:'load'});await p.waitFor
 
 if __name__ == "__main__":
     out = Path(sys.argv[1]).resolve()
+    issue = Path(sys.argv[2]).resolve() if len(sys.argv) > 2 else PREVIEW
     page = Page(out)
-    site = "https://dataist.ai/digest/preview/"
-    inner = {site + "ru/": "gaz", site + "en/": "gaz-en"}
-    ru, en = PREVIEW / "ru", PREVIEW / "en"
+    ru, en = issue / "ru", issue / "en"
+    letter = {"ru": (ru / "email.html").read_text("utf-8"), "en": (en / "email.html").read_text("utf-8")}
     old = (HERE / "old-letter.html").read_text("utf-8")       # письмо до обложки, вкладка «Прежнее»
-    page.pack((ru / "email.html").read_text("utf-8"), ru, "new", inner)
-    page.pack(old, ru, "now", inner)
-    page.pack((en / "email.html").read_text("utf-8"), en, "en", inner)
+    site = "https://dataist.ai/"
+    inner = {site + base_of(letter["ru"]) + "/": "gaz", site + base_of(letter["en"]) + "/": "gaz-en", site + base_of(old) + "/": "gaz"}
+    page.pack(letter["ru"], ru, "new", inner)
+    page.pack(old, PREVIEW / "ru", "now", inner)
+    page.pack(letter["en"], en, "en", inner)
     page.pack((ru / "index.html").read_text("utf-8"), ru, "gaz", inner)
     page.pack((en / "index.html").read_text("utf-8"), en, "gaz-en", inner)
     (out / "i").mkdir(exist_ok=True)
@@ -107,6 +117,17 @@ if __name__ == "__main__":
         shutil.copyfile(ROOT / "digest" / "assets" / f"{src}.gif", out / "i" / f"{name}.gif")
     subprocess.run(["node", "-e", SHOTS.replace("process.argv[2]", "process.argv[1]"), str(out)], check=True, timeout=60)
     text = (HERE / "index.html").read_text("utf-8")
+    import build
+    meta = json.loads((ru / "meta.json").read_text("utf-8"))
+    day = dt.date.fromisoformat(meta["date"])
+    kind = {"Топ новостей": "новости", "Видеожурнал": "видео", "Авторская колонка": "пост Колонки", "Лаборатория": "разбор Лаборатории", "Академия": "урок Академии"}
+    fresh = [kind[x["title"]] for x in meta["sections"] if not x["stale"]]
+    new = " и ".join(x for x in (", ".join(fresh[:-1]), fresh[-1]) if x) if fresh else ""
+    fill = {"FRESH": "Всё в нём этой недели." if len(fresh) == len(meta["sections"]) else f"Этой недели в нём {new}, остальное из архива." if new else "Всё в нём из архива.",
+            "DATE": f"{day.day} {build.T['ru']['months'][day.month - 1]}", "SUBJECT": meta["subject"], "LINE": meta["preheader"],
+            "OLD_SUBJECT": f"Датаист № {meta['issue']}: {meta['subject']}", "OLD_LINE": " · ".join(x["count"] for x in meta["sections"])}
+    for key, value in fill.items():
+        text = text.replace(f"@@{key}@@", html.escape(value))
     # анимации разделов — те же файлы, что в письме
     for key, prefix in (("lab", "lab-"), ("ac", "academy-")):
         gif = next((p for p in sorted((ru / "img").glob(prefix + "*.gif"))), None)

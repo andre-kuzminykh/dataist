@@ -23,6 +23,7 @@ srv.listen(0, async () => {
     ...[[360, 740, 'dark'], [390, 844, 'light'], [720, 900, 'dark'], [1440, 900, 'light']].map(async ([w, h, c]) => {
       const { ctx, p } = await open(w, h, c);
       await p.evaluate(async () => { for (const i of document.images) i.loading = 'eager'; await Promise.all([...document.images].filter(i => i.getAttribute('src') && !i.complete).map(i => new Promise(r => { i.onload = i.onerror = r; }))); });
+      const left = await p.evaluate(() => (document.documentElement.outerHTML.match(/@@\w+@@/g) || []).join(' ')); if (left) bad.push(`не подставлено: ${left}`);
       const m = await p.evaluate(() => ({ over: document.documentElement.scrollWidth - innerWidth, broken: [...document.images].filter(i => i.getAttribute('src') && !i.naturalWidth).map(i => i.getAttribute('src')),
         small: [...document.querySelectorAll('body *')].filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && e.offsetParent && parseFloat(getComputedStyle(e).fontSize) < 13).length }));
       if (m.over > 0) bad.push(`ширина ${w}: прокрутка вбок на ${m.over} px`); if (m.broken.length) bad.push(`ширина ${w}: битые картинки ${m.broken}`); if (m.small) bad.push(`ширина ${w}: текста мельче 13 px — ${m.small}`);
