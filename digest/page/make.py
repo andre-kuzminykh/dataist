@@ -4,7 +4,7 @@
 Сайт пока не выложен, поэтому показать письмо можно только так: собрать папку и отдать её целиком в артефакт
 «Письмо с обложкой» (инструмент publish_files). Всё лежит рядом, наружу ведут только ссылки.
     python3 digest/page/make.py /tmp/page                 # из digest/preview/{ru,en}
-    python3 digest/page/make.py /tmp/page --no-covers     # без стены обложек: быстрее, если менялось только письмо
+Картинки названы по содержимому: при обновлении артефакта отправлять нужно только имена, которых в нём ещё нет, и страницы.
 Нужны Pillow, numpy, Node и Playwright с Chromium.
 """
 import hashlib
@@ -14,6 +14,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -27,16 +28,15 @@ sys.path.insert(0, str(HERE.parent))
 
 class Page:
     def __init__(self, out):
-        self.out, self.names = Path(out), {}
+        self.out = Path(out)
 
-    def put(self, path):
-        """Файл → m/NN.ext; одинаковые файлы хранятся один раз."""
-        key = hashlib.sha256(path.read_bytes()).hexdigest()
-        name = self.names.setdefault(key, f"{len(self.names) + 1:03d}{path.suffix}")
-        (self.out / "m").mkdir(parents=True, exist_ok=True)
-        if not (self.out / "m" / name).exists():
-            shutil.copyfile(path, self.out / "m" / name)
-        return "m/" + name
+    def put(self, path, to="m"):
+        """Файл → m/<начало sha256>.ext: одинаковые файлы хранятся один раз, имя меняется только вместе с содержимым."""
+        name = f"{to}/{hashlib.sha256(path.read_bytes()).hexdigest()[:10]}{path.suffix}"
+        (self.out / to).mkdir(parents=True, exist_ok=True)
+        if not (self.out / name).exists():
+            shutil.copyfile(path, self.out / name)
+        return name
 
     def pack(self, text, folder, to, inner):
         """Письмо или газета → папка to: картинки рядом, ссылки в новой вкладке, переходы в газету остаются внутри показа."""
@@ -63,26 +63,28 @@ class Page:
         print(f"{to}: {len(text) // 1024} КБ" + (f", НЕ НАШЛОСЬ: {lost[:4]}" if lost else ""))
 
 
-def covers(out):
-    """Обложка на каждый разбор Лаборатории (c/01.jpg…) и общая картинка стены c/all.jpg. Возвращает заголовки по порядку."""
+def covers(page):
+    """Обложки последних 44 разборов Лаборатории (стена 11×4) и общая картинка стены c/all.jpg. Возвращает [заголовок, файл] по порядку."""
     from PIL import Image
     import build
     import cover
     rows = sorted((x for x in json.loads((ROOT / "papers.json").read_text("utf-8")) if x["slug"].startswith("research/ru")
-                   and (ROOT / x["slug"] / "cover_vertical.png").exists()), key=lambda x: x["date"], reverse=True)
-    (out / "c").mkdir(parents=True, exist_ok=True)
-    jobs = [{"art": str(ROOT / x["slug"] / "cover_vertical.png"), "out": str(out / "c" / f"{i + 1:02d}.jpg"), "issue": "", "date": "", "brand": "ДАТАИСТ",
+                   and (ROOT / x["slug"] / "cover_vertical.png").exists()), key=lambda x: x["date"], reverse=True)[:44]
+    tmp = Path(tempfile.mkdtemp())
+    jobs = [{"art": str(ROOT / x["slug"] / "cover_vertical.png"), "out": str(tmp / f"{i:02d}.jpg"), "issue": "", "date": "", "brand": "ДАТАИСТ",
              "title": re.sub(r"^[A-Za-z0-9][\w.\- ]{1,30}:\s+", "", build.squash(build.meta_tag(x["slug"], "og:title")))} for i, x in enumerate(rows)]
     with ThreadPoolExecutor(4) as pool:
         list(pool.map(lambda k: cover.make(jobs[k:k + 6]), range(0, len(jobs), 6)))
-    wall = Image.new("RGB", (11 * 288, -(-len(jobs) // 11) * 360), "#1b1240")
+    wall, names = Image.new("RGB", (11 * 288, 4 * 360), "#1b1240"), []
     for i, j in enumerate(jobs):
         im = Image.open(j["out"]).convert("RGB")
         im.resize((800, 1000), Image.LANCZOS).save(j["out"], "JPEG", quality=80, optimize=True, progressive=True)
         wall.paste(im.resize((288, 360), Image.LANCZOS), (i % 11 * 288, i // 11 * 360))
-    wall.save(out / "c" / "all.jpg", "JPEG", quality=80, optimize=True, progressive=True)
-    print("обложек:", len(jobs))
-    return [j["title"] for j in jobs]
+        names.append([j["title"], page.put(Path(j["out"]), "c")])
+    wall.save(page.out / "c" / "all.jpg", "JPEG", quality=80, optimize=True, progressive=True)
+    shutil.rmtree(tmp)
+    print("обложек:", len(names))
+    return names
 
 
 SHOTS = r"""const{chromium}=require('playwright'),P=process.argv[2];(async()=>{const b=await chromium.launch();
@@ -111,11 +113,7 @@ if __name__ == "__main__":
         gif = next((p for p in sorted((ru / "img").glob(prefix + "*.gif"))), None)
         if gif:
             text = text.replace(f'src="" data-{key}-gif', f'src="{page.put(gif)}" data-{key}-gif').replace(f'srcset="" data-{key}-jpg', f'srcset="{page.put(gif.with_suffix(".jpg"))}" data-{key}-jpg')
-    if "--no-covers" not in sys.argv:
-        titles = covers(out)
-        text = text.replace("const T=[];", "const T=" + json.dumps(titles, ensure_ascii=False, indent=0) + ";").replace("44 обложк", f"{len(titles)} обложк")
-        if len(titles) != 44:
-            print("обложек стало другое число: поправьте сетку стены (.wall, 11×4) и тексты про 44 в index.html")
+    text = text.replace("const T=[];", "const T=" + json.dumps(covers(page), ensure_ascii=False) + ";")
     (out / "index.html").write_text(text, "utf-8")
     files = [f for f in out.rglob("*") if f.is_file()]
     print(len(files), "файлов,", round(sum(f.stat().st_size for f in files) / 1e6, 1), "МБ →", out)

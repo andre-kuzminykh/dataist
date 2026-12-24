@@ -32,7 +32,8 @@
   python3 digest/build.py --lang en --fill --inline --preview --outdir /tmp/preview-en
 Ключи:
   --fill    добрать каждый раздел до полных семи материалов из архива (нужно только первому выпуску)
-  --record  выпуск опубликован: записать его в архив issues.json и в журнал sent.json
+  --record  выпуск для публикации: записать его в архив issues.json и в журнал sent.json;
+            не ответил YouTube или Telegram — остановиться с ошибкой, а не выпустить номер без разделов
   --inline  встроить картинки в HTML как data URI — автономный файл для просмотра
   --preview для просмотра: вместо ссылки отписки из Kit — заглушка
 """
@@ -922,6 +923,7 @@ def build(lang, issue, outdir, fill=False, inline=False, web_url="#",
     log = load_archive(sent_file).get(lang, {})
     sent = {u for day, urls in log.items() if day < issue.isoformat() for u in urls}     # уже было в прошлых выпусках
     shown = []      # адреса этого выпуска — в журнал отправленного
+    failed = []     # источники, которые не ответили: без их разделов выпуск годится только для просмотра
     sections = []   # разделы письма по порядку
     mag = {}        # те же материалы для веб-журнала
 
@@ -932,11 +934,18 @@ def build(lang, issue, outdir, fill=False, inline=False, web_url="#",
         return cards + (list_rows(extra) if extra else "")
 
     def tg_posts(channel):
-        try:
-            return telegram(channel)
-        except Exception as e:
-            print(f"telegram {channel}:", e, file=sys.stderr)
-            return []
+        for attempt in range(3):              # Telegram временами рвёт ответ — повторяем
+            try:
+                posts = telegram(channel)
+                if posts:
+                    return posts
+                error = "лента пришла пустой"
+            except Exception as e:
+                error = e
+            time.sleep(2 if attempt < 2 else 0)
+        print(f"telegram {channel}:", error, file=sys.stderr)
+        failed.append(f"Telegram @{channel}")
+        return []
 
     def mail_img(src, path, i, prefix=None):
         """Картинка материала в письме: у строк — миниатюра, у главной карточки Лаборатории и Академии — анимация, как в газете."""
@@ -1002,8 +1011,11 @@ def build(lang, issue, outdir, fill=False, inline=False, web_url="#",
     # 02 — Видеожурнал
     try:
         vids = youtube(lang)
+        if YOUTUBE.get(lang) and not vids:
+            raise ValueError("лента пришла пустой")
     except Exception as e:
         print("youtube:", e, file=sys.stderr)
+        failed.append("YouTube")
         vids = []
     items, stale = pick(vids, start, end, fill=fill, sent=sent)
     shown += [x["url"] for x in items]
@@ -1096,6 +1108,8 @@ def build(lang, issue, outdir, fill=False, inline=False, web_url="#",
 
     if not sections:
         raise SystemExit("нет материалов для выпуска")
+    if record and failed:
+        raise SystemExit("выпуск не собран: не ответили " + ", ".join(failed) + ". Без их разделов публиковать нельзя — повторите сборку")
     if ait:                                   # «Авторской колонки» нет — реклама после первого раздела за топом новостей
         host = next((x for x in sections if x["key"] != "news"), sections[0])
         attach(host, ait, front=True)

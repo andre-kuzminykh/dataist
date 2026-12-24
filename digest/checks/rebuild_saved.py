@@ -23,6 +23,7 @@ if __name__ == "__main__":
     sys.path.insert(0, str(DIGEST))
     import build
 
+    build.FIRST_ISSUE = ISSUE                 # сохранённый выпуск остаётся № 1, даже когда в сборке поменяют дату первого номера
     saved = json.loads((HERE / "issue-1.json").read_text("utf-8"))
     dated = lambda items: [dict(x, date=dt.date.fromisoformat(x["date"])) for x in items]
     clean = getattr(build, "video_title", lambda s: s)
