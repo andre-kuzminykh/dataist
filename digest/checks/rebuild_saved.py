@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Пересобрать выпуск № 1 (27.11.2026), когда YouTube и Telegram закрыты.
 
+Нужен, чтобы увидеть правку вёрстки, не дожидаясь доступа к сети: содержание выпуска всегда одно и то же.
 Видео и посты берутся из issue-1.json, их картинки — из digest/preview/ru/img, новости и английские разделы — из файлов сайта.
-Работает и с действующей сборкой, и с предложенной:
-    python3 digest/proposal/rebuild_saved.py ru digest/preview/ru
-    python3 digest/proposal/rebuild_saved.py en digest/preview/en
+    python3 digest/checks/rebuild_saved.py ru digest/preview/ru
+    python3 digest/checks/rebuild_saved.py en digest/preview/en
 """
 import datetime as dt
 import inspect
