@@ -393,7 +393,7 @@ def telegram(channel):
         tm = re.search(r'<div class="tgme_widget_message_text[^"]*"[^>]*>(.*?)</div>', b, re.S)
         if not m or not tm:
             continue
-        links = [html.unescape(u) for u in re.findall(r'<a href="(https?://[^"]+)"', tm.group(1))]
+        links = [html.unescape(u).replace("http://dataist.ai/", SITE + "/") for u in re.findall(r'<a href="(https?://[^"]+)"', tm.group(1))]
         text = html.unescape(re.sub(r"<[^>]+>", "", re.sub(r"<br\s*/?>", "\n", tm.group(1)))).strip()
         lines = text.split("\n")
         ti = next((i for i, l in enumerate(lines) if l.strip()), None)
