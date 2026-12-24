@@ -41,6 +41,7 @@ const texts = root => [...root.querySelectorAll('main h3, main article p')].map(
       if (w === 390 || w === 1440) {
         const [was, now] = await p.evaluate(async t => { const f = eval('(' + t + ')'); return [f(new DOMParser().parseFromString(await (await fetch(location.href)).text(), 'text/html')), f(document)]; }, texts.toString());
         const lost = was.filter(x => !now.includes(x)); if (lost.length) bad.push(`ширина ${w}: текст изменился после эффектов: ${lost[0].slice(0, 60)}`);
+        const cut = await p.evaluate(() => (document.body.innerText.match(/.{0,40}…/) || [])[0]); if (cut) bad.push(`ширина ${w}: в тексте есть «…»: ${cut}`);
         if (shots) await p.screenshot({ path: path.join(shots, `gazette-${path.basename(it.dir)}-${w}.png`), fullPage: true });
       }
       await ctx.close();

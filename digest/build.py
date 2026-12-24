@@ -278,6 +278,18 @@ def meta_tag(rel_dir, name):
     return html.unescape(m.group(1)) if m else ""
 
 
+def site_text(rel_dir, title):
+    """Анонс страницы сайта — целыми предложениями. Короткое описание сайт обрезает («…»), полное лежит в og:description;
+    у старых страниц там только подзаголовок или тоже обрыв — тогда берём из короткого всё до последней точки."""
+    full = [squash(p) for p in re.split(r"\n\s*\n", meta_tag(rel_dir, "og:description")) if squash(p)]
+    if full and "…" not in full[-1] and re.search(r"[.!?][»”\")]*$", full[-1]):
+        return excerpt(full)
+    text = strip_prefix(meta_tag(rel_dir, "description"), title)
+    if text.endswith("…"):
+        text = " ".join(SENT_END.split(text)[:-1])
+    return [text] if text else []
+
+
 def strip_prefix(teaser, title):
     """«WeVisForensics: …» — убрать название модели, если оно уже есть в заголовке."""
     m = re.match(r"^([^:]{2,40}):\s+(.*)$", teaser)
@@ -412,7 +424,7 @@ def research(lang):
         cover = f"{SITE}/{ru_dir}/cover_card.jpg" if (ROOT / ru_dir / "cover_card.jpg").exists() else x["cover"]
         title = squash(meta_tag(x["slug"], "og:title")) or x["title"]      # в списке сайта длинные заголовки обрезаны
         out.append({"title": title, "url": x["url"], "date": parse_date(x["date"]), "cover": cover,
-                    "text": strip_prefix(meta_tag(x["slug"], "description"), title)})
+                    "paras": site_text(x["slug"], title)})
     return sorted(out, key=lambda x: x["date"], reverse=True)
 
 
@@ -504,7 +516,7 @@ def top_news(lang, start, end, limit=TOP_NEWS_LIMIT):
 def author_en():
     data = json.loads((ROOT / "technology/en/index.json").read_text("utf-8"))
     out = [{"title": x["title"], "url": x["url"], "date": parse_date(x["date"]), "cover": x.get("cover", ""),
-            "text": squash(x.get("teaser", ""))} for x in data]
+            "paras": [squash(x["teaser"])] if x.get("teaser") else []} for x in data]
     return sorted(out, key=lambda x: x["date"], reverse=True)
 
 
@@ -957,9 +969,9 @@ def build(lang, issue, outdir, fill=False, inline=False, web_url="#",
         def img(i, x):
             name = x["url"].split("?")[0].strip("/").rsplit("/", 1)[-1][:60]
             return mail_img(x["cover"], outdir / "img" / f"{prefix}-{name}.jpg", i, prefix) if x["cover"] else None
-        mail = email_list([card(x["url"], "", x["title"], [x["text"]], cta, img=img(i, x), first=i == 0) if i < FULL_CARDS
+        mail = email_list([card(x["url"], "", x["title"], x["paras"], cta, img=img(i, x), first=i == 0) if i < FULL_CARDS
                            else (x["url"], x["title"], img(i, x)) for i, x in enumerate(xs)])
-        return mail, [{"title": x["title"], "url": x["url"], "paras": [x["text"]] if x["text"] else [], "img": x["cover"] or None,
+        return mail, [{"title": x["title"], "url": x["url"], "paras": x["paras"], "img": x["cover"] or None,
                        "cta": cta} for x in xs]
 
     og_img = None
