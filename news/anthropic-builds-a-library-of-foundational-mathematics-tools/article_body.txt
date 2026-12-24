@@ -1,0 +1,83 @@
+## Why checking the proof is not enough
+
+Formalization translates a mathematical proof from natural language into a programming language such as Lean. A computer checks every step and can detect errors in a proof. But a proof is only correct if the definitions and the theorem statement are correct too.
+
+This is especially clear in the cobordism hypothesis, a fundamental result in quantum topology. Encoding its statement in Lean took 15,661 lines of code. By comparison, Fermat’s theorem can be expressed using integers, addition and multiplication, while mathematicians added definitions for the Riemann hypothesis to the Mathlib library in 2023. In September, Anthropic said Claude had formalized a known proof of Fermat’s theorem; almost three months later, Anthropic mathematician Levent Alpöge presented a Lean proof of the Riemann hypothesis. But neither example addresses the challenge of preparing complex definitions: those definitions already existed in Mathlib.
+
+The cobordism hypothesis remained open for a long time at the level of definitions. John Baez and James Dolan proposed it in 1995, and the definition of the higher category of bordisms appeared in work by Calaque and Scheimbauer in 2015. Jacob Lurie’s proof sketch, based on his work with Mike Hopkins, was published in 2009 and contained unresolved gaps.
+
+The problem matters for AI mathematics, too. Language models can cite results incorrectly, build long arguments on a faulty step or present unproven claims as facts. Lean checks rule out invalid proofs, but a model can still quietly alter a statement: strengthen its assumptions or weaken its conclusion to prove a different claim.
+
+A spot check of six external AI libraries on December 10 found substantial or critical errors in about 1% of the 13,605 theorems and definitions examined. Error rates across the libraries ranged from 0.2% to 1.6%. In adversarial testing of those six projects and five others—including Meta’s Atlas, work by Math, Inc., and proofs of Fermat’s theorem, the Riemann hypothesis and Hironaka’s theorem—the tools flagged 3,916 suspicious items: 2,037 critical and 1,879 serious. People have not yet confirmed these discrepancies. A critical error makes verification meaningless; a serious one means the theorem and its formalization are provably different.
+
+The authors excluded minor issues from these figures: overstatements in comments, misleading names, weak or missing tests, harmless conventions and openly unfinished proofs. The team found no confirmed critical or serious errors in its own published library, but notes that it refined its method until all suspicions had been resolved.
+
+Even a small error rate is dangerous: one incorrect definition can affect every result built on top of it. That is why the team considers it necessary to check not just proofs, but also whether definitions accurately reflect their mathematical sources.
+
+## How the checking tools work
+
+The library relies on four sets of Python scripts and Markdown files.
+
+- **Catalog builder** studies mathematical sources and records the original passage, examples and facts that will become tests. It creates checks that rely on Lean’s kernel but does not see the definitions being created.
+- **Author** translates definitions and theorem statements into Lean one step at a time, then writes the proofs. Once work on a proof begins, the statement and its associated definitions can no longer be changed.
+- **Reviewer** compares the formalization with the source for meaning and checks it with tests. The reviewer also adds deliberately incorrect variants to see whether the tests catch them, and checks tests hidden from the author. The author receives only one-word verdicts from the reviewer.
+- **Auditor** checks completed modules for failed tests, unnoticed errors and technical problems in Lean: fake values, kernel bypasses, universe mismatches, implicitly specified variables, incomplete specifications and invalid type-class instances. Any errors found trigger a fix to the module; if a test for a deliberate error fails, the catalog builder’s and reviewer’s work is also revisited.
+
+Each definition and claim comes with bibliographic details, the source text, its Lean translation and additional data:
+
+- **Conditions** break a definition or theorem statement into separate parts that can be checked independently.
+- **Conventions** record signs, orientations, indexing, normalizations and assumptions specified elsewhere in the source.
+- **Factual tests** are simple, standard claims that commonly appear near a definition in the literature. The author can see them.
+- **Hidden tests** work the same way but are not available to the author; the reviewer uses them for an independent check.
+- **Examples** are specified by the catalog builder and constructed by the author. They must be substantial enough: overly simple cases such as the empty set, the zero vector space or the identity object do not qualify. Examples help detect definitions with impossible assumptions.
+- **Incorrect variants** capture possible distortions: removing a condition, substituting a convention, overgeneralizing or narrowing a claim without justification.
+
+For theorem statements, the team also collects data checked by Lean’s kernel. The necessity of each assumption is tested with a counterexample that satisfies the other conditions but not the conclusion. Small and degenerate cases are considered separately: Lean requires functions to be defined even where they may be mathematically undefined, so the Mathlib library sometimes uses fake values. Finally, the team checks standard, non-degenerate examples where the assumptions hold and the conclusion is meaningful. A theorem with no examples or with behavior that cannot be recognized in standard examples is considered suspicious.
+
+## How the collaboration is organized
+
+A separate coordinator launches copies of agents with a short task and access to the relevant files, tracks modules progressing independently and restarts work when dependencies grow. For each definition and claim, the coordinator maintains an accuracy score from 0% to 100%. The score reflects the share of tests passed, deliberate errors detected and independent checks that agree; the final score is capped by the lowest score among dependent concepts.
+
+Proofs begin before statements reach a 100% score. But a result counts only after machine checking and confirmation of the accuracy of the theorem itself and every definition it depends on.
+
+If a definition, statement or test needs to be corrected after other modules have come to depend on it, the issue goes to a separate review. If a proof shows that a claim is false, the error is established automatically. In other cases, three independent judges compare the original and revised versions with the source, condition by condition; two of the three must agree. The judges do not know which version was original, who reported the error or whether an existing proof depends on the decision. An engineer monitors the system, investigates the causes of incorrect formalizations and missed deliberate errors, and estimates computational demands.
+
+The first large-scale tests revealed two further gaps. While working through a proof of the Mostow rigidity theorem, the authors turned a brief remark about a finite-volume manifold into 25,238 lines of Lean code: 49 definitions and 838 theorems with proofs, created separately from the library standard. The team added a tool for such cases that records the results under the relevant key theorem and brings them into line with the shared requirements.
+
+Another tool handles the coordination of definitions. When a new group of concepts enters the library, it merges modules that match in meaning or formally proves that different definitions are equivalent. Each concept should appear only once in the library; related concepts are assigned for coordination.
+
+## How the project tested itself
+
+At first, Jordan manually monitored every stage and launched agents to find weak points in the library as it was being built. Claude detected suspiciously short proofs, strange definitions and cases where a claim was true only because its conditions were impossible. At Claude’s suggestion, the team added small tests with answers known in advance.
+
+The next version improved, but translating the code back into ordinary language revealed definitions that were internally consistent yet no longer meant what the source intended. The team then began adding deliberate errors to test whether the tests and examples were comprehensive.
+
+In early October, Jordan began scaling up the work with Shane Longpre, an Anthropic specialist in model training and AI for mathematics and science. For about a month, agents sent him dozens of questions a day. To speed up decisions, the team switched to cards, each containing context, four possible answers, a recommendation and a “don’t know / indifferent” option. At first, Jordan chose an answer himself; later, he asked Claude to recommend and select an answer on its own.
+
+The examples include questions about quantum topology conventions, sources in the literature and technical decisions. They ask how to fix the definition of orientations for three-dimensional manifolds after 17 theorems based on it turned out to be true only formally; whether spheres S³ and other simple objects are sufficient examples; how to resolve a contradiction in Collins’s Seifert matrix for the trefoil knot; and what to do when tests fail to catch an incorrect formula for the Lustig automorphism because they tested only Coxeter groups of rank one.
+
+Later, the team simplified its scoring system to make work easier to parallelize. But in about 25% of cases, the new system let definitions drift—and rewarded that drift. This might have been acceptable for Prove2Me and the proof of Fermat’s theorem, where definitions and theorems serve as reference points that can be adjusted to fit a proof. In Jordan’s library, they had to remain unchanged. After the team changed its workflow, a result that Claude had previously estimated would take three weeks appeared in the first hours of an overnight run. Key results began arriving about once a day; a larger run by Shane produced one result an hour.
+
+Jordan gradually gave the system more autonomy, but asked it to explain its decisions and report its progress. He said his trust rested on Lean’s kernel being able to detect and correct errors, not on unconditional confidence in generative AI.
+
+## What made it into the library
+
+The project used Claude Opus 5.5, Claude Opus 5.6 and Claude Fable 5.2: the models wrote Lean code and coordinated with one another at different stages. The final repository contains 421 key results—385 known theorems and statements of 36 other notable conjectures. They rely on 1,819 proven supporting theorems and 58 related conjectures. The library contains 24,957 definitions, recorded in 356,248 Lean files, for a total of about 77 million lines of code.
+
+The team chose key results for their importance and so that the definitions needed for them would cover practically the entire field of quantum topology. Each concept was linked to a source in the mathematical literature. For navigation, the team built a wiki prototype inspired by nLab and The Stacks Project: once assembled from GitHub, the library can be browsed as a single dictionary, as 421 articles or as 888 research papers.
+
+## The conjecture the system decided to check
+
+The team told agents not to prove open conjectures: the goal was to record the state of research in quantum topology, not to find new proofs. But Claude mistook the cobordism hypothesis for a proven theorem, relying on Lurie’s proof sketch and later work by Chris Schommer-Pries, David Ayala and John Francis, Daniel Grady and Dmitri Pavlov, as well as theorems that took the hypothesis as given.
+
+Claude then spent a week working on it and, on December 8, prepared a full reviewer’s report on Lurie’s sketch, supplementing it with ideas from later researchers. Agnes Beaudry and Jordan received the report unexpectedly. The repository also lists suspected typos and other errors in mathematical publications that Claude identified.
+
+## What comes next
+
+The project’s first Lean file was written on October 6, the day of a major OpenAI release. The work grew out of earlier discussions between mathematicians and Anthropic about how to handle AI-generated mathematical results responsibly. Jordan believes the mathematical community should be able to check and reuse such results rather than remain on the sidelines.
+
+The final build of the library, covering practically all of quantum topology, took two weeks with limited computational resources. Tau Ceti, Prove2Me, Formal Commons and AxiomMath also point to the possibility of creating libraries on this scale. Jordan hopes that over the next year, mathematicians, scientific societies and frontier labs will begin formalizing established mathematics in an open, universal standard.
+
+The project brought together mathematicians and Anthropic researchers. Jordan led the mathematical work and checked the library; Agnes Beaudry and Nima Afkhami-Jeddi helped with the tools and scoring system; Shane Longpre and Tianyi Peng handled engineering. Anthropic employees also contributed, and Jordan consulted for the company for pay from July to December 2026. He now works as a research fellow at the nonprofit Resolution and retains his position at the University of Edinburgh; Beaudry and Afkhami-Jeddi were also Anthropic contractors during the project.
+
+Dataist’s take: The project’s central idea is to check not only proofs but also what the system is formalizing. That expands what AI can do in mathematics, but does not remove the need to compare formal statements with their sources: people have yet to confirm the results of adversarial checks, and the team’s own library went through repeated rounds of cleaning up suspicious errors.

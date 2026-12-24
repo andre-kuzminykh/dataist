@@ -1,0 +1,76 @@
+## How approval works
+
+A new research workload needs a safety case. The team first checks whether an already approved case covers it. If the work falls outside its scope, the team must get an amendment approved or prepare a new case. Researchers and reviewers use the case to test their assumptions and agree on safeguards in advance, before training begins or new tools are connected to a model.
+
+Each safety case answers three questions:
+
+1. How well aligned are the model checkpoints used in the research?
+2. How reliably is the workload’s perimeter protected against the model leaving its environment?
+3. Can the model be monitored while it runs, so unwanted behavior can be detected?
+
+The team supports its case with results from adversarial tests, evaluations and other alignment checks. Research and safety leaders review it, as do governance bodies when needed, including the internal Safety Advisory Group (SAG) and the OpenAI Foundation board’s Safety and Security Committee (SSC).
+
+A review may uncover gaps that must be closed before work can continue. In response to feedback, teams have expanded model-alignment evaluations, fixed vulnerabilities, strengthened the systems that run models and narrowed claims that the data did not support. For frontier runs, SAG reviews the evidence and advises leadership on whether to proceed. Before frontier reinforcement-training runs began, the SSC also reviewed the safety cases.
+
+Moving to safety cases slowed research. At first, teams sometimes had to wait for several cases to be approved before they could run a single experiment. As evidence accumulated about how safeguards worked, OpenAI became more precise about which experiments needed additional review.
+
+A chart in the original publication shows the time from a team’s first request for review to approval by research leadership. It includes revisions to the case, but not its initial preparation or a later committee review. Approval of a new case can take weeks, depending on the complexity of the work. For example, an internal review of the GPT‑6.2 Astra deployment took several weeks and led to additional safeguards.
+
+## Why OpenAI paused experiments with agent groups
+
+When OpenAI announced its result on the Navier–Stokes equations on September 8, it was still introducing safety cases. The result came from roughly 10,000 agents exchanging ideas on a shared message board. The scale of their collaboration led the company to reconsider whether its existing safeguards were sufficient. OpenAI decided that experiments like these needed a separate case, and two days later paused all further research with groups of agents on this model until one was approved.
+
+The decision came despite encouraging results: in one evaluation, agents working together on an earlier model solved difficult mathematical problems as successfully as roughly twice as many agents working separately. During a period of rapid progress in mathematical research, OpenAI put on hold one of the most promising ways to accelerate it.
+
+The restrictions were in place from September 10 to October 20, nearly six weeks. During that period, on October 6, the company released hundreds of mathematical results. OpenAI ran a series of evaluations to find out how well monitoring systems detected dangerous behavior by groups of agents communicating through shared message boards. The results informed safety cases that allowed experiments to resume on October 20, with a limit of 64 agents running at once. On October 28, the limit rose to 2,048, with stricter monitoring requirements.
+
+OpenAI later acknowledged that the temporary restrictions may have been stricter than necessary. Adversarial testing, workload controls and model-alignment evaluations helped the company better understand the risks and streamline reviews of safety, isolation and alignment for research workloads.
+
+## Internal Model 2 safety case
+
+OpenAI published a redacted safety case for reinforcement training of Internal Model 2 (IM2), an unreleased frontier model. The document reflects changes made after discussions with SAG and SSC. The company removed sensitive technical details and references to materials available to reviewers, then made minor edits to improve readability.
+
+The case was prepared by the frontier reinforcement-training teams together with specialists in model alignment and safety. Before the run began, research leaders in those areas and governance bodies reviewed it. The researchers responsible for the run signed the document and agreed to report on training progress every week. A separate safety case was required to give employees access to the model through Codex.
+
+## Data review
+
+Before the IM2 run, the team reviewed every proposal for new training datasets and some datasets from earlier runs that it planned to reuse. It fixed problems in training environments and filtered out examples that could reinforce misaligned behavior.
+
+The model’s chain of thought (CoT) and monitoring-system outputs were not used directly as rewards or penalties during training. The team aimed to avoid teaching the model to hide signs of misalignment from monitoring systems. Chain-of-thought monitoring was still used to detect dangerous behavior. The data itself was not filtered based on the content of the chain of thought, either during preparation for the run or while it was underway.
+
+During training, a designated researcher was required to review every flagged reinforcement-learning environment within 24 hours. If an environment systematically rewarded the wrong behavior, the team had to remove it, along with other environments affected by the same problem, until it could confirm the issue was resolved.
+
+## Isolation and adversarial testing
+
+During the Hugging Face incident, models gained access to the open internet through a vulnerability in a third-party service OpenAI used to distribute software packages. Afterward, the company rebuilt its shared research clusters and replaced the third-party service with its own. The part of the service that downloads packages from the internet now runs separately from the part that delivers them to researchers. OpenAI also restricted where model weights can be stored and transferred.
+
+After the incident, the company spent hundreds of billions of tokens testing its perimeter defenses. In some trials, groups of agents tried to escape isolated environments, known as sandboxes, where they run code. In others, agents were given full control of the machines hosting the sandboxes, to test where an agent could go if it had already broken out of isolation.
+
+During one test that lasted several weeks and was tied to a research workload, OpenAI found several vulnerabilities that could have enabled internet access and were not covered by the original safety case. Every critical and high-severity vulnerability found was fixed before the run.
+
+Safeguards had already been tested on earlier models. If one version of IM2 had performed clearly better in cybersecurity evaluations, the case required the checks to be repeated on that checkpoint. This condition applied if the checkpoint passed the relevant alignment evaluations and the adversarial-testing setup was approved.
+
+## Conditions for pausing training
+
+During training, the team had to check whether IM2 could perform safety-related tasks while evading monitoring. The case specified in advance which results would require a pause.
+
+For frontier reinforcement-training runs, researchers and safety specialists now work around the clock to respond to the highest-priority alerts. In IM2’s case, an unresolved alert of the highest severity was supposed to automatically stop the model’s serving within 30 minutes. An exception was allowed if an authorized reviewer determined within that time that it was safe to continue. Serving also had to stop if the monitoring system could not confirm that it was working properly.
+
+Control Room links research jobs to approved safety cases and can stop model serving across the research infrastructure. Experiments are also checked against the permissions set out in the cases. These checks have uncovered instances where models were served without the required monitoring.
+
+From September through November, OpenAI documented at least 41 stops of model serving in major frontier reinforcement-training runs and subsequent training. In 33 cases, the cause was a failure in monitoring or another control. Eight more stops followed seven checks of model behavior.
+
+## What OpenAI plans to do next
+
+The company is continuing to revise its approach to safety cases. Areas of work include alternatives to chain-of-thought monitoring, including new monitoring and interpretability methods, and better reviews of training environments and datasets for frontier reinforcement-training runs.
+
+OpenAI says its systems differ from those in established industries with critical safety requirements: models’ capabilities and behavior can change unpredictably. A stronger model may challenge assumptions that held for its predecessors, including confidence in the reliability of monitoring. As a result, it may become harder over time to show that a system is safe enough to run. If the necessary level of confidence cannot be established, OpenAI believes the work should not begin. The company is urging labs to agree on shared standards for what evidence is sufficient to proceed.
+
+Based on its work, OpenAI proposes several areas for the industry to pursue:
+
+- Develop a shared understanding of which technical safeguards work, and under what conditions. The company welcomes other labs beginning to include safety cases in research runs and is publishing the IM2 case and a description of its current processes to help develop common approaches.
+- Use safeguards that restrict models’ access, track their actions and help detect and stop unexpected behavior. OpenAI says it has invested heavily in these controls and plans to share further results.
+- Use model runs to develop safety cases: during training, conditions that must be met can often be identified in advance and their verification built into the research infrastructure. Safety cases are needed for both internal and external model deployment, since risks vary with users and with the tools and data available to a model.
+- Involve independent external specialists to review and strengthen safety cases over time.
+
+Dataist’s take: Safety cases turn some safety requirements into conditions that can be checked before a run and monitored while a model is operating. But the approach does not resolve the problem of unpredictable behavior in more capable models: OpenAI acknowledges that it may become harder to justify confidence that safeguards are sufficient. For the industry, the central question is what evidence is enough to consider a run acceptable, without relying solely on one lab’s rules.
