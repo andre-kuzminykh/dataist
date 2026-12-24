@@ -442,7 +442,7 @@ html[data-theme="dark"] #theme .t-l{display:block}
 .sh-ic{width:clamp(46px,4vw,60px);height:clamp(46px,4vw,60px);flex:none;display:grid;place-items:center;border:2px solid var(--ink);color:var(--ink)}
 .sh-ic svg{width:60%;height:60%}
 .sh-by{margin-left:auto;display:flex;align-items:center;gap:12px;font:700 11px/1.3 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
-.sh-by img{width:44px;height:44px;border-radius:50%;object-fit:cover}
+.sh-by img{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none}
 .cols{display:grid}
 .cols>*{padding:0 clamp(20px,2.4vw,40px)}
 .cols>*:first-child{padding-left:0}
@@ -972,7 +972,7 @@ var spy=new IntersectionObserver(function(es){es.forEach(function(e){var a=links
   {rootMargin:'-40% 0px -55% 0px'});
 document.querySelectorAll('[data-spy]').forEach(function(s){spy.observe(s)});
 var vs=document.querySelectorAll('video.ad-video');
-if(reduce)vs.forEach(function(v){v.removeAttribute('autoplay');v.pause()});
+if(reduce)vs.forEach(function(v){v.removeAttribute('autoplay');v.pause();v.load()});   /* load: вместо пустого первого кадра — обложка */
 else{var seen=[];var vo=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;
   if(e.isIntersecting){if(seen.indexOf(v)<0){seen.push(v);try{v.currentTime=0}catch(x){}}var p=v.play();if(p&&p.catch)p.catch(function(){});}
   else v.pause();});},{threshold:0.35});vs.forEach(function(v){vo.observe(v)});}

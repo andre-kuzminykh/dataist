@@ -33,6 +33,8 @@ import argparse, base64, datetime as dt, html, io, json, re, sys, time, urllib.r
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+import cover as cover_art
+import fx
 import magazine
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -52,8 +54,13 @@ T = {
         "brand": "ДАТАИСТ", "issue": "Выпуск № {n}", "kind": "Еженедельный дайджест",
         "hello": "Привет! Это Датаист — всё главное об ИИ за неделю в одном письме: {parts}. Устраивайтесь поудобнее.",
         "parts": {"video": "новые видео", "author": "новые статьи", "video_author": "новые видео и статьи",
-                  "research": "свежие исследования из Лаборатории", "edu": "уроки Академии",
-                  "news": "топ новостей недели"}, "and": "и",
+                  "research": "свежие исследования из Лаборатории", "edu": "новые уроки Академии",
+                  "news": "топ новостей недели"},
+        # за неделю новинок не было — в разделе материалы из архива, «новыми» их не называем
+        "parts_old": {"video": "видео", "author": "статьи", "video_author": "видео и статьи",
+                      "research": "исследования из Лаборатории", "edu": "уроки Академии"}, "and": "и",
+        "open_paper": "Открыть выпуск →", "cover_alt": "{brand}. Выпуск № {n}, {date}. {title}",
+        "address": "Почтовый адрес отправителя — из настроек Kit",
         "sign": "Андрей Кузьминых", "sign_role": "Основатель Andre AI Technologies",
         "missed": "Если пропустили", "browser": "Открыть в браузере",
         "s_video": "Видеожурнал", "s_author": "Авторская колонка", "s_research": "Лаборатория", "s_edu": "Академия",
@@ -71,7 +78,7 @@ T = {
         "ait_stats": [("30+", "компаний"), ("$100+ млн", "эффекта"), ("10+ лет", "в ИИ")],
         "ait_cta": "Бесплатная ИИ-диагностика →", "ait_url": "https://andre.technology/?lang=ru",
         "ait_media": "ait-explainer-ru", "ait_web": "ait-vertical-ru", "nr_media": "neuronium-explainer-ru",
-        "nr_kicker": "Нейроний · ИИ-операционная система", "nr_title": "Ведите ИИ-бизнес в\u00a0операционной системе на\u00a0базе ИИ",
+        "nr_kicker": "Нейроний", "nr_title": "Ведите ИИ-бизнес в\u00a0операционной системе на\u00a0базе ИИ",
         "nr_text": "ИИ-суперагент управляет 100 готовыми ИИ-сотрудниками в десяти отделах.",
         "nr_cta": "Попробовать бесплатно →", "nr_url": "https://neuronium.ai/",
         "socials": [("YouTube", "https://www.youtube.com/@andre_dataist"), ("Telegram", "https://t.me/+AXsoJ7OiMG4zMzFi"),
@@ -82,14 +89,18 @@ T = {
         "months": ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"],
         "mon": ["янв", "фев", "мар", "апр", "мая", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"],
         "wd": ["понедельник", "вторник", "среда", "четверг", "пятница", "суббота", "воскресенье"],
-        "subject": "Датаист № {n}: {lead}",
+        "page_title": "Датаист № {n}: {lead}",
     },
     "en": {
         "brand": "DATAIST", "issue": "Issue No. {n}", "kind": "Weekly digest",
         "hello": "Hi! This is Dataist — the week’s AI essentials in one letter: {parts}. Get comfortable.",
         "parts": {"video": "new videos", "author": "new articles", "video_author": "new videos and articles",
                   "research": "the freshest AI research", "edu": "new lessons",
-                  "news": "the week’s top AI news"}, "and": "and",
+                  "news": "the week’s top AI news"},
+        "parts_old": {"video": "videos", "author": "articles", "video_author": "videos and articles",
+                      "research": "AI research", "edu": "lessons"}, "and": "and",
+        "open_paper": "Open the issue →", "cover_alt": "{brand}. Issue No. {n}, {date}. {title}",
+        "address": "Sender’s postal address — from Kit settings",
         "sign": "Andre Kuzminykh", "sign_role": "Founder of Andre AI Technologies",
         "missed": "In case you missed it", "browser": "View in browser",
         "s_video": "Video Journal", "s_author": "Author’s Column", "s_research": "Lab", "s_edu": "Academy",
@@ -107,7 +118,7 @@ T = {
         "ait_stats": [("30+", "companies"), ("$100M+", "impact"), ("10+ yrs", "in AI")],
         "ait_cta": "Free AI assessment →", "ait_url": "https://andre.technology/?lang=en",
         "ait_media": "ait-explainer-en", "ait_web": "ait-vertical-en", "nr_media": "neuronium-explainer-en",
-        "nr_kicker": "Neuronium · AI Operating System", "nr_title": "Run AI Business with AI Operating System",
+        "nr_kicker": "Neuronium", "nr_title": "Run AI Business with AI Operating System",
         "nr_text": "AI Superagent manages 100 ready AI employees across ten departments.",
         "nr_cta": "Start free trial →", "nr_url": "https://neuronium.ai/",
         "socials": [("YouTube", "https://www.youtube.com/@andre.dataist"), ("X", "https://x.com/andre_dataist"),
@@ -119,7 +130,7 @@ T = {
         "months": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
         "mon": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
         "wd": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
-        "subject": "Dataist No. {n}: {lead}",
+        "page_title": "Dataist No. {n}: {lead}",
     },
 }
 
@@ -179,6 +190,7 @@ def fmt_week(a, b, lang):
 
 
 ARCHIVE = Path(__file__).resolve().parent / "issues.json"
+SENT = Path(__file__).resolve().parent / "sent.json"          # что уже выходило: {язык: {дата выпуска: [адреса]}}
 
 
 def load_archive(path):
@@ -208,6 +220,27 @@ def by_sentences(text, limit):
         out.append(s)
         total += len(s) + 1
     return " ".join(out)
+
+
+def short(title):
+    """Первая законченная мысль заголовка — без обрывов и «…»: до точки, до «, а …»/«, но …» или до двоеточия,
+    если перед ним уже полная фраза («OpenAI обновила ChatGPT: он …» → «OpenAI обновила ChatGPT»)."""
+    s = SENT_END.split(squash(title))[0].rstrip(".")
+    for sep in (r",\s(?:а|но|but|yet)\s", r":\s"):
+        head = re.split(sep, s, maxsplit=1)[0]
+        if head != s and len(head.split()) >= 3:
+            s = head
+    return s
+
+
+def teaser(titles, limit=110, count=2):
+    """Строка под темой письма: следующие новости недели коротко, без счётчиков и без повтора темы."""
+    out, total = [], 0
+    for s in map(short, titles):
+        if len(out) < count and total + len(s) + 2 <= limit:
+            out.append(s)
+            total += len(s) + 2
+    return ". ".join(out) or (short(titles[0]) if titles else "")
 
 
 LIST_ITEM = re.compile(r"^(\d{1,2}[.)]|[-•–—▪●])\s")
@@ -247,16 +280,18 @@ def strip_prefix(teaser, title):
 
 
 PER_SECTION = 7          # материалов в каждом разделе выпуска
-FULL_CARDS = 3           # в письме: столько — карточками с текстом, остальные — строками (иначе Gmail обрежет письмо)
+ARCHIVE_TO = 4           # если новинок мало — добрать из архива до стольких (в газете это главный материал и полный ряд)
+FULL_CARDS = 1           # в письме: столько — карточкой с текстом, остальные — строками; полные тексты — в газете
 
 
-def pick(items, start, end, want=PER_SECTION, fill=False):
-    """Новинки окна [start, end]; при fill (превью) — добираем до want последними материалами.
+def pick(items, start, end, want=PER_SECTION, fill=False, sent=()):
+    """Сначала новинки окна [start, end], потом — архив, которого в прошлых выпусках ещё не было (sent — адреса из них).
+    Повторов нет: показать нечего — раздела в выпуске не будет. Архивом добираем до ARCHIVE_TO, при fill — до want.
     Возвращает (материалы, нет_ли_новинок)."""
-    new = [x for x in items if start <= x["date"] <= end]
-    if not fill:
-        return new[:want], False
-    return (new + [x for x in items if x not in new])[:want], not new
+    items = [x for x in items if x["date"] <= end and x["url"] not in sent]
+    new = [x for x in items if x["date"] >= start][:want]
+    target = want if fill or len(new) > ARCHIVE_TO else ARCHIVE_TO
+    return new + [x for x in items if x["date"] < start][:max(0, target - len(new))], not new
 
 
 # ───────────────────────── источники ─────────────────────────
@@ -282,6 +317,11 @@ def video_text(paras, limit=420):
     return [by_sentences(squash(text), limit)] if text else []
 
 
+def video_title(s):
+    """Хештеги в названии ролика нужны поиску YouTube, читателю — нет."""
+    return squash(re.sub(r"\s#\S+", "", s or ""))
+
+
 def youtube(lang):
     cid = YOUTUBE.get(lang)
     if not cid:
@@ -302,7 +342,7 @@ def youtube(lang):
         vid = e.find("yt:videoId", ns).text
         stats = e.find("m:group/m:community/m:statistics", ns)
         desc = e.find("m:group/m:description", ns)
-        out.append({"id": vid, "title": e.find("a:title", ns).text or "",
+        out.append({"id": vid, "title": video_title(e.find("a:title", ns).text),
                     "url": f"https://www.youtube.com/watch?v={vid}",
                     "date": parse_date(e.find("a:published", ns).text),
                     "views": int(stats.get("views")) if stats is not None and stats.get("views") else None,
@@ -363,8 +403,9 @@ def research(lang):
             continue
         ru_dir = x["cover"].replace(SITE + "/", "").rsplit("/", 1)[0]
         cover = f"{SITE}/{ru_dir}/cover_card.jpg" if (ROOT / ru_dir / "cover_card.jpg").exists() else x["cover"]
-        out.append({"title": x["title"], "url": x["url"], "date": parse_date(x["date"]), "cover": cover,
-                    "text": strip_prefix(meta_tag(x["slug"], "description"), x["title"])})
+        title = squash(meta_tag(x["slug"], "og:title")) or x["title"]      # в списке сайта длинные заголовки обрезаны
+        out.append({"title": title, "url": x["url"], "date": parse_date(x["date"]), "cover": cover,
+                    "text": strip_prefix(meta_tag(x["slug"], "description"), title)})
     return sorted(out, key=lambda x: x["date"], reverse=True)
 
 
@@ -463,6 +504,8 @@ def author_en():
 # ───────────────────────── картинки ─────────────────────────
 def _image_bytes(src):
     """Картинка по URL; адреса dataist.ai берём из локальной копии сайта."""
+    if isinstance(src, Path):
+        return src.read_bytes()
     if src.startswith(SITE + "/"):
         p = ROOT / src[len(SITE) + 1:]
         if p.exists():
@@ -476,7 +519,7 @@ def save_cover(src, out_path, ratio=16 / 9, width=1120):
     try:
         im = Image.open(io.BytesIO(_image_bytes(src))).convert("RGB")
     except Exception as e:
-        print("cover:", src[:80], e, file=sys.stderr)
+        print("cover:", str(src)[:80], e, file=sys.stderr)
         return False
     w, h = im.size
     if w / h > ratio:
@@ -597,7 +640,7 @@ def card(url, meta, title, paras, cta, img=None, first=False):
     text = "".join(f'<p style="margin:{10 if i == 0 else 12}px 0 0;{sans(15, BODY)}">{esc(p)}</p>' for i, p in enumerate(paras))
     return divider + row(f'''{media}
 {f'<div style="padding-top:{18 if media else 0}px;{mono(11, MUTED, 400, ".12em")}">{meta}</div>' if meta else ''}
-<h2 class="h1" style="margin:{8 if meta else (18 if media else 0)}px 0 0;{sans(24, INK, 800, 1.2, '-.03em')}"><a href="{esc(url)}" style="color:{INK};text-decoration:none">{esc(title)}</a></h2>
+<h2 class="h1" style="margin:{8 if meta else (18 if media else 0)}px 0 0;{sans(24, INK, 800, 1.2, '-.03em')}"><a href="{esc(url)}" style="color:{INK};text-decoration:none">{esc_nobr(title)}</a></h2>
 {text}
 <p style="margin:16px 0 0">{link_cta(url, cta)}</p>''', f"{20 if first else 34}px 40px 0")
 
@@ -626,15 +669,35 @@ def ad_card(gif, url, kicker, title, text, cta, stats=None, nr_tile=False):
 </td></tr></table>''', "56px 40px 0")
 
 
+def ad_card_tall(gif, url, kicker, title, text, cta, stats=None):
+    """Реклама с вертикальным роликом 4:5: на компьютере ролик слева, текст справа; на телефоне — ролик во всю ширину.
+    Колонки складываются сами (inline-block), поэтому работает и там, где почта вырезает медиазапросы."""
+    cells = "".join(
+        f'<td class="st" style="padding-right:14px" valign="top"><div class="st-n" style="{sans(17, "#ffffff", 800, 1.1, "-.03em")}white-space:nowrap">{esc(a)}</div>'
+        f'<div style="padding-top:3px;{sans(11, "#a1a1a6", 400, 1.3)}white-space:nowrap">{esc(b)}</div></td>' for a, b in stats or [])
+    stats_html = f'<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:18px"><tr>{cells}</tr></table>' if cells else ""
+    btn = (f'<a class="wide" href="{esc(url)}" style="display:inline-block;background:#ffffff;color:#000000;{sans(14, "#000000", 700, 1, "-.01em")}'
+           f'text-decoration:none;padding:15px 17px;border-radius:999px;white-space:nowrap">{esc(cta)}</a>')
+    return row(f'''<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#000000" style="background:#000000;border-radius:22px">
+<tr><td style="padding:10px;font-size:0;line-height:0;text-align:left"><!--[if mso]><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="262" valign="middle"><![endif]--><div class="full" style="display:inline-block;width:100%;max-width:262px;vertical-align:middle"><a href="{esc(url)}" style="text-decoration:none;display:block"><img src="{esc(gif)}" width="262" alt="{esc(title)}" style="display:block;width:100%;height:auto;border:0;border-radius:14px"></a></div><!--[if mso]></td><td width="278" valign="middle"><![endif]--><div class="full" style="display:inline-block;width:100%;max-width:278px;vertical-align:middle"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="ad-side" style="padding:16px 4px 16px 24px;text-align:left">
+<div style="{sans(12, '#a1a1a6', 600, 1.3)}">{esc(kicker)}</div>
+<div class="h1" style="padding-top:10px;{sans(23, '#ffffff', 800, 1.16, '-.03em')}">{esc_nobr(title)}</div>
+<p style="margin:10px 0 0;{sans(14, '#c7c7cc', 400, 1.5)}">{esc_nobr(text)}</p>
+{stats_html}
+<p style="margin:20px 0 0;line-height:1">{btn}</p></td></tr></table></div><!--[if mso]></td></tr></table><![endif]--></td></tr></table>''', "56px 40px 0")
+
+
 def list_rows(entries, pad="26px 40px 0"):
     """Материалы строками (после карточек): обложка 16:9 слева, заголовок справа. entries: (адрес, заголовок, картинка)."""
     rows = []
     for url, title, img in entries:
-        thumb = (f'<a href="{esc(url)}" style="text-decoration:none"><img class="tn-thumb" src="{esc(img)}" width="120" height="68" alt="" '
-                 f'style="display:block;width:120px;height:68px;border:0;border-radius:10px;object-fit:cover"></a>') if img else ""
+        thumb = (f'<a href="{esc(url)}" style="text-decoration:none"><img class="tn-w" src="{esc(img)}" width="120" height="68" alt="" '
+                 f'style="display:block;width:120px;height:68px;border:0;border-radius:10px"></a>') if img else (
+            f'<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td class="tn-w" width="120" height="68" align="center" valign="middle" bgcolor="#f2f2f4" '
+            f'style="width:120px;height:68px;border-radius:10px;background:#f2f2f4;font-family:Georgia,serif;font-size:34px;line-height:1;color:{MUTED}">“</td></tr></table>')
         rows.append(f'''<tr>
 <td class="tn-img" width="120" valign="middle" style="width:120px;padding:14px 0;border-top:1px solid {LINE}">{thumb}</td>
-<td class="tn-txt" valign="middle" style="padding:14px 0 14px 18px;border-top:1px solid {LINE}"><a class="tn-t" href="{esc(url)}" style="{sans(16, INK, 700, 1.35, '-.01em')}text-decoration:none">{esc(title)}</a></td>
+<td class="tn-txt" valign="middle" style="padding:14px 0 14px 18px;border-top:1px solid {LINE}"><a class="tn-t" href="{esc(url)}" style="{sans(16, INK, 700, 1.35, '-.01em')}text-decoration:none">{esc_nobr(title)}</a></td>
 </tr>''')
     return row(f'<table role="presentation" class="tn" width="100%" cellpadding="0" cellspacing="0" border="0">{"".join(rows)}</table>', pad)
 
@@ -649,15 +712,38 @@ def top_news_rows(items, imgs, more=None):
                  f'style="display:block;width:120px;height:80px;border:0;border-radius:10px"></a>') if img else ""
         rows.append(f'''<tr>
 <td class="tn-img" width="120" valign="middle" style="width:120px;padding:14px 0;border-top:1px solid {LINE}">{thumb}</td>
-<td class="tn-txt" valign="middle" style="padding:14px 0 14px 18px;border-top:1px solid {LINE}"><a class="tn-t" href="{esc(x["url"])}" style="{sans(16, INK, 700, 1.35, '-.01em')}text-decoration:none">{esc(x["title"])}</a></td>
+<td class="tn-txt" valign="middle" style="padding:14px 0 14px 18px;border-top:1px solid {LINE}"><a class="tn-t" href="{esc(x["url"])}" style="{sans(16, INK, 700, 1.35, '-.01em')}text-decoration:none">{esc_nobr(x["title"])}</a></td>
 </tr>''')
     if more:
         rows.append(f'<tr><td colspan="2" align="right" style="padding:16px 0 0;border-top:1px solid {LINE}">{link_cta(more[1], more[0])}</td></tr>')
     return row(f'<table role="presentation" class="tn" width="100%" cellpadding="0" cellspacing="0" border="0">{"".join(rows)}</table>', "16px 40px 0")
 
 
-def render(lang, issue, sections, web_url, unsub_url):
-    """Письмо. Возвращает (html, тема, прехедер, приветствие)."""
+def old_head(t, n, date_long, web_url):
+    """Текстовая шапка письма — запасная, если обложки нет."""
+    return f'''<tr><td class="px" style="padding:22px 40px 0">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+<td style="{mono(10, DIM, 400, '.12em')}"><a href="{esc(web_url)}" style="color:{DIM};text-decoration:none">{esc(t["browser"])}</a></td>
+<td align="right" style="{mono(10, DIM, 400, '.12em')}"></td>
+</tr></table></td></tr>
+
+<tr><td class="px" style="padding:18px 40px 0">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+<td style="border-top:1px solid {INK};border-bottom:1px solid {INK};padding:8px 0;{mono(10, INK, 700, '.18em')}">{esc(t['issue'].format(n=n))}</td>
+<td class="hide-m" align="center" style="border-top:1px solid {INK};border-bottom:1px solid {INK};padding:8px 0;{mono(10, INK, 700, '.18em')}">{esc(t['kind'])}</td>
+<td align="right" style="border-top:1px solid {INK};border-bottom:1px solid {INK};padding:8px 0;{mono(10, INK, 700, '.18em')}">{esc(date_long)}</td>
+</tr></table></td></tr>
+
+<tr><td class="px" align="center" style="padding:36px 40px 0">
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto"><tr>
+<td valign="middle"><div class="mark" style="width:54px;height:54px;border-radius:50%;background:{INK};color:#ffffff;text-align:center;font-family:{MONO};font-size:22px;font-weight:700;line-height:54px">i</div></td>
+<td valign="middle" class="wordmark" style="padding-left:16px;{sans(72, INK, 800, 1, '-.05em')}">{esc(t['brand'])}</td>
+</tr></table></td></tr>
+<tr><td class="px" style="padding:30px 40px 0"><div style="border-top:3px solid {INK};height:3px;border-bottom:1px solid {INK};line-height:3px;font-size:0">&nbsp;</div></td></tr>'''
+
+
+def render(lang, issue, sections, web_url, unsub_url, cover=None, cover_title="", address="{{ address }}"):
+    """Письмо. Возвращает (html, тема, прехедер, приветствие). cover — картинка обложки; без неё — прежняя текстовая шапка."""
     t = T[lang]
     n = (issue - FIRST_ISSUE).days // 7 + 1
     date_long = f"{t['wd'][issue.weekday()]}, {fmt_date(issue, lang)}"
@@ -669,11 +755,13 @@ def render(lang, issue, sections, web_url, unsub_url):
                 continue
             merged = True
             k = "video_author" if "video" in keys and "author" in keys else k
-        parts.append(t["parts"][k])
+        old = all(s["stale"] for s in sections if s["key"] in (("video", "author") if k == "video_author" else (k,)))
+        parts.append(t["parts_old" if old else "parts"][k])
     parts_txt = parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + f" {t['and']} " + parts[-1]
     hello = t["hello"].format(parts=parts_txt)
-    preheader = " · ".join(s["count"] for s in sections)
-    subject = t["subject"].format(n=n, lead=sections[0]["lead"] if sections else "")
+    # тема — главная новость, строка под ней — следующие две; отправитель и так «Датаист», номер — на обложке
+    subject = sections[0]["lead"] if sections else t["brand"]
+    preheader = teaser(sections[0].get("titles", [])[1:]) if sections else ""
 
     body = []
     for i, s in enumerate(sections, 1):
@@ -685,11 +773,16 @@ def render(lang, issue, sections, web_url, unsub_url):
     socials = " &nbsp;·&nbsp; ".join(f'<a href="{esc(u)}" style="color:{INK};text-decoration:none">{esc(name)}</a>'
                                     for name, u in t["socials"])
 
-    left = f'<a href="{esc(web_url)}" style="color:{DIM};text-decoration:none">{esc(t["browser"])}</a>'
-    right = ""
+    if cover:
+        alt = t["cover_alt"].format(brand=t["brand"], n=n, date=fmt_date(issue, lang), title=cover_title)
+        head = f'''<tr><td style="padding:0"><a href="{esc(web_url)}" style="text-decoration:none;display:block"><img class="full" src="{esc(cover)}" width="640" alt="{esc(alt)}" style="display:block;width:100%;max-width:640px;height:auto;border:0;background:#0b0620;{sans(24, '#ffffff', 800, 1.3)}"></a></td></tr>
+<tr><td class="px" align="center" style="padding:28px 40px 0"><a class="wide" href="{esc(web_url)}" style="display:inline-block;background:{INK};color:#ffffff;{sans(17, '#ffffff', 700, 1, '-.01em')}text-decoration:none;padding:20px 40px;border-radius:999px">{esc(t["open_paper"])}</a></td></tr>'''
+    else:
+        head = old_head(t, n, date_long, web_url)
     footer_note = (f'<tr><td class="px" align="center" style="padding:26px 40px 0;{sans(12, MUTED, 400, 1.6)}">{esc(t["why"])}<br>'
                    f'<a href="{esc(unsub_url)}" style="color:{MUTED};text-decoration:underline">{esc(t["unsub"])}</a> &nbsp;·&nbsp; '
-                   f'<a href="{esc(web_url)}" style="color:{MUTED};text-decoration:underline">{esc(t["browser"])}</a></td></tr>')
+                   f'<a href="{esc(web_url)}" style="color:{MUTED};text-decoration:underline">{esc(t["browser"])}</a><br>'
+                   f'{esc(address)}</td></tr>')
 
     return f'''<!DOCTYPE html>
 <html lang="{lang}" xmlns="http://www.w3.org/1999/xhtml">
@@ -723,7 +816,16 @@ def render(lang, issue, sections, web_url, unsub_url):
     .tn-img{{width:96px!important}}
     .tn-thumb{{width:96px!important;height:64px!important}}
     .tn-txt{{padding-left:14px!important}}
-    .tn-t{{font-size:14px!important;line-height:1.35!important}}
+    .tn-t{{font-size:15px!important;line-height:1.35!important}}
+    .tn-w{{width:96px!important;height:54px!important}}
+    .full{{max-width:100%!important}}
+    .wide{{display:block!important;text-align:center!important}}
+    .ad-side{{padding:22px 12px 14px!important}}
+  }}
+  @media (max-width:360px){{
+    .wide{{padding-left:6px!important;padding-right:6px!important}}
+    .st{{padding-right:9px!important}}
+    .st-n{{font-size:15px!important}}
   }}
 </style>
 </head>
@@ -732,27 +834,10 @@ def render(lang, issue, sections, web_url, unsub_url):
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all">{esc(preheader)}&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" style="background:#ffffff">
 <tr><td align="center" style="padding:0">
-<table role="presentation" class="container" width="640" cellpadding="0" cellspacing="0" border="0" style="width:640px;max-width:640px;margin:0 auto">
+<!--[if mso]><table role="presentation" width="640" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+<table role="presentation" class="container" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:640px;margin:0 auto">
 
-<tr><td class="px" style="padding:22px 40px 0">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
-<td style="{mono(10, DIM, 400, '.12em')}">{left}</td>
-<td align="right" style="{mono(10, DIM, 400, '.12em')}">{right}</td>
-</tr></table></td></tr>
-
-<tr><td class="px" style="padding:18px 40px 0">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
-<td style="border-top:1px solid {INK};border-bottom:1px solid {INK};padding:8px 0;{mono(10, INK, 700, '.18em')}">{esc(t['issue'].format(n=n))}</td>
-<td class="hide-m" align="center" style="border-top:1px solid {INK};border-bottom:1px solid {INK};padding:8px 0;{mono(10, INK, 700, '.18em')}">{esc(t['kind'])}</td>
-<td align="right" style="border-top:1px solid {INK};border-bottom:1px solid {INK};padding:8px 0;{mono(10, INK, 700, '.18em')}">{esc(date_long)}</td>
-</tr></table></td></tr>
-
-<tr><td class="px" align="center" style="padding:36px 40px 0">
-<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto"><tr>
-<td valign="middle"><div class="mark" style="width:54px;height:54px;border-radius:50%;background:{INK};color:#ffffff;text-align:center;font-family:{MONO};font-size:22px;font-weight:700;line-height:54px">i</div></td>
-<td valign="middle" class="wordmark" style="padding-left:16px;{sans(72, INK, 800, 1, '-.05em')}">{esc(t['brand'])}</td>
-</tr></table></td></tr>
-<tr><td class="px" style="padding:30px 40px 0"><div style="border-top:3px solid {INK};height:3px;border-bottom:1px solid {INK};line-height:3px;font-size:0">&nbsp;</div></td></tr>
+{head}
 
 <tr><td class="px" style="padding:30px 40px 0">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
@@ -774,7 +859,8 @@ def render(lang, issue, sections, web_url, unsub_url):
 <td valign="middle" style="padding:0 8px"><div style="width:22px;height:22px;border:1px solid #c7c7cc;border-radius:5px;text-align:center;{sans(11, INK, 700, 1, '-.05em')}line-height:22px">Nr</div></td>
 <td valign="middle" style="{sans(12, INK, 700, 1)}">{esc(t['made_name'])}</td></tr></table></td></tr>
 
-</table></td></tr></table>
+</table>
+<!--[if mso]></td></tr></table><![endif]--></td></tr></table>
 </div>
 </body></html>
 ''', subject, preheader, hello
@@ -782,7 +868,8 @@ def render(lang, issue, sections, web_url, unsub_url):
 
 # ───────────────────────── сборка ─────────────────────────
 def build(lang, issue, outdir, fill=False, inline=False, web_url="#",
-          unsub_url="{{ unsubscribe_url }}", base_url=None, embed=True, archive=ARCHIVE, record=False):
+          unsub_url="{{ unsubscribe_url }}", base_url=None, embed=True, archive=ARCHIVE, record=False,
+          sent_file=SENT):
     """Собирает выпуск: email.html (письмо), index.html (веб-журнал), meta.json."""
     t = T[lang]
     start, end = issue - dt.timedelta(days=6), issue
@@ -797,7 +884,7 @@ def build(lang, issue, outdir, fill=False, inline=False, web_url="#",
 
     def local_img(path, absolute):
         if inline:
-            return "data:image/jpeg;base64," + base64.b64encode(path.read_bytes()).decode()
+            return f"data:image/{'gif' if path.suffix == '.gif' else 'jpeg'};base64," + base64.b64encode(path.read_bytes()).decode()
         if absolute and base_url:
             return f"{base_url.rstrip('/')}/img/{path.name}"
         return f"img/{path.name}"
@@ -813,6 +900,9 @@ def build(lang, issue, outdir, fill=False, inline=False, web_url="#",
     def attach(sec, html_, front=False):
         sec["after"] = html_ + (sec.get("after") or "") if front else (sec.get("after") or "") + html_
 
+    log = load_archive(sent_file).get(lang, {})
+    sent = {u for day, urls in log.items() if day < issue.isoformat() for u in urls}     # уже было в прошлых выпусках
+    shown = []      # адреса этого выпуска — в журнал отправленного
     sections = []   # разделы письма по порядку
     mag = {}        # те же материалы для веб-журнала
 
@@ -829,6 +919,16 @@ def build(lang, issue, outdir, fill=False, inline=False, web_url="#",
             print(f"telegram {channel}:", e, file=sys.stderr)
             return []
 
+    def mail_img(src, path, i, prefix=None):
+        """Картинка материала в письме: у строк — миниатюра, у главной карточки Лаборатории и Академии — анимация, как в газете."""
+        if i >= FULL_CARDS:
+            small = path.with_name(path.stem + "-s.jpg")
+            return local_img(small, True) if small.exists() or save_cover(src, small, width=288) else None
+        gif, effect = path.with_suffix(".gif"), {"lab": "laser", "academy": "sketch"}.get(prefix)
+        if effect and (gif.exists() or ((path.exists() or save_cover(src, path)) and fx.make(effect, path, gif))):
+            return local_img(gif, True)
+        return local_img(path, True) if path.exists() else src
+
     def tg_cards(posts, cta, link_of, prefix):
         """Посты Telegram: карточки письма + материалы журнала. Обложка — превью первой ссылки, текст — целые абзацы."""
         mail, items = [], []
@@ -840,15 +940,18 @@ def build(lang, issue, outdir, fill=False, inline=False, web_url="#",
                 if not (path.exists() or save_cover(src, path)):
                     path = None
             url, paras = link_of(p), excerpt(clean_post(p["paras"]))
-            img_m = local_img(path, True) if path else None
+            img_m = mail_img(path, path, i, prefix) if path else None
             mail.append(card(url, "", p["title"], paras, cta, img=img_m, first=i == 0) if i < FULL_CARDS else (url, p["title"], img_m))
             items.append({"title": p["title"], "url": url, "paras": paras, "img": local_img(path, False) if path else None, "cta": cta})
         return email_list(mail), items
 
-    def site_items(xs, cta):
+    def site_items(xs, cta, prefix):
         """Материалы с сайта (EN): обложка по адресу, текст — анонс."""
-        mail = email_list([card(x["url"], "", x["title"], [x["text"]], cta, img=x["cover"] or None, first=i == 0) if i < FULL_CARDS
-                           else (x["url"], x["title"], x["cover"] or None) for i, x in enumerate(xs)])
+        def img(i, x):
+            name = x["url"].split("?")[0].strip("/").rsplit("/", 1)[-1][:60]
+            return mail_img(x["cover"], outdir / "img" / f"{prefix}-{name}.jpg", i, prefix) if x["cover"] else None
+        mail = email_list([card(x["url"], "", x["title"], [x["text"]], cta, img=img(i, x), first=i == 0) if i < FULL_CARDS
+                           else (x["url"], x["title"], img(i, x)) for i, x in enumerate(xs)])
         return mail, [{"title": x["title"], "url": x["url"], "paras": [x["text"]] if x["text"] else [], "img": x["cover"] or None,
                        "cta": cta} for x in xs]
 
@@ -868,7 +971,7 @@ def build(lang, issue, outdir, fill=False, inline=False, web_url="#",
         cnt = len(tops)
         sections.append({"key": "news", "title": t["s_news"], "label": t["l_news"], "url": t["u_news"], "stale": False,
                          "html": top_news_rows(tops, {k: local_img(p, True) for k, p in thumbs.items()}, more),
-                         "lead": tops[0]["title"], "marked": marked,
+                         "lead": tops[0]["title"], "titles": [x["title"] for x in tops], "marked": marked,
                          "count": (f"{cnt} {plural(cnt, ('новость', 'новости', 'новостей'))}" if lang == "ru"
                                    else f"{cnt} {'story' if cnt == 1 else 'stories'}")})
         mag["news"] = {"items": [{"num": x["num"], "title": x["title"], "url": x["url"],
@@ -883,7 +986,8 @@ def build(lang, issue, outdir, fill=False, inline=False, web_url="#",
     except Exception as e:
         print("youtube:", e, file=sys.stderr)
         vids = []
-    items, stale = pick(vids, start, end, fill=fill)
+    items, stale = pick(vids, start, end, fill=fill, sent=sent)
+    shown += [x["url"] for x in items]
     if items:
         mail, web = [], []
         for i, v in enumerate(items):
@@ -892,7 +996,7 @@ def build(lang, issue, outdir, fill=False, inline=False, web_url="#",
             pc = outdir / "img" / f"yt-{v['id']}-c.jpg"
             okc = pc.exists() or youtube_thumb(v["id"], pc, play=False)
             paras = video_text(v["paras"])
-            img_m = local_img(p, True) if ok else None
+            img_m = mail_img(p, p, i) if ok else None
             mail.append(card(v["url"], "", v["title"], paras, t["watch"], img=img_m, first=i == 0) if i < FULL_CARDS
                         else (v["url"], v["title"], img_m))
             web.append({"id": v["id"], "title": v["title"], "url": v["url"], "text": " ".join(paras),
@@ -907,7 +1011,8 @@ def build(lang, issue, outdir, fill=False, inline=False, web_url="#",
 
     # 03 — Авторская колонка
     if lang == "ru":
-        items, stale = pick(tg_posts(TELEGRAM["ru"]), start, end, fill=fill)
+        items, stale = pick(tg_posts(TELEGRAM["ru"]), start, end, fill=fill, sent=sent)
+        shown += [x["url"] for x in items]
         if items:
             mail, mag["author"] = tg_cards(items, t["open_post"], lambda p: p["url"], "tg")
             cnt = len(items)
@@ -915,16 +1020,17 @@ def build(lang, issue, outdir, fill=False, inline=False, web_url="#",
                              "stale": stale, "html": mail, "lead": items[0]["title"],
                              "count": f"{cnt} {plural(cnt, ('пост', 'поста', 'постов'))}"})
     else:
-        items, stale = pick(author_en(), start, end, fill=fill)
+        items, stale = pick(author_en(), start, end, fill=fill, sent=sent)
+        shown += [x["url"] for x in items]
         if items:
-            mail, mag["author"] = site_items(items, t["read_article"])
+            mail, mag["author"] = site_items(items, t["read_article"], "blog")
             cnt = len(items)
             sections.append({"key": "author", "title": t["s_author"], "label": t["l_author"], "url": t["u_author"],
                              "stale": stale, "html": mail, "lead": items[0]["title"],
                              "count": f"{cnt} post{'s' if cnt > 1 else ''}"})
 
     ait_args = (t["ait_url"], t["ait_kicker"], t["ait_title"], t["ait_text"], t["ait_cta"])
-    ait = ad_card(asset(f"{t['ait_media']}.gif"), with_utm(ait_args[0]), *ait_args[1:], stats=t["ait_stats"])
+    ait = ad_card_tall(asset(f"{t['ait_web']}.gif"), with_utm(ait_args[0]), *ait_args[1:], stats=t["ait_stats"])
     mag["ait"] = ad_web(t["ait_web"], *ait_args, stats=t["ait_stats"])   # в узкой колонке газеты — вертикальный ролик
     if sections and sections[-1]["key"] == "author":
         attach(sections[-1], ait)
@@ -932,7 +1038,8 @@ def build(lang, issue, outdir, fill=False, inline=False, web_url="#",
 
     # 04 — Исследования: RU — посты Лаборатории (@dataist_lab), EN — исследования сайта
     if lang == "ru":
-        items, stale = pick(tg_posts("dataist_lab"), start, end, fill=fill)
+        items, stale = pick(tg_posts("dataist_lab"), start, end, fill=fill, sent=sent)
+        shown += [x["url"] for x in items]
 
         def research_link(p):
             return first_site_link(p, "research/") or first_site_link(p) or p["url"]
@@ -944,9 +1051,10 @@ def build(lang, issue, outdir, fill=False, inline=False, web_url="#",
                              "stale": stale, "html": mail, "lead": items[0]["title"],
                              "count": f"{cnt} {plural(cnt, ('исследование', 'исследования', 'исследований'))}"})
     else:
-        items, stale = pick(research(lang), start, end, fill=fill)
+        items, stale = pick(research(lang), start, end, fill=fill, sent=sent)
+        shown += [x["url"] for x in items]
         if items:
-            mail, mag["research"] = site_items(items, t["read"])
+            mail, mag["research"] = site_items(items, t["read"], "lab")
             cnt = len(items)
             sections.append({"key": "research", "title": t["s_research"], "label": t["l_research"], "url": t["u_research"],
                              "stale": stale, "html": mail, "lead": items[0]["title"],
@@ -954,7 +1062,8 @@ def build(lang, issue, outdir, fill=False, inline=False, web_url="#",
 
     # 05 — Обучение: посты Академии (@dataist_academy), только RU
     if lang == "ru":
-        items, stale = pick(tg_posts("dataist_academy"), start, end, fill=fill)
+        items, stale = pick(tg_posts("dataist_academy"), start, end, fill=fill, sent=sent)
+        shown += [x["url"] for x in items]
 
         def lesson_link(p):
             return first_site_link(p, "education/") or (p["links"][0] if p["links"] else p["url"])
@@ -976,8 +1085,26 @@ def build(lang, issue, outdir, fill=False, inline=False, web_url="#",
     attach(sections[-1], ad_card(asset(f"{t['nr_media']}.gif"), with_utm(nr_args[0]), *nr_args[1:], nr_tile=True))
     mag["nr"] = ad_web(t["nr_media"], *nr_args)
 
-    email, subject, preheader, hello = render(lang, issue, sections, web_url, unsub_url)
     n = (issue - FIRST_ISSUE).days // 7 + 1
+    # обложка номера: первый материал Лаборатории, у которого есть вертикальная картинка; не собралась — прежняя шапка
+    cover_img, cover_title = None, ""
+    for x in mag.get("research", []):
+        dirs = [u.split("?")[0].replace(SITE + "/", "", 1).strip("/") for u in (x["url"], (x.get("img") or "").rsplit("/", 1)[0]) if u.startswith(SITE + "/")]
+        art = next((ROOT / d / "cover_vertical.png" for d in dirs if (ROOT / d / "cover_vertical.png").exists()), None)
+        if not art:
+            continue
+        cover_title = re.sub(r"^[A-Za-z0-9][\w.\- ]{1,30}:\s+", "", x["title"])        # «WeVisForensics: Как…» → «Как…»
+        heads = [h for h in map(short, sections[0].get("titles", [])) if len(h) <= 48][:2]
+        path = outdir / "img" / "cover.jpg"
+        try:
+            cover_art.make([{"art": str(art), "out": str(path), "title": cover_title, "lines": heads, "brand": t["brand"],
+                             "issue": ("№ {}" if lang == "ru" else "No. {}").format(n), "date": fmt_date(issue, lang)}])
+            cover_img = local_img(path, True)
+        except Exception as e:
+            print("обложка:", e, file=sys.stderr)
+        break
+    address = t["address"] if unsub_url == "#" else "{{ address }}"
+    email, subject, preheader, hello = render(lang, issue, sections, web_url, unsub_url, cover_img, cover_title, address)
     # архив: все выпуски этого языка (свежие сверху), текущий — всегда в списке
     entry = {"n": n, "date": issue.isoformat(), "year": issue.year, "week": fmt_week(start, end, lang),
              "title": sections[0]["lead"], "url": web_url if web_url.startswith("http") else ""}
@@ -994,7 +1121,7 @@ def build(lang, issue, outdir, fill=False, inline=False, web_url="#",
         return entry["url"].replace(f"/{lang}/", f"/{code}/") if f"/{lang}/" in entry["url"] else None
     langs = [{"code": c, "label": c.upper(), "url": issue_url(c), "current": c == lang} for c in ("ru", "en")]
     webpage = magazine.render({
-        "lang": lang, "n": n, "brand": t["brand"], "title": subject, "description": hello,
+        "lang": lang, "n": n, "brand": t["brand"], "title": t["page_title"].format(n=n, lead=subject), "description": hello,
         "hello": hello.replace("в одном письме", "в одном выпуске").replace("in one letter", "in one issue"),
         "sign": t["sign"], "sign_role": t["sign_role"], "avatar": f"{SITE}/about/andre.jpeg", "home": f"{SITE}/",
         "sections": [{k: s.get(k) for k in ("key", "title", "label", "url", "count")} for s in sections],
@@ -1016,6 +1143,9 @@ def build(lang, issue, outdir, fill=False, inline=False, web_url="#",
             raise SystemExit("--record: нужен --web-url с адресом выпуска")
         book[lang] = issues
         Path(archive).write_text(json.dumps(book, ensure_ascii=False, indent=1) + "\n", "utf-8")
+        full = load_archive(sent_file)
+        full.setdefault(lang, {})[issue.isoformat()] = shown
+        Path(sent_file).write_text(json.dumps(full, ensure_ascii=False, indent=1) + "\n", "utf-8")
     return outdir, meta
 
 

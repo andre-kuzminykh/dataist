@@ -24,7 +24,7 @@ idx = [min(len(src) - 1, round(k * a.src_fps / a.fps)) for k in range(n_out)]
 if a.rotate:
     r = int(round(a.rotate * a.fps)) % n_out
     idx = idx[r:] + idx[:r]
-h = round(a.w * 9 / 16)
+_f = Image.open(src[0]); h = round(a.w * _f.height / _f.width)   # пропорции — как у кадров: 16:9 или 4:5
 tmp = tempfile.mkdtemp(prefix='gifenc-')
 prev = None
 B = a.block
