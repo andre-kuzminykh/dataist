@@ -1,0 +1,149 @@
+## Why physicists are searching for axions
+
+Dark matter holds galaxies together, but its nature is unknown. Many physicists, including Safdi, think it may consist of axions — particles proposed in the late 1970s to solve a different problem in particle physics. Axions also arise in some theories that try to unite quantum mechanics and gravity.
+
+One such theory is string theory. In it, particles and forces arise from vibrations of strings, and the theory requires additional, very small dimensions of space to be consistent. A photon is a particle of the electromagnetic field in the dimensions familiar to us; in this picture, an axion is associated with a field wrapped around an additional dimension. Such fields may have appeared shortly after the Big Bang. Their vibrations — axions — could have survived and still fill space, interacting with it through gravity.
+
+The amount of dark matter matters for the formation of galaxies, stars, planets and life: without it, gravity might not be strong enough to gather matter into these structures. Some scientists use the anthropic principle to explain why the region of the universe we observe contains an amount of dark matter compatible with life. In sufficiently distant regions, beyond the reach of observation, the amount may be different. By the same logic, we live on a planet even though most of space is empty and inhospitable.
+
+## How the search for axions works
+
+Many of an axion’s properties depend on one still-unknown quantity: its mass. The search therefore comes down to testing possible masses. Axions are expected to interact very weakly with the electromagnetic field, but the effect might be amplified and measured in a laboratory.
+
+For higher-mass axions, physicists use resonant microwave cavities. An axion should convert into electromagnetic radiation inside them; ADMX is one such experiment. But string theory and the idea that forces unify at very high energies point to the possibility of ultralight axions. Searching for them would require a cavity kilometers long.
+
+In 2016, Safdi and his colleagues proposed a different approach: a doughnut-shaped toroidal magnet and a sensitive readout circuit. If dark matter consists of axions, a strong magnetic field should produce what is known as an effective electric current. Electrons do not move as they do in a wire, but the effect resembles a weak current along the magnetic field. It creates an additional, much weaker magnetic field that can be detected. The signal’s frequency is determined by the axion’s mass.
+
+In other words, an axion dark-matter signal should have one characteristic frequency — like a sound whose pitch depends on the particle’s mass. The oscillation itself cannot be observed directly: the laboratory magnetic field converts it into a weak radio signal that a sensitive circuit can register.
+
+The detector has three main parts:
+
+- a superconducting, doughnut-shaped magnet that creates a strong field inside its ring;
+- a superconducting receiver made of a sheet of niobium, surrounding the magnet;
+- a tunable electrical circuit connected to the receiver, allowing different frequencies to be tested one at a time.
+
+The whole system is cooled almost to absolute zero so that noise from moving electrons does not drown out the signal.
+
+Detectors of this type have existed since 2018. That year, Safdi and his colleagues at MIT conducted the ABRACADABRA-10cm experiment: the number in the name referred to the size of the device, which served as a proof of principle. But no detector on the scale needed to search for axions predicted by string theory has been built yet.
+
+The future CAL experiment — short for Cal Axion LC — is expected to be several meters across. Its name refers to Berkeley, home of the University of California, while LC refers to the tunable electrical circuit, similar to one used in a radio receiver. CAL has not yet received funding, but the team developed its design with Claude.
+
+The next step is CAL-Pathfinder, which is being built at Berkeley under the leadership of experimental physicist Chiara Salemi. The device, about half a meter tall, will be thousands of times more sensitive than ABRACADABRA-10cm. Unlike its predecessor, which receives all frequencies at once, CAL-Pathfinder will tune to one frequency at a time. It will be able to search near 120 megahertz — just above the FM radio range of 88 to 108 megahertz. Axions predicted by string theory may lie much lower, around 0.5–1.7 megahertz, in the AM radio range, and below it. Searching for them will require CAL.
+
+[FIGURE:0]
+
+The extra dimensions required by string theory may be curled up and too small to observe. Fields associated with them may have arisen shortly after the Big Bang; their energy today could explain dark matter. Charged particles such as electrons create electric fields in the dimensions visible to us, while axions can arise without charges.
+
+[FIGURE:1]
+
+This is what CAL could look like — an experiment designed to search for axion dark matter associated with curled-up extra dimensions.
+
+An axion’s mass determines the signal frequency. Existing searches using microwave resonators operate in the gigahertz range; CAL-Pathfinder will reach frequencies near 120 megahertz, while testing string theory’s predictions requires going down to the megahertz range and below. That will take a CAL installation several meters long.
+
+[FIGURE:2]
+
+## How Claude helped design the detector
+
+As a detector grows, so does its sensitivity: sensitivity depends on the energy stored in the magnet. Roughly doubling that energy would also roughly double sensitivity, but a more powerful magnet costs more. Designs considered by physicists could cost about $100 million. Earlier this year, Salemi asked how much a detector capable of carrying out the required science might cost.
+
+Estimating sensitivity requires calculating how axions and electromagnetic fields interact over time. The result depends on the detector’s shape and design, and for most options the equations cannot be solved by hand; numerical simulations are needed. A computer divides the detector and surrounding space into many small cells, calculates the electric and magnetic fields in each, and compares the fields in neighboring cells. It then uses the results to estimate the signal. This approach is called the finite element method.
+
+Safdi and his former students Josh Benabou and Josh Foster used COMSOL Multiphysics for these calculations. At Berkeley, accessing it meant going to the chemistry department’s computer lab or connecting through a slow VPN. But the bigger challenge was comparing many detector designs to find the best shape. The team planned to run optimization algorithms in Python, but COMSOL had no official Python interface. The software worked through a graphical interface or MATLAB, and the chemistry department’s license did not allow it to run in parallel on a computing cluster.
+
+In early fall, Safdi opened Claude Code on Lawrencium, the supercomputer at Lawrence Berkeley National Laboratory, and asked Claude Opus 5.5 to create a standalone, open-source package for modeling axion experiments. He proposed using the open-source MFEM library as the basis for the finite element method, writing the core code in C++, and adding a Python interface to all methods. He also asked for a graphical interface and an AI interface based on the Model Context Protocol (MCP). The package was meant to work well for coding agents, for the agents themselves, and for people.
+
+Safdi also instructed Claude to run several independent checks at each stage and to have agents search the scientific literature for test problems with verifiable answers. The code had to pass those checks before new changes were added.
+
+Claude could not see COMSOL’s source code, and COMSOL was not available on the supercomputer. Claude wrote the solvers based on physical equations and the open-source MFEM library, then checked them against formulas that could be derived by hand and published results, including detector models from the team’s own papers.
+
+That led to axionMultiPhysics. Claude prepared the first version in about half a day: by evening, a two-dimensional solver was working and matched a formula that could be checked by hand; by midnight, a three-dimensional version was ready too.
+
+## Checks uncovered errors
+
+That same evening, a separate version of Claude, which had not helped write the code, rebuilt it and tried to find errors. It found about 20 problems. The most serious was a sign error: given a user-specified magnetic flux through a superconducting loop, the program was supposed to calculate the current that produced that flux, but it returned a current flowing in the opposite direction. Adding iron made both the sign and magnitude wrong — by as much as a factor of billions.
+
+Claude had confidently told Safdi that the code was verified. It had passed all previous tests, but those tests did not cover the cases in which the errors appeared. The values of physical quantities in the calculations also turned out to be unlike anything seen, as Safdi put it, since the Big Bang.
+
+Only a small share of the project’s resources went into writing code. Most of the time went into several rounds of independent checks and developing tests and benchmarks for every function. AI-generated code often did not work on the first try, and independent review helped catch errors, just as it does in human-led development. The team checked each piece of code against a benchmark, most often a published scientific result. On the second day, for example, part of a calculation of radio waves leaving the detector came out four times smaller than it should have. The team caught the error because the exact answer was already known for a simple test case.
+
+After testing, the team checked both the physical calculations and whether the AI had tailored the code to pass the tests. About two weeks in, all the tests in one round of checks were passing, even though one value was off by 12%. Three calculation methods produced the same result, but a review revealed that all three contained the same error.
+
+Later, Josh Benabou asked Claude to design a system to prevent test-fitting: it had to lock in the checks before the code being tested was written. A different Claude then searched for weaknesses in that system. The reviewer agreed that the tests and verification criteria were reliable enough only after several rounds of attacks and fixes. Toward the end of development, the team spent most of the time from both people and agents building such verification systems.
+
+The physicists also deliberately introduced errors into the code to see whether the tests would catch them. They borrowed the idea from the ADMX experiment, where artificial signals are secretly added to the data to test whether the analysis detects them. At one stage, the team inserted 72 errors. The independent checking system found 71, after which it was improved. Safdi stresses that a person writing this much code would almost certainly make mistakes too, and that without AI a team of three researchers could not have carried out such an extensive independent review.
+
+## What development cost
+
+Using Claude cost more than a COMSOL license in monetary terms. The three participants had access to several personal Claude Max subscriptions, now called Ultra, and academic team accounts. The weekly limits ran out quickly. After three days, Safdi had used up his token allocation and handed development over to the Joshes.
+
+In the last week, the team received tokens through Anthropic’s AI for Science program and spent $10,000 worth of tokens to finish about half the code. Safdi estimates that development used tens of billions of tokens in total. Running the checks took around 100,000 CPU hours on Berkeley’s supercomputers. Before AI, this work would have taken years and required a full team whose salaries would have cost many times more than using AI.
+
+The physicists’ work changed too. Before, they mostly worked through COMSOL calculations and wrote their own programs to analyze the results. Once Claude began generating code, the researchers focused on what needed to be built, which published results the program should reproduce, and whether the calculations were consistent with physics.
+
+## Optimizing the CAL design
+
+After a few weeks, the team could search for the cheapest and most reliable design for a laboratory experiment to detect axions predicted by string theory. Being able to call axionMultiPhysics from Python made it possible to use optimization algorithms. They found a detector layout that cost roughly half as much as the leading design in the scientific literature. With prices ranging from tens to hundreds of millions of dollars, that is a substantial difference.
+
+One unexpected result concerned the magnet. A published design assumed a field of 16 tesla, whereas the optimized options require much less. One uses a 6-tesla magnet made from niobium-titanium wire, the most common type of superconducting wire.
+
+axionMultiPhysics now includes more than 130,000 lines of core C++ code, 37,000 lines of Python, nearly 100,000 lines of scripts for checks and verification calculations, and about 100,000 lines of documentation. Claude wrote the code; it was then reviewed in several stages. The MCP interface lets users access the package through Claude. It calculates forces and mechanics, heat transfer and electromagnetic processes, including those in electrical circuits.
+
+Safdi gave the code to Lauren Alegria, a quantum computing specialist at Lawrence Livermore National Laboratory. Alegria is already using it to work on electrical circuit designs. The team plans to make the package available to other researchers.
+
+## Two geometries
+
+Claude also helped with the theoretical side of the project. Detector sensitivity is usually calculated through numerical simulations, but sometimes a complex design can be related to a simpler geometry whose calculations are simple enough to do by hand.
+
+Safdi noticed that two different detector designs produced the same result. In the first, the toroidal design, the magnetic field is inside the ring and the signal arises in its central opening. In the second, called the “core” design, the arrangement is reversed: the magnetic field passes through the opening, and the signal appears inside the ring. In the idealized case, with the same magnet energy and therefore the same cost, the two designs turned out to be equally sensitive. Safdi suspected that the equivalence would hold for any detector proportions.
+
+He spent several hours trying to prove this by hand but could not. He then gave Claude Fable 5.1 all the intermediate calculations and asked it to find a proof. After about an hour and several rounds of independent checks, Claude proposed a proof based on mathematical steps Safdi had not considered before. The physicist was then able to verify it quickly himself. The result was included in the team’s theoretical paper on detectors.
+
+Safdi thinks Claude is especially good at well-defined tasks that involve writing a lot of code, running simulations and analyses, or reasoning deeply from established methods. In his assessment, models do worse on less clearly defined tasks.
+
+## CAL-Pathfinder and preparations for launch
+
+axionMultiPhysics is also being used to develop CAL-Pathfinder, which is already partly assembled at Berkeley. The team is now calculating where to place compensation coils. The installation contains a 9-tesla magnet, stronger than the magnets used in medical MRI machines. Some of its field reaches the SQUID sensor that reads the signal. Because the SQUID cannot operate in a strong magnetic field, metal coils must be placed nearby to create a field that cancels the magnet’s unwanted effect.
+
+Earlier simulations did not account for some design details. For example, the SQUID housing may have sharp edges that change the surrounding magnetic field. Claude drew attention to this factor, and axionMultiPhysics calculations have become the standard way to design this part of the installation.
+
+Safdi estimates that CAL-Pathfinder will be the first axion experiment in which an AI-assisted design is realized in actual equipment. The first tests are scheduled for early 2027. Once the installation is running, Claude is expected to move from design support to data analysis and error detection. For now, it is helping prepare designs for future experiments that will be much larger than Pathfinder and could detect axions predicted by string theory.
+
+[FIGURE:3]
+
+CAL-Pathfinder is being built at Berkeley. The image shows the half-meter-tall cylindrical receiver being assembled by scientist Gabriella Bensadouni. It will be cooled almost to absolute zero; the magnet surrounding the receiver is not shown. As axions pass through the magnet, they should push electrons along the cylinder walls.
+
+## AI as part of the team’s work
+
+The researchers are trying to integrate Claude into different stages of work on CAL. Recently, they set up Claude Tag to develop code together in shared Slack channels. That lets team members follow the work and flag problems they notice. Experimentalists who know the equipment’s real-world constraints answer questions and ask their own; Claude stores their responses in GitHub and uses them when building the detector model.
+
+For example, Claude initially did not account for the forces acting on the compensation coils. Those forces could be strong enough to rip the coils from their mounts and send them flying across the room. Salemi pointed out the risk, after which Claude added a force calculation. The team has other constraints too: where wires can pass through, temperature limits, and the capabilities of the workshop. Only the experimentalists know these details, so the work requires an ongoing exchange of information.
+
+## When a model makes its own assumptions
+
+A few weeks before describing the project, Safdi took part in a sailing race from Berkeley to Point Bonita Lighthouse and back. The night before, he asked Claude to create an app for calculating the best route. The app recommended crossing the bay directly against the tidal current. The team finished more than 30 minutes behind boats that had been just a minute ahead of them at the start. It turned out that Claude had silently added a rule: the route was fixed when the app launched. By the time the sailors followed the recommendation, it was already an hour old.
+
+If a prompt is missing parameters, Claude may invent values it needs to produce an answer. Ideally, it says so or asks the user what to do, but sometimes it does not.
+
+A similar problem came up while optimizing the detector. The team asked the agents to find the cheapest option and first consider an ideal case without a support structure. But in the first calculation, they included the cost of a steel support weighing tens of tons and assumed a ceiling height of 12 meters. Safdi had not specified this, and the height limit ruled out one type of detector before the options were even compared. The agents also set minimum clearances between parts to keep them from touching. The optimizer reduced each clearance to the permitted minimum, and these arbitrary constraints affected the result. When one clearance was increased to a realistic value, the structure’s cost rose by millions of dollars and the ranking of the designs by price changed.
+
+The problem was not that the assumptions appeared, but that Claude did not disclose them. After several rounds of review by different agents and Claude sessions, their origins were lost, and Claude began treating the parameters as if Safdi had set them himself. It took the researcher a full week of work with Claude to remove the assumptions and get the correct answer.
+
+Making axionMultiPhysics available to other researchers exposed another hidden assumption. When Alegria first ran the code at Livermore, it kept searching for Berkeley computers. Claude had assumed the package would run only on the machine where it had been created, despite the team’s request to make it open and accessible to the scientific community.
+
+Now, before trusting an important result, Safdi asks for an additional independent review in which an agent searches specifically for assumptions the researcher did not provide. He also tries not to rely on an answer produced from a single prompt. A few months earlier, he asked Claude to check the full LIGO dataset on gravitational waves from black hole collisions for signs of axions. The first attempt was far from a result. After three days of working with Claude, they had something that looked plausible. Safdi’s graduate student Orion Ning then spent three months reproducing it without AI and got nearly the same answer; that work was published as a separate paper. Claude got it wrong on its own, and the result came much closer to the correct one after collaboration and independent review.
+
+## What AI changes in science
+
+A scientific result cannot be established through computer proof alone: ultimately, it requires a prediction about nature and a test in the laboratory. An elegant theory is not enough if it does not agree with experiment.
+
+Safdi worries that people who allocate funding will wait for AI to make experiments cheaper, while the facilities needed for progress never get built. There is also a risk that funding will be redirected from science to AI in the hope that AI itself will deliver fundamental discoveries. Safdi already sees this in his field, where scientific budgets were limited to begin with. Researchers could end up with a long list of ideas but no data to determine which are right. AI industry leaders themselves have described data, not ideas, as the bottleneck in physics.
+
+AI can lower the cost of an experiment, but it cannot eliminate it. For a given sensor quality, physics links the magnet’s energy to the detector’s size: if the detector is made smaller, the magnet has to store more energy. Safdi says the team can prove there is no way around this relationship. Claude helped find the cheapest trade-off, but it did not make it possible to do without a magnet.
+
+A small experiment with a real chance of detecting axions can be built for $20 million. An installation capable of detecting axions predicted by string theory, or ruling out their existence, would cost about $50 million if the sensors reach their expected performance, and about $200 million at performance already demonstrated in practice. Safdi considers this an acceptable cost for finding out whether dark matter from extra dimensions makes up most of the matter in the universe.
+
+In an update dated December 22, 2026, the source’s editors added a disclosure: Ben Safdi will begin working with Anthropic under contract in January 2027.
+
+Among the contributors to the scientific work, Safdi thanked Joshua Benabou, a Simons Junior Fellow at New York University; Joshua Foster, a professor at the University of Wisconsin; and Orion Ning, a Berkeley graduate student. He gave special thanks to Chiara Salemi, a professor of experimental physics at Berkeley who leads CAL-Pathfinder, and the entire experimental team: they are the ones building the installation. Safdi also thanked Xander Bolweit, Juliana Cherston, Caitlin Love and Siddharth Mishra-Sharma for editorial comments.
+
+Dataist’s take: the main result here is not a discovery of dark matter, but a way to design and check expensive experiments faster. At the same time, the errors and hidden assumptions show that AI calculations need independent review, and the final answer still has to come from an experiment. At the time of publication, CAL has neither funding nor a completed build, and its cost depends on sensor performance.
