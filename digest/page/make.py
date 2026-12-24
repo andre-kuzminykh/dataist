@@ -21,7 +21,6 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 PREVIEW = ROOT / "digest" / "preview"
-OLD = "5d507595ef"                                        # последний коммит с прежним письмом — для вкладки «Прежнее»
 SITE_FILE = re.compile(r'https://dataist\.ai/[^"\'\s)<>]*\.(?:jpe?g|png|gif|mp4|webp)')
 sys.path.insert(0, str(HERE.parent))
 
@@ -97,7 +96,7 @@ if __name__ == "__main__":
     site = "https://dataist.ai/digest/preview/"
     inner = {site + "ru/": "gaz", site + "en/": "gaz-en"}
     ru, en = PREVIEW / "ru", PREVIEW / "en"
-    old = subprocess.run(["git", "show", f"{OLD}:digest/preview/ru/email.html"], cwd=ROOT, capture_output=True, check=True).stdout.decode("utf-8")
+    old = (HERE / "old-letter.html").read_text("utf-8")       # письмо до обложки, вкладка «Прежнее»
     page.pack((ru / "email.html").read_text("utf-8"), ru, "new", inner)
     page.pack(old, ru, "now", inner)
     page.pack((en / "email.html").read_text("utf-8"), en, "en", inner)

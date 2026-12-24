@@ -38,6 +38,11 @@ srv.listen(0, async () => {
       const n = await frame(p, 'en').evaluate(() => [...document.images].filter(i => i.complete && !i.naturalWidth).length); if (n) bad.push(`${w}: в английском письме битых картинок ${n}`);
       await ctx.close();
     }),
+    // обложка на стене открывается крупно
+    (async () => {
+      const { ctx, p } = await open(1280, 860); await p.locator('.wall button').nth(30).click(); await p.waitForTimeout(800);
+      if (!await p.locator('#bigi').evaluate(i => i.complete && i.naturalWidth > 0)) bad.push('обложка со стены не открылась'); await ctx.close();
+    })(),
     // кнопки «В письме» и «В газете» открывают нужный раздел
     ...[0, 1, 2, 3].map(async i => {
       const { ctx, p } = await open(390, 844), btn = p.locator('.fx .act button').nth(i); if (!await btn.count()) return ctx.close();
