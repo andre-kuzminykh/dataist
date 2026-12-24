@@ -1,7 +1,9 @@
 name: Публикация из dataist-media
 
-# Материалы и оформление живут в andre-kuzminykh/dataist-media. Раз в час (и
-# вручную) собранные там страницы попадают сюда, а сайт сам подтягивает main.
+# Материалы и оформление живут в andre-kuzminykh/dataist-media. Собранные там
+# страницы попадают сюда, а сайт сам подтягивает main. Когда: после каждой
+# новости генератора (он обновляет news/index.json), по расписанию и вручную.
+# Расписание GitHub исполняет с большими пропусками, полагаться на него нельзя.
 # Пишется только отличие: правка материала — одна страница, правка шаблона —
 # все новости (tools/publish.py в dataist-media).
 #
@@ -15,7 +17,10 @@ name: Публикация из dataist-media
 
 on:
   schedule:
-    - cron: '41 * * * *'
+    - cron: '11,26,41,56 * * * *'
+  push:
+    branches: [main]
+    paths: ['news/index.json']
   workflow_dispatch:
     inputs:
       push:
@@ -65,7 +70,7 @@ jobs:
       - run: pip install -q -r media/requirements.txt
       - name: Собрать и отправить
         env:
-          PUSH: ${{ github.event_name == 'schedule' || inputs.push }}
+          PUSH: ${{ github.event_name != 'workflow_dispatch' || inputs.push }}
         run: |
           for r in media dataist; do
             git -C $r config user.name "github-actions[bot]"
