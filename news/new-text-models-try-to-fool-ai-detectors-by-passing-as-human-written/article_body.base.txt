@@ -1,0 +1,61 @@
+Prose and EcoHuman-1 alter text to mask its origin. EcoSlop-9B does the opposite: it detects both original AI-generated text and text rewritten to evade detection. Slashy has put its English-only Prose API on a waitlist. Pricing starts at $1 per million input tokens and $2.50 per million output tokens. EcoGPT distributes its models through Hugging Face: the company’s machine learning developer, Karsten Palmer, released the EcoHuman-1 and EcoSlop-9B weights before EcoGPT’s API launch.
+
+## How rewriting models work
+
+Slashy CEO Harsha Gaddipati argues in the Prose announcement and a post on X that language models have become worse at writing prose because their developers are focusing increasingly on programming and mathematics. He says their writing sounds stiff and tends toward flattery and empty generalities. Prose is designed to adopt an author’s style from a few examples and remove filler words that AI often uses.
+
+Prose is a LoRA adapter for Qwen3.8-27B, a model with 27 billion parameters. LoRA adapts an existing model to a new task by training only a few small additional weight matrices, keeping computational costs low.
+
+Slashy trained Prose on 250,000 examples of human-written text using Gemini models: blog posts, emails and forum replies. The model was then fine-tuned with reinforcement learning.
+
+EcoHuman-1 is built on the larger Mistral-Large-Instruct-2411, Palmer said on X. It has 122.6 billion parameters—more than four times as many as the model behind Prose. EcoGPT used reinforcement learning to train EcoHuman-1 to make text sound more natural while preserving facts, numbers, quotes and paragraph structure.
+
+EcoGPT says it compressed EcoHuman-1 to just under 80 GB of memory. On one Nvidia B300 GPU partition, the model processes 486 tokens per second.
+
+The weights are available to download, but are covered by Mistral’s research license. According to the model card, commercial use of the weights, their derivatives or their outputs requires a separate license.
+
+## Test results and their limitations
+
+Both companies report high pass rates on popular AI detectors, but their results come from small internal samples.
+
+In Slashy’s tests, Pangram identified 27 of 30 texts processed by Prose as human-written, or 90%. GPTZero did so for 28 of 30. Claude Opus 5.5 and Gemini 4 Neon passed neither detector. In a blind test involving 10 people, some of them Slashy employees, Prose performed best on 25 of 30 texts.
+
+A repeat test by StealthGPT of five published examples of Prose’s work produced a different result: only one text passed both detectors, Pangram and GPTZero. Slashy’s published data also reveal a methodological wrinkle: all 30 original texts were human-written Stack Exchange answers, but GPT-6.2 Astra rewrote them before Prose processed them.
+
+Palmer ran what he called a “Prose test,” using the same comparison. He says EcoHuman-1 passed GPTZero, Pangram and Morph Prism 100% of the time. In separate tests, GPTZero judged 81.5% of 27 work documents and 80% of 30 student essays to be human-written after they had been processed by EcoHuman-1.
+
+These figures warrant the same caution as Slashy’s results: the samples are small, and there has been no independent verification.
+
+Palmer believes some of the success of the competing Emulate-1 model comes from grammatical errors such as “your not happy.” He also doubts that Emulate-1 preserves facts well.
+
+In another comparison, EcoGPT set additional criteria for success: the rewritten document had to pass the detector, preserve facts and contain no grammatical errors. EcoHuman-1 met all three requirements in 63% of cases; Emulate-1 did so in 18.5%.
+
+[FIGURE:0]
+
+## EcoSlop-9B checks text
+
+EcoGPT presents EcoSlop-9B as a tool for detecting rewritten AI text. The detector is based on the smaller Qwen3.5-9B-Base model and, like Prose, uses LoRA adapters. EcoGPT distributes it under its own license, which requires attribution. According to the model card, the recommended quantized configuration requires 13.28 GB of GPU memory.
+
+Instead of generating text, EcoSlop-9B analyzes it using three specialized output modules. All three examine the model’s internal representation of the text in parallel, producing three results in a single pass.
+
+Two modules estimate the probability that GPTZero 5.0b and Pangram 4.1 will judge the text to be human-written. Each score is calibrated separately for its detector. The third module classifies the text as one of three types: human-written, entirely AI-generated, or AI-generated and then edited.
+
+EcoGPT tested EcoSlop-9B on 257 documents that were not used in training. The company says the detector identified 97% of essays written entirely by AI without flagging any human-written text.
+
+When AI-generated text was rewritten to sound more natural, the detection rate fell to 61.4%, with a 1% false-positive rate. EcoGPT says this beats paid services on that measure: GPTZero scored 52.6%, Morph Prism 45.6%, and Pangram 4.1 7%.
+
+EcoGPT also claims a speed advantage. Running locally, the detector processes a document in 16 milliseconds. According to the company’s chart, response times for the Pangram, Morph Prism and GPTZero cloud APIs range from 308 to 1,968 milliseconds.
+
+The comparison is not like for like, however: EcoGPT measures document processing time on its own GPU, while the competitors’ figures include network latency from calls to cloud APIs.
+
+[FIGURE:1]
+
+In EcoGPT’s tests, even the specialized detector misses nearly 40% of AI-generated texts rewritten to mask their origin when configured to minimize false positives on human-written text.
+
+EcoGPT now offers both a tool for masking AI-generated text and a detector trained to identify such text. Open model weights could blur the line between human and machine-written text on the internet even further.
+
+Pangram is widely considered one of the leading tools in this field, but, as the source notes, it reliably distinguishes mainly between entirely human-written text and text created entirely by AI. When human-written text is mixed with machine-generated text, the results become useless—even though that is how people often use AI.
+
+Some teachers and media outlets nevertheless use Pangram scores to assess writing. Some require the share of AI-generated text to be below 50%. The source links trust in an unreliable tool, in part, to an interface that presents results more confidently than the technology warrants.
+
+Dataist’s take: These models’ results do not yet support reliable judgments about who wrote a text. The tests were conducted by the developers themselves on small samples, and EcoSlop-9B misses a substantial share of rewritten text even in EcoGPT’s own tests. That limits the use of detectors in decisions about work or education.
