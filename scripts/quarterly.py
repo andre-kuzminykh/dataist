@@ -3,6 +3,7 @@
 
 Содержимое выпуска лежит отдельно от вёрстки, в quarterly/<квартал>/:
 * report.ru.md, report.en.md — текст; число в нём — ссылка на реестр: [57,8%](c:ramp);
+* voice.ru.md    — речь для озвучки, полная и короткая: числа словами, но с теми же ссылками;
 * claims.json     — реестр чисел: источник, дословная цитата, вид доказательства;
 * charts.json     — что показать на графиках (сами числа берутся из реестра);
 * forecasts.json  — прогнозы с датой, правилом проверки и вероятностью;
@@ -15,9 +16,9 @@
   pulse 2026Q4             посчитать доли тем (с --apply — записать pulse.json)
   series 2026Q4            скачать открытые данные и пересчитать ряды (с --apply — записать series.json)
   accuracy                 сверить разметку тем с ручными выборками
-  check 2026Q4             критерии приёмки: объём, реестр, доли источников, стиль, RU=EN
+  check 2026Q4             критерии приёмки: объём, реестр, доли источников, стиль, RU=EN, как читается и как звучит
   check 2026Q4 --online    то же + открыть каждый источник и найти в нём цитату
-  build 2026Q4             собрать страницы RU и EN (с --apply — записать и обновить index.json)
+  build 2026Q4             собрать страницы RU и EN и тексты озвучки (с --apply — записать и обновить index.json)
   new 2027Q1               завести папку следующего выпуска (с --apply — записать)
 
 Без --apply ничего не меняется. Нужен только Python 3.10+; для --online ещё curl и pdftotext.
@@ -314,14 +315,33 @@ def unlinked_numbers(body: str, allow: list[str]) -> list[str]:
     return out
 
 
+def reading(front: dict, body: str) -> dict:
+    """Насколько легко читать текст. Таблицы, даты, графики и заголовки не в счёт."""
+    body = re.sub(r"^::: (?:table|dates)\b.*?^:::$", "", body, flags=re.S | re.M)
+    body = re.sub(r"^(?::::|#).*$", "", body, flags=re.M)
+    paras = [re.sub(r"^\s*(?:[-*]|\d+\.)\s+", "", p.strip()) for p in re.split(r"\n\s*\n|\n(?=[-*]\s|\d+\.\s)", body) if p.strip()]
+    text = [visible_text(p) for p in paras]
+    words = [len(s.split()) for t in text for s in re.split(r"(?<=[.!?…])\s+(?=[«“А-ЯЁA-Z0-9])", t)]
+    return {
+        "paragraph_chars": max(map(len, text)),
+        "paragraph_numbers": max(p.count("](c:") for p in paras),
+        "sentence_words": max(words),
+        "sentence_words_mean": round(sum(words) / len(words), 1),
+        "dashes_per_1000": round(1000 * sum(t.count("—") for t in text) / sum(map(len, text)), 1),
+        "bold_leads_share": round(100 * sum(p.startswith("**") for p in paras) / len(paras)),
+        "deck_chars": len(visible_text(front["sub"])),
+    }
+
+
 def cmd_check(args) -> int:
     q = args.quarter
     rules = read_json(QROOT / "acceptance.json")
     lim, claims = rules["limits"], read_json(QROOT / q / "claims.json")["claims"]
-    out, bodies, used = Report(), {}, {}
+    out, fronts, bodies, used = Report(), {}, {}, {}
     for lang in ("ru", "en"):
         front, body = load_report(q, lang)
-        bodies[lang] = body
+        fronts[lang], bodies[lang] = front, body
+        body = front["sub"] + "\n\n" + body  # подводка — часть текста, её числа проверяются вместе с ним
         used[lang] = [(t, u[2:]) for t, u in LINK.findall(body) if u.startswith("c:")]
     ru = bodies["ru"]
 
@@ -364,7 +384,7 @@ def cmd_check(args) -> int:
     calc = [c for c, x in claims.items() if x.get("calc")]
     bad_calc = wrong_calcs(claims, read_json(series_path)["series"] if series_path.exists() else {})
     out.add(not bad_calc, "расчётные числа сходятся с правилом расчёта", "; ".join(bad_calc[:4]) or f"{len(calc)}")
-    loose = {lang: unlinked_numbers(bodies[lang], rules["free_numbers"]) for lang in bodies}
+    loose = {lang: unlinked_numbers(fronts[lang]["sub"] + "\n" + bodies[lang], rules["free_numbers"]) for lang in bodies}
     out.add(not loose["ru"] and not loose["en"], "нет чисел без источника", " | ".join((loose["ru"] + loose["en"])[:6]))
 
     # качество источников
@@ -408,6 +428,19 @@ def cmd_check(args) -> int:
     hits = [f"{name}: “{m.group(0)}”" for name, pat in rules["style_en"].items()
             for m in re.finditer(pat, visible_text(bodies["en"]), re.I)]
     out.add(not hits, "стиль английской версии", "; ".join(hits[:8]))
+
+    # читатель и слушатель
+    easy = {lang: reading(fronts[lang], bodies[lang]) for lang in bodies}
+    for keys, what in ((("paragraph_chars", "paragraph_numbers"), "абзацы: до {} знаков и до {} чисел"),
+                       (("sentence_words", "sentence_words_mean"), "предложения: до {} слов, в среднем до {}"),
+                       (("dashes_per_1000", "bold_leads_share"), "тире до {} на тысячу знаков, абзацев с жирным началом до {}%"),
+                       (("deck_chars",), "подводка до {} знаков")):
+        most = [rules["reader"][k] for k in keys]
+        out.add(all(easy[lang][k] <= m for lang in easy for k, m in zip(keys, most)), what.format(*most),
+                "; ".join(f"{lang.upper()} {' и '.join(str(easy[lang][k]) for k in keys)}" for lang in easy))
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import quarterly_voice
+    quarterly_voice.check(q, rules, claims, out)
 
     if args.online:
         check_sources(claims, out)
@@ -468,6 +501,12 @@ class _Text(HTMLParser):
             self.parts.append(data)
 
 
+def page_text(source: str) -> str:
+    parser = _Text()
+    parser.feed(source)
+    return "".join(parser.parts)
+
+
 def fetch_text(url: str) -> tuple[str, str]:
     """(код ответа, текст страницы). PDF читается через pdftotext, xlsx и архивы с csv — как строки подряд."""
     with tempfile.TemporaryDirectory() as tmp:
@@ -487,10 +526,9 @@ def fetch_text(url: str) -> tuple[str, str]:
             with zipfile.ZipFile(raw) as z:
                 data = b" ".join(z.read(n) for n in z.namelist()
                                  if re.match(r"xl/(sharedStrings|worksheets/)|.*\.(csv|txt|md)$", n))
-        parser = _Text()
-        parser.feed(data.decode("utf-8", "ignore"))
+        source = data.decode("utf-8", "ignore")
         # часть сайтов отдаёт текст только внутри JSON — ищем цитату и там
-        return code, "".join(parser.parts) + " " + data.decode("utf-8", "ignore").replace("\\u0026", "&")
+        return code, page_text(source) + " " + source.replace("\\u0026", "&")
 
 
 def squash(s: str) -> str:

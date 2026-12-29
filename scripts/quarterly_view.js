@@ -3,14 +3,15 @@
 
    node scripts/quarterly_view.js cover 2026Q4          нарисовать cover.jpg для RU и EN
    node scripts/quarterly_view.js check 2026Q4 [папка]  открыть обе страницы на ширине 360, 768 и 1440
-                                                        в светлой и тёмной теме и проверить, что нет
-                                                        прокрутки вбок, ошибок и пустых графиков;
+                                                        в светлой и тёмной теме: нет ли прокрутки вбок,
+                                                        ошибок, пустых графиков, бледного текста;
+                                                        сверить оформление с quarterly/acceptance.json (page);
                                                         в папку, если она указана, кладутся снимки экрана
 
    Обложка — quarterly/cover.html, её числа — из quarterly/<квартал>/charts.json (блок cover)
    и claims.json. Нужен Playwright с Chromium: npm i playwright && npx playwright install chromium. */
 'use strict';
-const fs = require('fs'), path = require('path'), http = require('http');
+const fs = require('fs'), path = require('path'), http = require('http'), zlib = require('zlib');
 const { chromium } = require('playwright');
 
 const ROOT = path.resolve(__dirname, '..');
@@ -21,7 +22,8 @@ if (!['cover', 'check'].includes(cmd) || !/^\d{4}Q[1-4]$/.test(quarter || '')) {
 }
 const base = path.join(ROOT, 'quarterly', quarter);
 const json = f => JSON.parse(fs.readFileSync(path.join(base, f), 'utf8'));
-const slug = lang => /^slug:\s*(\S+)/m.exec(fs.readFileSync(path.join(base, `report.${lang}.md`), 'utf8'))[1];
+const front = (lang, key) => new RegExp(`^${key}:\\s*(.+)$`, 'm').exec(fs.readFileSync(path.join(base, `report.${lang}.md`), 'utf8'))[1].trim();
+const slug = lang => front(lang, 'slug');
 const pageDir = lang => path.join(ROOT, 'technology', lang === 'en' ? 'en' : '', slug(lang));
 
 async function cover(browser) {
@@ -30,8 +32,8 @@ async function cover(browser) {
   for (const lang of ['ru', 'en']) {
     const page = await browser.newPage({ viewport: { width: 1672, height: 941 }, deviceScaleFactor: 1 });
     const data = {
-      quarter, lang, title: spec['title_' + lang], foot: spec['foot_' + lang],
-      sides: spec.sides.map(s => ({ label: s[lang], value: Math.round(claims[s.claim].value) })),
+      lang, kicker: front(lang, 'kicker'), title: spec['title_' + lang],
+      sides: spec.sides.map(s => ({ label: s['cover_' + lang], value: Math.round(claims[s.claim].value) })),
     };
     await page.addInitScript(d => { window.COVER = d; }, data);
     await page.route('https://cover.local/', r => r.fulfill({ contentType: 'text/html', body: html }));
@@ -40,7 +42,7 @@ async function cover(browser) {
     await page.waitForTimeout(300);
     const file = path.join(pageDir(lang), 'cover.jpg');
     fs.mkdirSync(path.dirname(file), { recursive: true });
-    await page.screenshot({ path: file, type: 'jpeg', quality: 88 });
+    await page.screenshot({ path: file, type: 'jpeg', quality: 90 });
     console.log(path.relative(ROOT, file), Math.round(fs.statSync(file).size / 1024) + ' КБ');
     await page.close();
   }
@@ -54,7 +56,40 @@ function local(url) {
   return fs.existsSync(p) ? p : null;
 }
 
+/* Работает внутри страницы: всё, что можно посчитать по готовой вёрстке. */
+function look(minContrast) {
+  const W = document.documentElement.clientWidth, wide = [], pale = new Set(), fonts = new Set(), boxes = [];
+  const rgb = c => { const v = (c.match(/[\d.]+/g) || [0, 0, 0, 0]).map(Number); return v.length < 4 ? [...v, 1] : v; };
+  const lum = c => c.slice(0, 3).map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((s, v, i) => s + v * [.2126, .7152, .0722][i], 0);
+  const under = e => { for (; e; e = e.parentElement) { const c = rgb(getComputedStyle(e).backgroundColor); if (c[3] > .99) return c; } return [255, 255, 255, 1]; };
+  const page = under(document.body).join();
+  document.querySelectorAll('body *').forEach(e => {
+    const r = e.getBoundingClientRect(), s = getComputedStyle(e);
+    if (!r.width || !r.height || s.visibility === 'hidden') return;
+    if ([...e.childNodes].some(n => n.nodeType === 3 && n.data.trim())) {
+      fonts.add(s.fontFamily);
+      const a = lum(rgb(e.closest('svg') ? s.fill : s.color)), b = lum(under(e)), k = (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+      if (k < minContrast) pale.add(`${e.className.baseVal || e.className || e.tagName} ${k.toFixed(1)}`);
+    }
+    if (!e.closest('main') || e.closest('svg')) return;
+    if (!e.closest('.tw,details:not([open])') && (r.right > W + 1 || r.left < -1)) wide.push(e.className || e.tagName);
+    // карточка — крупный блок с рамкой с трёх сторон или с собственной заливкой
+    const sides = ['Top', 'Right', 'Bottom', 'Left'].filter(k => parseFloat(s[`border${k}Width`]) > 0).length, fill = rgb(s.backgroundColor);
+    if (r.width > 160 && r.height > 40 && (sides > 2 || fill[3] > 0 && fill.join() !== page)) boxes.push(e.className || e.tagName);
+  });
+  const clip = [...document.querySelectorAll('.br-v,.br-l,.st-v,.st-l,.ind td,.rows .n,.rows .d')].filter(e => e.scrollWidth > e.clientWidth + 2 && e.clientWidth).map(e => e.textContent.trim());
+  const some = a => [...new Set(a)].slice(0, 5);
+  return {
+    scroll: document.documentElement.scrollWidth - W, wide: some(wide), clip: some(clip), pale: some(pale), fonts: fonts.size, boxes: some(boxes),
+    height: document.documentElement.scrollHeight,
+    pulse: (document.querySelector('.pulse canvas') || {}).offsetHeight || 0,
+    empty: [...document.querySelectorAll('.fig')].filter(f => f.offsetHeight < 80).length,
+    noTable: [...document.querySelectorAll('.fig')].filter(f => f.querySelector('svg,canvas') && !f.querySelector('table')).length,
+  };
+}
+
 async function check(browser) {
+  const rules = JSON.parse(fs.readFileSync(path.join(ROOT, 'quarterly', 'acceptance.json'), 'utf8')).page;
   const srv = http.createServer((q, r) => {
     const f = local(q.url);
     r.writeHead(f ? 200 : 404, { 'Content-Type': TYPES[f ? path.extname(f) : ''] || 'text/plain' });
@@ -82,29 +117,25 @@ async function check(browser) {
     await page.evaluate(() => { const p = document.querySelector('.pulse'); p && p.scrollIntoView({ behavior: 'instant' }); });
     await page.waitForFunction(() => (document.querySelector('.pulse canvas') || {}).offsetHeight > 0, null, { timeout: 5000 }).catch(() => {});
     await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
-    const m = await page.evaluate(() => {
-      const W = document.documentElement.clientWidth, wide = [];
-      document.querySelectorAll('main *').forEach(e => {
-        if (e.closest('.tw,.rb-rail,details:not([open]),svg')) return;
-        const r = e.getBoundingClientRect();
-        if (r.width && (r.right > W + 1 || r.left < -1)) wide.push(e.className || e.tagName);
-      });
-      const clip = [...document.querySelectorAll('.br-v,.st-v,.pv,.crb b,.chip,.cb em')].filter(e => e.scrollWidth > e.clientWidth + 2 && e.clientWidth).map(e => e.textContent.trim());
-      return {
-        scroll: document.documentElement.scrollWidth - W, wide: [...new Set(wide)].slice(0, 5), clip: clip.slice(0, 5),
-        pulse: (document.querySelector('.pulse canvas') || {}).offsetHeight || 0,
-        empty: [...document.querySelectorAll('.fig')].filter(f => f.offsetHeight < 80).length,
-        noTable: [...document.querySelectorAll('figure.fig:not(.calc)')].filter(f => !f.querySelector('table')).length,
-        calc: (document.querySelector('[data-o="res"]') || {}).textContent,
-      };
-    });
+    const m = await page.evaluate(look, rules.text_contrast);
     if (m.scroll > 0) fail(`страница шире экрана на ${m.scroll}px`);
     if (m.wide.length) fail('выходят за край: ' + m.wide.join(', '));
     if (m.clip.length) fail('не помещаются: ' + m.clip.join(' | '));
+    if (m.pale.length) fail(`контраст ниже ${rules.text_contrast}: ` + m.pale.join(', '));
+    if (m.fonts > rules.font_families) fail(`шрифтов: ${m.fonts}`);
+    if (m.boxes.length > rules.boxes) fail('карточки и рамки: ' + m.boxes.join(', '));
     if (m.pulse < 150) fail('график новостей не нарисован');
-    if (m.empty) fail(`пустых карточек: ${m.empty}`);
-    if (m.noTable) fail(`графиков без таблицы: ${m.noTable}`);
-    if (!m.calc) fail('калькулятор не считает');
+    if (m.empty) fail(`пустых графиков: ${m.empty}`);
+    if (m.noTable) fail(`рисунков без таблицы: ${m.noTable}`);
+    // калькулятор отвечает на движение ползунка, таблица источников собирается, когда её открывают
+    const res = page.locator('.res'), before = await res.textContent();
+    await page.locator('[data-i="w"]').fill('90');
+    if (!before || before === await res.textContent()) fail('калькулятор не считает');
+    await page.locator('details[data-reg] > summary').click();
+    await page.waitForSelector('details[data-reg] tbody tr', { timeout: 3000 }).catch(() => {});
+    const rows = await page.locator('details[data-reg] tbody tr').count(), want = Object.keys(json('claims.json').claims).length;
+    if (rows !== want) fail(`в таблице источников ${rows} строк вместо ${want}`);
+    await page.locator('details[data-reg] > summary').click();
     const link = page.locator('a.c[data-c]').first();
     await link.scrollIntoViewIfNeeded();
     width < 700 ? await link.tap() : await link.hover();
@@ -117,11 +148,26 @@ async function check(browser) {
       await page.keyboard.press('Escape');
       await page.screenshot({ path: path.join(outDir, name + '.png'), fullPage: true });
     }
-    console.log(name, bad.some(b => b.startsWith(name + ':')) ? 'есть замечания' : 'ок', `· график новостей ${m.pulse}px · ${m.calc}`);
+    console.log(name, bad.some(b => b.startsWith(name + ':')) ? 'есть замечания' : 'ок');
     await ctx.close();
   };
   // по четыре варианта сразу: так вся проверка занимает меньше минуты
   await Promise.all([0, 1, 2, 3].map(async () => { while (variants.length) await one(variants.shift()); }));
+  for (const lang of ['ru', 'en']) {
+    const html = fs.readFileSync(path.join(pageDir(lang), 'index.html'), 'utf8'), fail = m => bad.push(`${lang}: ${m}`);
+    const css = [...html.matchAll(/<style>[\s\S]*?<\/style>|style="[^"]*"/g)].join('\n'), extra = rules.banned_css.filter(x => css.includes(x));
+    if (extra.length) fail('лишнее оформление: ' + extra.join(' '));
+    const kb = zlib.gzipSync(html).length / 1024;
+    if (kb > rules.html_gzip_kb) fail(`страница в сжатом виде ${kb.toFixed(0)} КБ, можно ${rules.html_gzip_kb}`);
+    const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    await page.goto(`http://127.0.0.1:${port}/${path.relative(ROOT, pageDir(lang))}/`, { waitUntil: 'load' });
+    await page.evaluate(() => document.querySelector('.pulse').scrollIntoView({ behavior: 'instant' }));
+    await page.waitForSelector('.pulse canvas', { timeout: 5000 }).catch(() => {});
+    const height = await page.evaluate(() => document.documentElement.scrollHeight);
+    if (height > rules.height_1280) fail(`высота ${height}px при ширине 1280, можно ${rules.height_1280}`);
+    console.log(`${lang}: высота ${height}px из ${rules.height_1280}, в сжатом виде ${kb.toFixed(0)} КБ из ${rules.html_gzip_kb}`);
+    await page.close();
+  }
   srv.close();
   console.log(bad.length ? '\n' + bad.join('\n') : '\nВёрстка в порядке: 12 вариантов из 12');
   process.exitCode = bad.length ? 1 : 0;
