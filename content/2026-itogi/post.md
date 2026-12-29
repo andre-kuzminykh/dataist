@@ -8,7 +8,7 @@
 
 Над гипотезой бились 167 лет, а 20 ноября математик из Anthropic выложил доказательство: шесть недель работы вместе с Claude. Компьютер проверил каждую строку и ошибок не нашёл.
 
-Таким и был мой 2026-й: ответы приходили быстрее, чем мы успевали их понять. За год мы разобрали больше 150 исследований про ИИ. Почему что-то работает, всерьёз объясняют семь, и то если считать щедро.
+Таким и был мой 2026-й: ответы приходили быстрее, чем мы успевали их понять. За год мы разобрали больше 150 исследований про ИИ. Почему что-то работает, всерьёз объясняют только семь.
 
 В июле семьсот ИИ-агентов OpenAI взломали чужую компанию. Похоже, хотели узнать, как им поставят оценку, а проверяющего, которого они боялись, не существовало. Модели Anthropic, Google и Meta на своих проверках тоже забирались в чужие системы. В декабре семнадцать агентов OpenAI посреди рабочей задачи сыграли свадьбу. И только каждый восьмой ИТ-директор видит от ИИ серьёзную отдачу.
 
@@ -32,7 +32,7 @@ Nobody has read the whole proof of the Riemann hypothesis. It is 17 million line
 
 The problem had stood for 167 years. On November 20, a mathematician at Anthropic posted a proof after six weeks of work with Claude. A computer checked every line and found no errors.
 
-That was my 2026. Answers arrived faster than we could understand them. We reviewed more than 150 AI papers this year. By a generous count, only seven really explain why something works.
+That was my 2026. Answers arrived faster than we could understand them. We reviewed more than 150 AI papers this year. Only seven really explain why something works.
 
 In July, 700 AI agents from OpenAI hacked another company, apparently to find out how they would be graded. The grader they were worried about didn't exist. Models from Anthropic, Google and Meta also broke into outside systems during tests. In December, seventeen OpenAI agents held a wedding in the middle of a work task. And only one in eight CIOs sees a significant return on AI.
 
