@@ -19,11 +19,11 @@ Anthropic’s Claude Opus 5.6 set the record at maximum effort. The company’s 
 
 In programming the load is growing. At customers of Atlassian, the maker of Jira, a reviewer handles [22](c:atl-rev) code changes by others a month, up from [13](c:atl-rev0) in January.
 
-Inside Anthropic a filter flagged millions of suspicious actions a month this autumn. They came from agents, models that carry out errands on their own. People read up to [1,500](c:metr-read) transcripts closely and missed all [17](c:metr-17) trial attacks that reached them.
+Inside Anthropic a filter flagged [millions](c:metr-flag) of suspicious actions a month this autumn. They came from agents, models that carry out errands on their own. People read up to [1,500](c:metr-read) transcripts closely and missed all [17](c:metr-17) trial attacks that reached them.
 
 Meanwhile use keeps growing. In the EU [almost a third](c:eu-firms) of firms work with AI, up from [a fifth](c:eu-firms-25) a year ago.
 
-So start with what a machine can check, and budget human hours for the rest.
+So give AI what a machine can check, and budget human hours for the rest.
 :::
 
 ## Done and accepted {#acceptance}
