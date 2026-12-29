@@ -567,24 +567,41 @@ def sources_of(x: dict) -> list[dict]:
     return [x, *x.get("more", [])]
 
 
+def live_value(rule: dict, text: str) -> float | None:
+    """Живой счётчик: числа на странице растут каждый день, поэтому сверяем не цитату, а заново посчитанную долю в процентах.
+    num и den — выражения с одной группой, складываются все разные совпадения."""
+    total = lambda rx: sum(float(v.replace(",", "")) for v in dict.fromkeys(re.findall(rx, text)))
+    bottom = total(rule["den"])
+    return 100 * total(rule["num"]) / bottom if bottom else None
+
+
 def check_sources(claims: dict, out: Report) -> None:
     page = lambda s: s.get("open_url") or s["url"]
     urls = sorted({page(s) for x in claims.values() for s in sources_of(x)})
     with ThreadPoolExecutor(8) as pool:
         pages = dict(zip(urls, pool.map(fetch_text, urls)))
     flat = {u: squash(text) for u, (_, text) in pages.items()}
-    dead, missing, found, total = [], [], 0, 0
+    dead, missing, live, found, total = [], [], [], 0, 0
     for cid, x in claims.items():
         for s in sources_of(x):
             total += 1
             parts = [squash(p) for p in re.split(r"\s*(?:…|\.\.\.|\[…\])\s*", s["quote"]) if len(squash(p)) > 3]
-            if parts and all(p in flat[page(s)] for p in parts):
+            if s.get("live") and pages[page(s)][0].startswith("2"):
+                got = live_value(s["live"], pages[page(s)][1])
+                if got is not None and round(got) == round(x["value"]):
+                    found += 1
+                    live.append(f"{cid} {got:.1f}% (в реестре {x['value']}%)")
+                else:
+                    missing.append(f"{cid}: сейчас {got}, в реестре {x['value']}")
+            elif parts and all(p in flat[page(s)] for p in parts):
                 found += 1
             elif not pages[page(s)][0].startswith("2"):
                 dead.append(f"{cid} ({pages[page(s)][0]})")
             else:
                 missing.append(cid)
     print(f"Цитата найдена на странице источника: {found} из {total}")
+    if live:
+        print("  живые счётчики, пересчитаны по странице:", ", ".join(live))
     if dead:
         print("  сайт не отдал страницу скрипту:", ", ".join(dead))
     if missing:

@@ -50,7 +50,7 @@ STR = {
         "months": ["", "января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября",
                    "октября", "ноября", "декабря"],
         "mon": ["", "янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"],
-        "sub_p": "Следующий выпуск выйдет в конце марта. О новых материалах пишу в Telegram.", "sub_b": "Открыть Telegram",
+        "sub_p": "Следующий выпуск выйдет в конце марта. О новых материалах пишу [в Telegram](https://t.me/andre_dataist).",
         "cats": [("all", "Все"), ("learning", "Обучение"), ("research", "Исследования"), ("tech", "Технологии"),
                  ("cases", "Кейсы"), ("thoughts", "Мысли"), ("news", "Новости")],
         "calc": {
@@ -75,7 +75,7 @@ STR = {
         "months": ["", "January", "February", "March", "April", "May", "June", "July", "August", "September",
                    "October", "November", "December"],
         "mon": ["", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
-        "sub_p": "The next issue comes out at the end of March. New pieces are announced on Telegram, in Russian.", "sub_b": "Open Telegram",
+        "sub_p": "The next issue comes out at the end of March. New pieces are announced [on Telegram](https://t.me/andre_dataist), in Russian.",
         "cats": [("all", "All"), ("learning", "Learning"), ("research", "Research"), ("tech", "Technology"),
                  ("cases", "Cases"), ("thoughts", "Thoughts"), ("news", "News")],
         "calc": {
@@ -106,7 +106,7 @@ def typo(s: str, lang: str) -> str:
                    r"\1" + NB, s, flags=re.I)
         s = re.sub(r"(?<=[А-Яа-яЁё]) (?=(?:ли|бы|же)(?!\w))", NB, s)
         s = re.sub(r"(?<!\w)(из|нью)-(?=(?:за|под|йорк))", r"\1-" + WJ, s, flags=re.I)
-        s = re.sub(r"(?<=\w)-(?=(?:то|либо|нибудь)(?!\w))", "-" + WJ, s)
+        s = re.sub(r"(?<=\w)-(?=(?:то|либо|нибудь|го|й|м)(?!\w))", "-" + WJ, s)  # «кто-то», «2025-го»
         s = re.sub(r"(?<=\d) (?=(?:млрд|млн|трлн|ГВт|МВт|ТВт|ГБ|лет|из|ма[йя])\b"
                    r"|тыс|миллион|миллиард|мин|час|дн|мес|недел|квартал|год|раз|январ|феврал|март|апрел|июн|июл|август|сентябр|октябр|ноябр|декабр)", NB, s)
     else:
@@ -120,8 +120,8 @@ def typo(s: str, lang: str) -> str:
 def fdate(iso: str, lang: str, short: bool = False) -> str:
     d = dt.date.fromisoformat(iso)
     s = STR[lang]
-    if short:
-        return f"{d.day}{NB}{s['mon'][d.month]}" if lang == "ru" else f"{s['mon'][d.month]}{NB}{d.day}"
+    if short:  # без года
+        return f"{d.day}{NB}{s['months'][d.month]}" if lang == "ru" else f"{s['months'][d.month]}{NB}{d.day}"
     return f"{d.day}{NB}{s['months'][d.month]} {d.year}" if lang == "ru" else f"{s['months'][d.month]}{NB}{d.day}, {d.year}"
 
 
@@ -258,7 +258,8 @@ class Page:
                  f'<td data-l="{attr(re.sub("<[^>]+>", "", self.inline(head[k])))}">{self.inline(c)}</td>')
                 for k, c in enumerate(r)) + "</tr>"
         cap = f'<div class="fig-h">{self.inline(caption)}</div>' if caption else ""
-        return f'<div class="fig">{cap}<table class="tb cards"><thead><tr>{h}</tr></thead><tbody>{b}</tbody></table></div>'
+        four = " c4" if len(head) > 3 else ""  # при четырёх столбцах ширины заданы, иначе последний сжимается
+        return f'<div class="fig">{cap}<table class="tb cards{four}"><thead><tr>{h}</tr></thead><tbody>{b}</tbody></table></div>'
 
     # ── графики ──────────────────────────────────────────────────────────────
 
@@ -286,43 +287,38 @@ class Page:
         out = []
         for r in spec["rows"]:
             c = self.row_claim(r)
-            w = max(0.4, 100 * c["value"] / top)
             label, sub = self.t(r, ""), self.t(r, "sub")
-            tip = f"{self.t(c, 'show')} · {self.t(c, 'what')}. {self.t(c, 'who')}"
             out.append(
-                f'<div class="br{" em" if r.get("em") else ""}" tabindex="0" data-tip="{attr(tip)}">'
-                f'<div class="br-l">{self.inline(label)}' + (f"<small>{self.inline(sub)}</small>" if sub else "") + "</div>"
-                f'<div class="br-t"><i style="width:{w:.2f}%"></i></div>'
+                f'<div class="br"><div class="br-l">{self.inline(label)}' + (f"<small>{self.inline(sub)}</small>" if sub else "") + "</div>"
+                f'<div class="br-t"><i style="width:{100 * c["value"] / top:.2f}%"></i></div>'
                 f'<div class="br-v">{self.claim_link(self.t(c, "show"), r["claim"])}</div></div>')
-        two = ' class="two"' if any(r.get("em") for r in spec["rows"]) else ""  # выделенная строка цветная, остальные серые
-        return self.figure(spec, f'<div{two}>{"".join(out)}</div>')
+        return self.figure(spec, "".join(out))
 
     def g_steps(self, spec: dict) -> str:
-        """Было → стало на общей шкале: две точки и линия между ними."""
+        """Было → стало на общей шкале: две точки и линия между ними. С "pair" это две доли рядом, без стрелки и цвета времени."""
         vals = [self.row_claim(r, k)["value"] for r in spec["rows"] for k in ("claim_from", "claim_to")]
         top = spec.get("max") or max(vals)
-        out = []
+        out, arrow = [], "" if spec.get("pair") else '<span aria-hidden="true">→</span>'
         for r in spec["rows"]:
             a, b = self.row_claim(r, "claim_from"), self.row_claim(r, "claim_to")
             xa, xb = 100 * a["value"] / top, 100 * b["value"] / top
             lo, hi = min(xa, xb), max(xa, xb)
-            label = self.t(r, "")
-            tip = f"{label}: {self.t(a, 'show')} → {self.t(b, 'show')}. {self.t(b, 'who')}"
             out.append(
-                f'<div class="st" tabindex="0" data-tip="{attr(tip)}"><div class="st-l">{self.inline(label)}'
+                f'<div class="st"><div class="st-l">{self.inline(self.t(r, ""))}'
                 + (f"<small>{self.inline(self.t(r, 'sub'))}</small>" if self.t(r, "sub") else "") + "</div>"
                 f'<div class="st-t"><i style="left:{lo:.2f}%;width:{hi - lo:.2f}%"></i>'
                 f'<b class="a" style="left:{xa:.2f}%"></b><b class="b" style="left:{xb:.2f}%"></b></div>'
                 f'<div class="st-v">{self.claim_link(self.t(r, "show_from") or self.t(a, "show"), r["claim_from"], " dim")}'
-                f'<span aria-hidden="true">→</span>{self.claim_link(self.t(b, "show"), r["claim_to"])}</div></div>')
+                f'{arrow}{self.claim_link(self.t(b, "show"), r["claim_to"])}</div></div>')
         legend = (f'<div class="lgd"><span><i class="a"></i>{self.inline(self.t(spec, "from"))}</span>'
                   f'<span><i class="b"></i>{self.inline(self.t(spec, "to"))}</span></div>')
-        return self.figure(spec, legend + "".join(out))
+        inner = legend + "".join(out)
+        return self.figure(spec, f'<div class="pair">{inner}</div>' if spec.get("pair") else inner)
 
     def g_line(self, spec: dict) -> str:
         """Одна линия во времени; пунктир — порог, пустая точка (aside) в ряд не входит. Два размера: широкий экран и телефон."""
         pts = sorted(((dt.date.fromisoformat(p["x"]), self.claims[p["claim"]], p) for p in spec["points"]), key=lambda x: x[0])
-        svg = self._line_svg(spec, pts, 700, 340, "w") + self._line_svg(spec, pts, 340, 300, "n")
+        svg = self._line_svg(spec, pts, 680, spec.get("height", 330), "w") + self._line_svg(spec, pts, 350, 300, "n")
         rows = [(f"{fdate(d.isoformat(), self.lang)} · {self.t(p, '')}", self.claim_link(self.t(c, "show"), p["claim"]),
                  self.t(c, "who")) for d, c, p in pts]
         if spec.get("limit", {}).get("claim"):
@@ -332,7 +328,7 @@ class Page:
 
     def _line_svg(self, spec: dict, pts: list, w: int, h: int, cls: str) -> str:
         narrow = cls == "n"
-        ml, mr, mt, mb = 34, 16 if narrow else 74, 22, 30
+        ml, mr, mt, mb = 42, 2, 22, 30
         x0 = dt.date.fromisoformat(spec["from"]).toordinal()
         x1 = dt.date.fromisoformat(spec["to"]).toordinal()
         top = spec["max"]
@@ -341,24 +337,20 @@ class Page:
         unit = spec.get("unit", "")
         o = [f'<svg class="{cls}" viewBox="0 0 {w} {h}" role="img" aria-label="{attr(re.sub("<[^>]+>", "", self.inline(self.t(spec, "title"))))}">']
         for v in spec["ticks"]:
-            o.append(f'<line class="gr" x1="{ml}" x2="{w - mr}" y1="{Y(v):.1f}" y2="{Y(v):.1f}"/>'
-                     f'<text class="ax" x="{ml - 8}" y="{Y(v) + 4:.1f}" text-anchor="end">{v}{unit}</text>')
-        for m in spec.get("labels", []):  # подписи точек словами вместо месяцев
-            x = X(dt.date.fromisoformat(m["x"]))
-            o.append(f'<line class="tk" x1="{x:.1f}" x2="{x:.1f}" y1="{h - mb}" y2="{h - mb + 5}"/>'
-                     f'<text class="ax" x="{x:.1f}" y="{h - mb + 19}" text-anchor="middle">{esc(m[self.lang])}</text>')
-        for m in spec.get("months", []):
+            o.append(f'<line class="gr" x1="{ml}" x2="{w}" y1="{Y(v):.1f}" y2="{Y(v):.1f}"/>'
+                     f'<text class="ax" x="0" y="{Y(v) + 4:.1f}">{v}{unit}</text>')
+        axis = [(dt.date.fromisoformat(m["x"]), m[self.lang]) for m in spec.get("labels", [])]  # подписи точек словами вместо месяцев
+        for m in spec.get("months", []):  # год пишется только у января
             d = dt.date.fromisoformat(m + "-01")
-            if narrow and m not in spec.get("months_narrow", spec["months"]):
-                continue
-            lab = f"{self.s['mon'][d.month]} {str(d.year)[2:]}" if d.month in (1, 10) and d.year else self.s["mon"][d.month]
-            o.append(f'<line class="tk" x1="{X(d):.1f}" x2="{X(d):.1f}" y1="{h - mb}" y2="{h - mb + 5}"/>'
-                     f'<text class="ax" x="{X(d):.1f}" y="{h - mb + 19}" text-anchor="middle">{esc(lab)}</text>')
+            axis.append((d, self.s["mon"][d.month] + (f" {d.year}" if d.month == 1 else "")))
+        for k, (d, lab) in enumerate(axis):
+            anchor, x = ("end", w) if spec.get("labels") and k == len(axis) - 1 else ("start" if X(d) < ml + 12 else "middle", X(d))
+            o.append(f'<text class="ax" x="{x:.1f}" y="{h - mb + 19}" text-anchor="{anchor}">{esc(lab)}</text>')
         if spec.get("limit"):
             limit = spec["limit"]  # порог — число из реестра или просто отметка на шкале
             y = Y(self.claims[limit["claim"]]["value"] if limit.get("claim") else limit["value"])
-            o.append(f'<line class="lim" x1="{ml}" x2="{w - mr}" y1="{y:.1f}" y2="{y:.1f}"/>'
-                     f'<text class="liml" x="{ml + 4}" y="{y - 8:.1f}">{esc(self.t(limit, "short"))}</text>')
+            o.append(f'<line class="lim" x1="{ml}" x2="{w}" y1="{y:.1f}" y2="{y:.1f}"/>'
+                     f'<text class="liml" x="{ml}" y="{y - 8:.1f}">{esc(self.t(limit, "short"))}</text>')
         path = "M" + " L".join(f"{X(d):.1f} {Y(c['value']):.1f}" for d, c, p in pts if not p.get("aside"))
         o.append(f'<path class="ln1" d="{path}"/>')
         last = max(d for d, c, p in pts if not p.get("aside"))
@@ -367,10 +359,14 @@ class Page:
             x, y, tip = X(d), Y(c["value"]), f"{self.t(c, 'show')} · {self.t(p, '')}, {fdate(d.isoformat(), self.lang)}"
             o.append(f'<g class="pt" tabindex="0" data-tip="{attr(tip)}"><circle class="hit" cx="{x:.1f}" cy="{y:.1f}" r="14"/>'
                      f'<circle class="dot{kind}" cx="{x:.1f}" cy="{y:.1f}" r="5"/></g>')
-            pos = p.get("label_narrow" if narrow else "label", p.get("label"))
-            if pos:
-                dx, dy, an = {"r": (12, 5, "start"), "l": (-12, 5, "end"), "t": (0, -13, "middle"), "tl": (-8, -11, "end"), "b": (6, 23, "middle"), "bb": (0, 31, "middle")}[pos]
-                o.append(f'<text class="lbl" x="{x + dx:.1f}" y="{y + dy:.1f}" text-anchor="{an}">{esc(self.t(p, "name") + ", " if p.get("name_ru") and not narrow else "")}{esc(self.t(c, "show"))}</text>')
+            if not p.get("label"):
+                continue
+            dx, dy, an = {"t": (0, -13, "middle"), "tl": (-8, -11, "end"), "b": (6, 23, "middle")}[p["label"]]
+            name = ""
+            if p.get("name_ru"):  # у точки вне ряда на широком экране подписано и имя; подпись стоит под точкой, прижата к краю
+                dx, dy, an = (0, 26, "middle") if narrow else (w - x, 31, "end")
+                name = "" if narrow else self.t(p, "name") + ", "
+            o.append(f'<text class="lbl{kind}" x="{x + dx:.1f}" y="{y + dy:.1f}" text-anchor="{an}">{esc(name + self.t(c, "show"))}</text>')
         o.append("</svg>")
         return "".join(o)
 
@@ -414,7 +410,7 @@ class Page:
                "themes": [t[self.lang] for t in self.themes.meta], "mon": self.s["mon"], "site": SITE,
                "marks": [{"d": (dt.date.fromisoformat(m["date"]) - start).days, "k": self.themes.order.index(m["theme"]),
                           "t": m[self.lang]} for m in spec.get("marks", [])]}
-        return (f'<figure class="fig wide" id="pulse"><figcaption><div class="fig-h">{self.inline(ru_plural(title) if self.lang == "ru" else title)}</div>'
+        return (f'<figure class="fig" id="pulse"><figcaption><div class="fig-h">{self.inline(ru_plural(title) if self.lang == "ru" else title)}</div>'
                 f'<div class="fig-s">{self.inline(self.t(spec, "sub"))}</div></figcaption>'
                 f'<div class="pulse" data-pulse="{attr(json.dumps(cfg, ensure_ascii=False))}"><div class="pls">{rows}</div></div>'
                 f'<div class="fig-c">{self.inline(note)}</div>'
@@ -459,11 +455,12 @@ class Page:
     # ── первый экран ─────────────────────────────────────────────────────────
 
     def band(self) -> str:
-        """Сто точек: чёрные — прошлый квартал, оранжевые — прибавка этого, серые — остальное."""
+        """Сто точек: серые — прошлый квартал, оранжевые — прибавка этого, бледные — остальное, проверять приходится все."""
         spec = self.charts["cover"]
         a, b = (round(self.claims[x["claim"]]["value"]) for x in spec["sides"])
         dots = "".join('<i class="a"></i>' if k < a else f'<i class="b" style="--n:{k - a}"></i>' if k < b else "<i></i>" for k in range(100))
         marks = "".join(f'<div style="--c:{-(-v // 5)}"><b>{v}</b>{esc(x[self.lang])}</div>' for v, x in zip((a, b), spec["sides"]))
+        marks += f'<div class="all" style="--c:20"><b>100</b>{esc(self.t(spec, "all"))}</div>'
         label = "; ".join(f"{x[self.lang]}: {self.s['of100'].format(v)}" for v, x in zip((a, b), spec["sides"]))
         return (f'<div class="band"><div class="dots" role="img" aria-label="{attr(label)}">{dots}</div>'
                 f'<div class="at" aria-hidden="true">{marks}</div><p class="cap">{esc(typo(self.t(spec, "foot"), self.lang))}</p></div>')
@@ -528,7 +525,7 @@ class Page:
             "cats": "".join(f'<a href="{home}?cat={k}"{" class=active" if k == "tech" else ""}>{v}</a>' for k, v in s["cats"]),
             "toc": toc, "content": content, "claims": json.dumps(self.popover_data(), ensure_ascii=False).replace("</", "<\\/"),
             "ui": json.dumps({k: s[k] for k in ("open_source", "open_news", "q", "grade", "close")}, ensure_ascii=False),
-            "latest": s["latest"], "related": self.related(), "sub_p": esc(typo(s["sub_p"], self.lang)), "sub_b": s["sub_b"],
+            "latest": s["latest"], "related": self.related(), "sub_p": self.inline(s["sub_p"]),
             "jsonld": json.dumps({
                 "@context": "https://schema.org", "@type": "Article", "headline": title, "url": self.url(),
                 "mainEntityOfPage": {"@type": "WebPage", "@id": self.url()}, "inLanguage": self.lang,

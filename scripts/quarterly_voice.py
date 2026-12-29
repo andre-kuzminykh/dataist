@@ -31,11 +31,12 @@ def plain(text: str) -> str:
 
 # ── числа словами ────────────────────────────────────────────────────────────
 
-def _numerals() -> dict[str, int]:
+def _numerals() -> dict[str, float]:
     out = {}
-    def add(n: int, forms: str) -> None:
+    def add(n: float, forms: str) -> None:
         out.update({f: n for f in forms.split()})
     add(1, "один одна одно одну одного одной одним одном")
+    add(1.5, "полтора полторы полутора")
     add(2, "два две двух двум двумя")
     add(3, "три трёх трех трём трем тремя")
     add(4, "четыре четырёх четырех четырём четырем четырьмя")
