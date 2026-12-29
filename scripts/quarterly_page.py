@@ -36,7 +36,9 @@ STR = {
         "open_source": "Открыть источник", "open_news": "Новость на «Датаисте»", "quote": "Дословно",
         "grade": {"doc": "документ", "measure": "замер", "claim": "заявление"},
         "legend": "Как читать числа",
-        "legend_text": "Подчёркнутое число открывает карточку с источником и дословной цитатой.",
+        "legend_text": "Подчёркнутое число открывает карточку: источник, цитата или расчёт. Линия показывает, на чём оно держится:", "legend_or": "или",
+        "panel_h": "Показатели, за которыми мы следим каждый квартал",
+        "panel_s": "Под числом — прошлое значение, внизу — как часто выходят данные.", "q_name": "{n}-й квартал",
         "legend_doc": "документ: статистика, отчётность, регуляторы, рецензируемые статьи",
         "legend_measure": "замер: тест, опыт, подсчёт, опрос с понятными правилами",
         "legend_claim": "заявление: компания о себе, оценка руководителей, пересказ",
@@ -67,7 +69,9 @@ STR = {
         "open_source": "Open the source", "open_news": "Story on Dataist", "quote": "Verbatim",
         "grade": {"doc": "document", "measure": "measurement", "claim": "claim"},
         "legend": "How to read the numbers",
-        "legend_text": "An underlined number opens a card with its source and a verbatim quote.",
+        "legend_text": "An underlined number opens a card: the source and a quote or calculation. The line shows what the number rests on:", "legend_or": "or",
+        "panel_h": "Indicators we track every quarter",
+        "panel_s": "Below each number is its previous value; the last line says how often the data comes out.", "q_name": "Q{n}",
         "legend_doc": "document: statistics, filings, regulators, peer-reviewed papers",
         "legend_measure": "measurement: test, experiment, count, survey with clear rules",
         "legend_claim": "claim: a company about itself, managers’ ratings, second-hand figures",
@@ -391,6 +395,7 @@ class Page:
 
     def b_panel(self) -> str:
         cells = []
+        theme = {t["key"]: t[self.lang] for t in self.themes.meta}
         for i in self.indicators:
             now = i["values"][self.q]
             before = max((k for k in i["values"] if k < self.q), default=None)
@@ -401,11 +406,17 @@ class Page:
             was = ""
             if before:
                 b = i["values"][before]
-                label = self.t(b, "label") or before
+                label = self.t(b, "label") or self.quarter_name(before)
                 was = f'<div class="pw"><span>{esc(label)}</span> {esc(typo(self.t(b, "show"), self.lang))}</div>'
-            cells.append(f'<div class="pc"><div class="pv">{v}</div>{was}<div class="pl">{self.inline(self.t(i, "name"))}</div>'
+            cells.append(f'<div class="pc"><div class="pt">{esc(theme[i["theme"]])}</div><div class="pv">{v}</div>{was}<div class="pl">{self.inline(self.t(i, "name"))}</div>'
                          f'<div class="pf">{esc(self.t(i, "cadence"))}</div></div>')
-        return f'<div class="panel">{"".join(cells)}</div>'
+        return (f'<div class="panel-t"><div class="fig-h">{esc(self.s["panel_h"])}</div><div class="fig-s">{esc(self.s["panel_s"])}</div></div>'
+                f'<div class="panel">{"".join(cells)}</div>')
+
+    def quarter_name(self, q: str) -> str:
+        """«3-й квартал» для того же года, иначе с годом."""
+        name = self.s["q_name"].format(n=q[-1])
+        return name if q[:4] == self.q[:4] else f"{name} {q[:4]}"
 
     def b_pulse(self) -> str:
         spec = self.charts["pulse"]
@@ -519,6 +530,11 @@ class Page:
         if self.lang == "ru":
             chips = [ru_plural(c) for c in chips]
         title = f"{f['title']}: {f['accent']}"
+
+        def kind(grade: str) -> str:
+            name, what = s[f"legend_{grade}"].split(": ", 1)
+            return f'<span class="c c-{grade}">{name}</span> ({esc(what)})'
+
         fill = {
             "lang": self.lang, "title": attr(title), "headline": esc(typo(f["title"], self.lang)), "accent": esc(typo(f["accent"], self.lang)),
             "sub": self.inline(f["sub"]), "description": attr(f["description"]), "teaser": attr(f["teaser"]), "url": self.url(),
@@ -528,9 +544,8 @@ class Page:
             "theme": s["theme"], "lang_label": s["langs"], "home_url": home, "langs": f'{langs["ru"]}<i aria-hidden="true">|</i>{langs["en"]}',
             "cats": "".join(f'<a href="{home}?cat={k}" class="catb{" active" if k == "tech" else ""}">{v}</a>' for k, v in s["cats"]),
             "chips": "".join(f'<span class="chip">{typo(c, self.lang)}</span>' for c in chips), "toc": toc, "content": content,
-            "legend": (f'<div class="legend"><b>{s["legend"]}.</b> {s["legend_text"]} <span class="c c-doc">{s["legend_doc"].split(":")[0]}</span>:{esc(s["legend_doc"].split(":")[1])}; '
-                       f'<span class="c c-measure">{s["legend_measure"].split(":")[0]}</span>:{esc(s["legend_measure"].split(":")[1])}; '
-                       f'<span class="c c-claim">{s["legend_claim"].split(":")[0]}</span>:{esc(s["legend_claim"].split(":")[1])}. {esc(typo(f.get("made", ""), self.lang))}</div>'),
+            "legend": (f'<div class="legend"><b>{s["legend"]}.</b> {s["legend_text"]} {kind("doc")}, {kind("measure")} {s["legend_or"]} {kind("claim")}. '
+                       f'{esc(typo(f.get("made", ""), self.lang))}</div>'),
             "claims": json.dumps(self.popover_data(), ensure_ascii=False).replace("</", "<\\/"),
             "ui": json.dumps({k: s[k] for k in ("open_source", "open_news", "quote", "grade", "close")}, ensure_ascii=False),
             "latest": s["latest"], "latest_all": s["latest_all"], "related": self.related(), "sub_h": s["sub_h"], "sub_p": s["sub_p"],

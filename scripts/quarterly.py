@@ -399,7 +399,7 @@ def cmd_check(args) -> int:
     pulse = read_json(QROOT / q / "pulse.json")
     out.add(make_pulse(q) == pulse, "pulse.json воспроизводится одной командой", f"{pulse['total']['items']} новостей")
     acc = (pulse["accuracy"] or {}).get("accept", 0)
-    out.add(acc >= lim["accuracy"], f"темы размечены верно ≥{lim['accuracy']}% на контрольной выборке", f"{acc}%")
+    out.add(acc >= lim["accuracy"], f"тема новости подходит по смыслу ≥{lim['accuracy']}% на контрольной выборке", f"{acc}%")
 
     # стиль
     text = visible_text(ru)
@@ -496,7 +496,7 @@ def fetch_text(url: str) -> tuple[str, str]:
 def squash(s: str) -> str:
     s = html.unescape(s).lower()
     s = s.replace("’", "'").replace("‘", "'").replace("“", '"').replace("”", '"').replace("–", "-").replace("—", "-")
-    s = re.sub(r"<[^>]+>", " ", s)
+    s = re.sub(r"</?[a-z][^<>]*>", " ", s)  # только теги: в статьях бывает «p < 0,01»
     return re.sub(r"[^a-zа-яё0-9%$€£.]+", "", s)
 
 
