@@ -109,7 +109,7 @@
   })();
 
   /* заголовок печатается, дорожка чтения, рельс глав, справки по ссылке */
-  var h = el('.ty'); if (h && !calm.matches) { h.innerHTML = h.textContent.split('').map(function (c, i) { return '<i style="--i:' + i + '">' + (c === ' ' ? '&nbsp;' : c) + '</i>'; }).join(''); }
+  var h = el('.ty'); if (h && !calm.matches) { h.innerHTML = h.textContent.split('').map(function (c, i) { return '<i style="--i:' + i + '">' + (c === ' ' ? '&nbsp;' : c) + '</i>'; }).join(''); el('.cur').style.setProperty('--n', h.children.length); el('.cur').classList.add('go'); }
   var bar = el('.bar i'), tick = 0, hs = els('h2[id]'), rail = els('.rail a'); function read() { tick = 0; var d = doc.documentElement, end = el('.end').getBoundingClientRect().top + win.scrollY - win.innerHeight, i = -1; bar.style.setProperty('--r', lim(win.scrollY / Math.max(1, end), 0, 1) * 100 + '%'); hs.forEach(function (x, j) { if (x.getBoundingClientRect().top < win.innerHeight * .5) i = j; }); rail.forEach(function (a, j) { a.classList.toggle('on', j === i); }); }
   win.addEventListener('scroll', function () { if (!tick) tick = win.requestAnimationFrame(read); }, { passive: true }); read();
   function unfold() { var id = location.hash.slice(1), x; try { x = id && doc.getElementById(decodeURIComponent(id)); } catch (e) { } if (x && x.tagName === 'DETAILS') { x.open = true; x.scrollIntoView(); } }
