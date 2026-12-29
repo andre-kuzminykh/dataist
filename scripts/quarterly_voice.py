@@ -132,7 +132,8 @@ def expected(ref: str, claims: dict, q: str) -> list[float]:
         vals = [claims.get(c, {}).get("value") for c in ids]
         if len(ids) == 2:
             return [vals[0] / vals[1]] if all(vals) else []
-        return ([vals[0]] if isinstance(vals[0], (int, float)) else []) + written(claims.get(ids[0], {}).get("show_ru", ""))
+        show = claims.get(ids[0], {}).get("show_ru", "")
+        return ([vals[0]] if isinstance(vals[0], (int, float)) else []) + written(show) + spoken(show)
     if ref.startswith("n:"):
         slug = next((s for s, (n, _) in Q.news_numbers().items() if n == int(ref[2:])), "")
         page = Q.NEWS / slug / "index.html"

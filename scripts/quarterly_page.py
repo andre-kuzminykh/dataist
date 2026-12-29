@@ -106,9 +106,12 @@ def typo(s: str, lang: str) -> str:
                    r"\1" + NB, s, flags=re.I)
         s = re.sub(r"(?<=[А-Яа-яЁё]) (?=(?:ли|бы|же)(?!\w))", NB, s)
         s = re.sub(r"(?<!\w)(из|нью)-(?=(?:за|под|йорк))", r"\1-" + WJ, s, flags=re.I)
-        s = re.sub(r"(?<=\d) (?=(?:млрд|млн|тыс|трлн|ГВт|МВт|ТВт|ГБ|мин|час|дн|мес|недел|квартал|год|лет|раз|из|п\.)\b)", NB, s)
+        s = re.sub(r"(?<=\w)-(?=(?:то|либо|нибудь)(?!\w))", "-" + WJ, s)
+        s = re.sub(r"(?<=\d) (?=(?:млрд|млн|трлн|ГВт|МВт|ТВт|ГБ|лет|из|ма[йя])\b"
+                   r"|тыс|миллион|миллиард|мин|час|дн|мес|недел|квартал|год|раз|январ|феврал|март|апрел|июн|июл|август|сентябр|октябр|ноябр|декабр)", NB, s)
     else:
         s = re.sub(r"(?<=\d) (?=(?:billion|million|trillion|thousand|GW|MW|TWh|GB|hours|minutes|months|days|years|of)\b)", NB, s)
+        s = re.sub(r"\b(January|February|March|April|May|June|July|August|September|October|November|December) (?=\d)", r"\1" + NB, s)
         s = re.sub(r" (?=[—–] )", NB, s)
     s = re.sub(r"(?<=\d)–(?=\d)", WJ + "–" + WJ, s)  # «22–25 лет» не рвётся
     return re.sub(r"(?<![\w-])([A-ZА-ЯЁ]{1,4}-)(?=\w)", r"\1" + WJ, s)  # «ИИ-ответ», «GPT-6» тоже
@@ -490,9 +493,12 @@ class Page:
     def popover_data(self) -> dict:
         def when(x: dict) -> str:  # дата нужна, если её нет в подписи источника
             return "" if re.search(r"20\d\d", self.t(x, "who")) else fdate(x["date"], self.lang)
+        def more(x: dict) -> list:  # другие ссылки: своё имя, если оно есть, иначе адрес сайта
+            return [[m.get(f"name_{self.lang}") or m.get("name") or re.sub(r"^https?://(?:www\.)?([^/]+).*", r"\1", m["url"]), m["url"]]
+                    for m in x.get("more", [])]
         order = self.used + [c for c in self.claims if c not in self.used]
-        return {c: [self.t(x, "show"), self.t(x, "what"), self.t(x, "who"), x["quote"], x["grade"], x.get("news") or 0,
-                    [m["url"] for m in x.get("more", [])], when(x), self.t(x, "math"), x["url"]] for c, x in ((c, self.claims[c]) for c in order)}
+        return {c: [self.t(x, "show"), typo(self.t(x, "what"), self.lang), typo(self.t(x, "who"), self.lang), x["quote"], x["grade"],
+                    x.get("news") or 0, more(x), when(x), self.t(x, "math"), x["url"]] for c, x in ((c, self.claims[c]) for c in order)}
 
     def related(self) -> str:
         items = Q.read_json(Q.ROOT / STR[self.lang]["dir"] / "index.json")

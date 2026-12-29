@@ -167,17 +167,24 @@ details{font-size:13.5px;margin-top:10px}summary{cursor:pointer;color:var(--mut)
 .tb thead th{font-size:13.5px;color:var(--mut);padding:0 18px 8px 0;border:0}
 .tb tbody th{font-weight:600;color:var(--ink)}.tb tbody tr:last-child>*{border-bottom:1px solid var(--line)}
 .tb tr>:last-child{padding-right:0}
-.tb.plain{font-size:13.5px}.tb.plain th,.tb.plain td{padding-block:8px}.tb.num td{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tb.plain{font-size:13.5px}.tb.plain th,.tb.plain td{padding-block:8px}
+.reg{table-layout:fixed}.reg th{width:118px}.reg td:nth-child(3){width:200px}.reg td:last-child{width:76px;color:var(--mut)}.tb.num td{font-variant-numeric:tabular-nums;white-space:nowrap}
 @media(max-width:700px){
   .cards thead{display:none}.cards,.cards tbody,.cards tr,.cards th,.cards td{display:block}
   .cards tr{padding:15px 0;border-top:1px solid var(--line)}.cards tr:last-child{border-bottom:1px solid var(--line)}
   .cards.tb tbody tr>*{border:0;padding:0}.cards.tb tbody th{font-size:17px}
   .cards td{margin-top:7px}.cards td::before{content:attr(data-l);display:block;font-size:13.5px;color:var(--mut)}
+  .reg,.reg tbody{display:block}.reg tr{display:grid;grid-template-columns:1fr auto;gap:3px 14px;padding:11px 0;border-top:1px solid var(--line)}
+  .tb.reg tbody tr>*{border:0;padding:0;width:auto}.reg td:nth-child(2){grid-area:2/1/3/3}.reg td:nth-child(3){grid-area:3/1/4/3}
 }
 .tb.ind th,.tb.ind td{padding-block:8px}.tb.ind tbody th{font-weight:400;color:var(--text)}.ind td,.ind thead th{white-space:nowrap}.ind td{font-variant-numeric:tabular-nums}
-.ind .now{font-weight:600;color:var(--ink)}.ind small{display:block;font-size:13px;font-variant-numeric:normal}
-@media(max-width:700px){.tb.ind{font-size:15px}.tb.ind th,.tb.ind td{padding-right:14px}}
-@media(max-width:380px){.tb.ind{font-size:14px}.tb.ind th,.tb.ind td{padding-right:11px}}
+.ind .now{font-weight:600;color:var(--ink)}.ind small{margin-left:7px;font-size:13px;font-variant-numeric:normal}
+/* на телефоне название занимает всю ширину, под ним два числа под своими кварталами */
+@media(max-width:700px){
+  .ind,.ind thead,.ind tbody{display:block}.tb.ind tbody tr>*,.tb.ind thead tr>*{border:0;padding:0}.ind tbody tr:last-child{border-bottom:1px solid var(--line)}
+  .ind tr{display:grid;grid-template-columns:1fr 1fr;gap:3px 16px;padding:10px 0;border-top:1px solid var(--line)}
+  .ind thead tr{border:0;padding:0 0 8px}.ind thead th:first-child{display:none}.ind tbody th{grid-column:1/-1}
+}
 
 .pulse{min-height:380px}.pulse canvas{display:block;width:100%;cursor:pointer}
 .pls{display:grid;gap:8px;font-size:13.5px;color:var(--mut)}.pulse.on .pls{display:none}
@@ -282,7 +289,6 @@ bd.addEventListener('click',function(e){if(e.target.closest('#tocClose')||e.targ
 var C=JSON.parse($('#claims').textContent), U=JSON.parse($('#ui').textContent), pop=$('#pop'), owner=null, timer=null;
 function el(t,c,x){var e=document.createElement(t); if(c)e.className=c; if(x!=null)e.textContent=x; return e}
 function link(t,u){var a=el('a','src',t); a.href=u; a.target='_blank'; a.rel='noopener'; return a}
-function host(u){return u.split('/')[2].replace(/^www\./,'')}
 function place(box,r,w){
   if(innerWidth<=640&&box===pop)return;
   var x=Math.max(12,Math.min(r.left+r.width/2-w/2,innerWidth-w-12)), h=box.offsetHeight, above=r.top>h+90||r.top>innerHeight-r.bottom;
@@ -295,7 +301,7 @@ function openPop(a){
   pop.appendChild(el('div','q',c[8]||U.q[0]+c[3]+U.q[1]));
   pop.appendChild(el('div','s',c[2]+(c[7]?', '+c[7]:'')+' · '+U.grade[c[4]]));
   l.appendChild(link(U.open_source,c[9]));
-  c[6].forEach(function(u){l.appendChild(link(host(u),u))});
+  c[6].forEach(function(m){l.appendChild(link(m[0],m[1]))});
   if(c[5])l.appendChild(link(U.open_news,'https://dataist.ai/'+c[5])); pop.appendChild(l);
   var x=el('button','x','✕'); x.setAttribute('aria-label',U.close); x.onclick=closePop; pop.appendChild(x);
   pop.classList.add('on'); place(pop,a.getBoundingClientRect(),pop.offsetWidth);
@@ -338,10 +344,10 @@ $$('[data-calc]').forEach(function(f){
 /* реестр: таблица собирается из тех же записей, что и карточки, когда её открывают */
 $$('[data-reg]').forEach(function(d){d.addEventListener('toggle',function(){
   var box=$('.tw',d); if(!d.open||box.firstChild)return;
-  var t=el('table','tb plain'), b=el('tbody');
+  var t=el('table','tb plain reg'), b=el('tbody');
   Object.keys(C).forEach(function(k){
     var c=C[k], r=el('tr'), v=el('th','',c[0]), s=el('td'); v.scope='row';
-    s.appendChild(link(c[2],c[9])); c[6].forEach(function(u){s.appendChild(document.createTextNode(' · ')); s.appendChild(link(host(u),u))});
+    s.appendChild(link(c[2],c[9])); c[6].forEach(function(m){s.appendChild(document.createTextNode(' · ')); s.appendChild(link(m[0],m[1]))});
     [v,el('td','',c[1]),s,el('td','',U.grade[c[4]])].forEach(function(x){r.appendChild(x)}); b.appendChild(r);
   });
   t.appendChild(b); box.appendChild(t);
