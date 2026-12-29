@@ -59,7 +59,7 @@ STR = {
             "win": "С ИИ на задачу уйдёт {a} мин вместо {h}, экономия {p}%.", "lose": "С ИИ на задачу уйдёт {a} мин вместо {h}, потеря {p}%.",
             "zero": "С ИИ на задачу уйдут те же {h} мин.", "thr": "Начинать с него выгодно, когда без переделки проходит больше {t}% работ.",
             "never": "Проверка занимает не меньше, чем сама работа, поэтому он здесь не окупится.",
-            "note": "Время — это проверка и переделка того, что не прошло. Формула и начальные числа взяты из работы OpenAI о GDPval, 39% — доля GPT-5. Время генерации и цена пропущенной ошибки не учтены."},
+            "note": "Считаем время на проверку и переделку того, что не прошло. Формула и начальные числа взяты из работы OpenAI о тесте GDPval, 39% — доля удачных ответов GPT-5. Время генерации и цена пропущенной ошибки не учтены."},
     },
     "en": {
         "lang": "en", "dir": "technology/en", "site": "Dataist / Technology", "brand": "DATAIST",
@@ -84,7 +84,7 @@ STR = {
             "win": "With AI the task takes {a} min instead of {h}, a saving of {p}%.", "lose": "With AI the task takes {a} min instead of {h}, a loss of {p}%.",
             "zero": "With AI the task takes the same {h} min.", "thr": "It pays to start with AI when more than {t}% of results need no rework.",
             "never": "Checking takes at least as long as the work itself, so AI will not pay off here.",
-            "note": "The time is checking plus redoing what was not accepted. The formula and starting values come from OpenAI’s GDPval paper; 39% is GPT-5’s share. Generation time and the cost of a missed error are left out."},
+            "note": "The time is checking plus redoing what was not accepted. The formula and starting values come from OpenAI’s paper on the GDPval test; 39% is the share of GPT-5’s answers that passed. Generation time and the cost of a missed error are left out."},
     },
 }
 
@@ -405,13 +405,13 @@ class Page:
         rows = "".join(f"<span>{esc(t[self.lang])}</span>" for t in self.themes.meta)
         start, end = Q.quarter_range(self.q)
         fill = {"n": self.num(self.pulse["total"]["items"]), "acc": self.pulse["accuracy"]["accept"]}
-        title, note = (self.t(spec, k).format(**fill) for k in ("title", "note"))
+        title, sub, note = (self.t(spec, k).format(**fill) for k in ("title", "sub", "note"))
         cfg = {"src": "news.json", "days": (end - start).days + 1, "start": start.isoformat(),
                "themes": [t[self.lang] for t in self.themes.meta], "mon": self.s["mon"], "site": SITE,
                "marks": [{"d": (dt.date.fromisoformat(m["date"]) - start).days, "k": self.themes.order.index(m["theme"]),
                           "t": m[self.lang]} for m in spec.get("marks", [])]}
         return (f'<figure class="fig" id="pulse"><figcaption><div class="fig-h">{self.inline(ru_plural(title) if self.lang == "ru" else title)}</div>'
-                f'<div class="fig-s">{self.inline(self.t(spec, "sub"))}</div></figcaption>'
+                f'<div class="fig-s">{self.inline(sub)}</div></figcaption>'
                 f'<div class="pulse" data-pulse="{attr(json.dumps(cfg, ensure_ascii=False))}"><div class="pls">{rows}</div></div>'
                 f'<div class="fig-c">{self.inline(note)}</div>'
                 f'<details><summary>{self.s["table"]}</summary><div class="tw"><table class="tb plain num">'

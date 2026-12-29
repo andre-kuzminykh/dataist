@@ -5,6 +5,7 @@
    node scripts/quarterly_view.js check 2026Q4 [папка]  открыть обе страницы на ширине 360, 768 и 1440
                                                         в светлой и тёмной теме: нет ли прокрутки вбок,
                                                         ошибок, пустых графиков, бледного текста;
+                                                        открыть карточку каждого числа на ноутбуке и телефоне;
                                                         сверить оформление с quarterly/acceptance.json (page);
                                                         в папку, если она указана, кладутся снимки экрана
 
@@ -88,6 +89,24 @@ function look(minContrast) {
   };
 }
 
+/* Работает внутри страницы: открыть карточку каждого числа и посмотреть, целиком ли она на экране. */
+async function cards() {
+  const pop = document.querySelector('#pop'), all = JSON.parse(document.querySelector('#claims').textContent), bad = new Set();
+  const touch = matchMedia('(hover: none)').matches, links = [...document.querySelectorAll('a.c[data-c]')];
+  document.querySelectorAll('details:not([data-reg])').forEach(d => { d.open = true; });
+  for (const a of links) {
+    const id = a.getAttribute('data-c');
+    a.scrollIntoView({ block: 'center', behavior: 'instant' });
+    a.dispatchEvent(touch ? new MouseEvent('click', { bubbles: true, cancelable: true }) : new FocusEvent('focus'));
+    await new Promise(r => requestAnimationFrame(r));
+    const r = pop.getBoundingClientRect(), v = pop.querySelector('.v');
+    if (!pop.classList.contains('on') || !v || v.textContent !== all[id][0] || !pop.querySelector('.l a')) bad.add(id + ' не открылась');
+    else if (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) bad.add(id + ' не помещается на экран');
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+  }
+  return { n: links.length, bad: [...bad] };
+}
+
 async function check(browser) {
   const rules = JSON.parse(fs.readFileSync(path.join(ROOT, 'quarterly', 'acceptance.json'), 'utf8')).page;
   const srv = http.createServer((q, r) => {
@@ -167,6 +186,14 @@ async function check(browser) {
     if (height > rules.height_1280) fail(`высота ${height}px при ширине 1280, можно ${rules.height_1280}`);
     console.log(`${lang}: высота ${height}px из ${rules.height_1280}, в сжатом виде ${kb.toFixed(0)} КБ из ${rules.html_gzip_kb}`);
     await page.close();
+    for (const [where, opt] of [['ноутбук', { viewport: { width: 1280, height: 720 } }], ['телефон', { viewport: { width: 390, height: 740 }, hasTouch: true, isMobile: true }]]) {
+      const p = await browser.newPage(opt);
+      await p.goto(`http://127.0.0.1:${port}/${path.relative(ROOT, pageDir(lang))}/`, { waitUntil: 'load' });
+      const r = await p.evaluate(cards);
+      if (r.bad.length) fail(`${where}, карточки чисел: ` + r.bad.slice(0, 8).join(', '));
+      console.log(`${lang}: ${where}, карточек на экране целиком ${r.n - r.bad.length} из ${r.n}`);
+      await p.close();
+    }
   }
   srv.close();
   console.log(bad.length ? '\n' + bad.join('\n') : '\nВёрстка в порядке: 12 вариантов из 12');
