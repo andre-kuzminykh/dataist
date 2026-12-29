@@ -23,7 +23,7 @@ def nb(s):
         x=re.sub(r'(?<=\d) (?=\d{3}(?!\d))','\u00a0',x); x=re.sub(r'(?<=\d) (?=[а-яёА-ЯЁ$%])','\u00a0',x); x=re.sub(r'(?<=[A-Za-z]) (?=\d)','\u00a0',x)
         for _ in range(2): x=re.sub(r'(?<![а-яёА-ЯЁa-zA-Z0-9])([а-яёА-ЯЁ]{1,2}) (?=\S)','\\1\u00a0',x)
         x=re.sub(r' (?=[—–])','\u00a0',x); x=re.sub(r' (?=(?:бы|же|ли|ли,|бы,|же,)(?![а-яё]))','\u00a0',x); return x
-    g=lambda x:re.sub(r'(?<![\w\-])((?:[Кк]ое-)[а-яё]+|[а-яёА-ЯЁ]+-(?:то|нибудь|либо|за)|И[ИТ]-[а-яё]{1,14}|\d+(?:-[а-яё]+|(?:,\d+)?–\d+(?:,\d+)?)|[A-Za-z]+(?:-[A-Za-z0-9.]*[A-Za-z0-9])+)(?![\w\-])',lambda m:m.group(1) if len(m.group(1))>22 else f'<span class="nb">{m.group(1)}</span>',x)
+    g=lambda x:re.sub(r'(?<![\w\-])((?:[Кк]ое|[Пп]о)-[а-яё]+|[а-яёА-ЯЁ]+-(?:то|нибудь|либо|за)|И[ИТ]-[а-яё]{1,14}|\d+(?:-[а-яё]+|(?:,\d+)?–\d+(?:,\d+)?)|[A-Za-z]+(?:-[A-Za-z0-9.]*[A-Za-z0-9])+)(?![\w\-])',lambda m:m.group(1) if len(m.group(1))>22 else f'<span class="nb">{m.group(1)}</span>',x)
     return ''.join(p if p.startswith('<') else g(f(p)) for p in re.split(r'(<[^>]+>)',s))
 def inl(s):
     s=html.escape(s,quote=False); s=re.sub(r'\*\*(.+?)\*\*',r'<strong>\1</strong>',s)

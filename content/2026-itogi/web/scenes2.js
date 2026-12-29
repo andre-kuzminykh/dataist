@@ -66,21 +66,24 @@ SC.board = function (F) {
 
 /* ---------- ночь семнадцати агентов: чип, стихи, дочка, свадьба ---------- */
 SC.wedding = function (F) {
-  var PAIR = [], NODE = [], CHIP, KID, k, bots = [];
+  var PAIR = [], NODE = [], DIP, CHIP, KID, k, all = [];
   (function () {
-    var all = [], i, j, s = 7, deg = new Array(17).fill(0), a; for (i = 0; i < 17; i++) for (j = i + 1; j < 17; j++) { s = s * 48271 % 2147483647; all.push([i, j, s]); }
-    all.sort(function (a, b) { return a[2] - b[2]; }); for (i = 0; i < 17; i++) PAIR.push([i, (i + 1) % 17]); all.forEach(function (e) { if (PAIR.length < 71 && !(e[1] === e[0] + 1 || e[0] === 0 && e[1] === 16)) PAIR.push([e[0], e[1]]); });
+    var i, j, s = 7, a; for (i = 0; i < 17; i++) for (j = i + 1; j < 17; j++) { s = s * 48271 % 2147483647; all.push([i, j, s]); }
+    all.sort(function (a, b) { return a[2] - b[2]; });
     a = Pix(30, 30); a.box(6, 6, 18, 18, VIO).box(8, 8, 14, 14, V3).frame(11, 11, 8, 8, LIL).box(13, 13, 4, 4, OR); for (i = 0; i < 6; i++) { a.box(8 + i * 2 + (i > 2 ? 2 : 0), 1, 1, 5, LIL).box(8 + i * 2 + (i > 2 ? 2 : 0), 24, 1, 5, LIL).box(1, 8 + i * 2 + (i > 2 ? 2 : 0), 5, 1, LIL).box(24, 8 + i * 2 + (i > 2 ? 2 : 0), 5, 1, LIL); } CHIP = a.list();
     a = Pix(16, 18); a.box(3, 1, 10, 1, PEACH).box(2, 2, 12, 9, PEACH).box(3, 11, 10, 1, PEACH).box(5, 5, 2, 3, NIGHT).box(9, 5, 2, 3, NIGHT).box(6, 12, 4, 3, OR).box(5, 15, 2, 2, OR).box(9, 15, 2, 2, OR).box(7, 0, 2, 1, OR).box(6, 9, 4, 1, O3).p(5, 8, O3).p(10, 8, O3); KID = a.list();
   })();
   function grid(l, w, h, s) { return function (i) { var c = l[i % l.length]; F.set(F.cx + (c[0] - w / 2 + .5) * s(), F.cy + (c[1] - h / 2 + .5) * s() + 12, s(), c[2]); }; }
   function verse(i, t) { var r = i >> 7, n = i & 127, w = Math.min(230, F.W - 60), len = [.8, .62, .84, .58, .78, .64, .82, .5][r], on = n / 128 * len < (t - .5 - r * .3) * .9, gap = frac(Math.floor(n / 128 * len * 26 + r * 3) * .381) > .8; F.set(F.cx - w / 2 + n / 128 * len * w, F.cy - 40 + r * 15 + (r > 3 ? 12 : 0), 3, gap || !on ? 0 : r % 2 ? LIL : PALE); }
   function heart(a) { var s = Math.sin(a), x = 16 * s * s * s, y = 13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a); return [F.cx + x * k, F.cy - y * k + 6]; }
-  function love(i, t) { var e = i % 71, n = (i / 71 | 0), A = NODE[PAIR[e][0]], B = NODE[PAIR[e][1]], u = frac(n / 14.43 + t * .05 * (e & 1 ? 1 : -1)), side = e < 17; F.set(mix(A[0], B[0], u), mix(A[1], B[1], u), side ? 3 : F.tall ? 2 : 3, side ? OR : e % 5 === 0 ? PEACH : e % 2 ? VIO : V4); }
+  function love(i, t) { var e = i % 71, n = (i / 71 | 0), A = NODE[PAIR[e][0]], B = NODE[PAIR[e][1]], u = frac(n / 14.43 + (e === 16 ? 0 : t * .05 * (e & 1 ? 1 : -1))), side = e < 17; if (e === 16) { if (u < .5) { B = DIP; u *= 2; } else { A = DIP; u = u * 2 - 1; } } F.set(mix(A[0], B[0], u), mix(A[1], B[1], u), side ? 3 : F.tall ? 2 : 3, side ? OR : e % 5 === 0 ? PEACH : e % 2 ? VIO : V4); }
   return {
     end: 25, still: 21,
     reel: [{ t: 0, f: grid(CHIP, 30, 30, function () { return F.tall ? 6 : 7; }), fly: 1.3, lum: .6 }, { t: 4.4, f: verse, fly: 1.2 }, { t: 9.4, f: grid(KID, 16, 18, function () { return F.tall ? 9 : 10; }), fly: 1.3, lum: .4 }, { t: 13.6, f: love, fly: 1.6 }],
-    lay: function () { k = Math.min((F.H - 86) / 29, (F.W - 40) / 34); NODE = []; var i, a = [], L = 0, p, q = heart(0), n = 0; for (i = 1; i <= 720; i++) { p = heart(i / 720 * TAU); L += Math.hypot(p[0] - q[0], p[1] - q[1]); a.push([L, p]); q = p; } for (i = 0; i < 720; i++) if (n < 17 && a[i][0] >= n / 17 * L) { NODE.push(a[i][1]); n++; } },
+    lay: function () { k = Math.min((F.H - 86) / 29, (F.W - 40) / 34); NODE = []; DIP = heart(0); var i, a = [], L = 0, p, q = DIP, n; for (i = 1; i <= 720; i++) { p = heart(i / 720 * TAU); L += Math.hypot(p[0] - q[0], p[1] - q[1]); a.push([L, p]); q = p; }
+      for (n = 0; n < 17; n++) { q = L / 17 * (1 + Math.min(n, 16 - n) * .9375); if (n > 8) q = L - q; NODE.push(a.find(function (e) { return e[0] >= Math.min(q, L); })[1]); }      /* один на острие, остальные поровну по сторонам, выемка пустая */
+      PAIR = []; for (n = 0; n < 17; n++) PAIR.push([n, (n + 1) % 17]);
+      all.forEach(function (e) { var A = NODE[e[0]], B = NODE[e[1]]; if (PAIR.length < 71 && e[1] !== e[0] + 1 && e[1] - e[0] !== 16 && !((A[0] - F.cx) * (B[0] - F.cx) < 0 && mix(A[1], B[1], (F.cx - A[0]) / (B[0] - A[0])) < DIP[1] + 2)) PAIR.push(e); }); },      /* линии не выходят за сердце над выемкой */
     over: function (t, b, u) {
       var n = F.sc.reel.indexOf(b), s = ['вечер: задание ускорить программу для чипов', 'полночь: вместо программы стихи', 'ночь: на стихах выросла «дочка»', 'следующий вечер: 71 пара на\u00a017\u00a0участников'][n], i;
       if (n === 3) for (i = 0; i < 17; i++) { if (u > .9 + i * .05) F.art(BOT, NODE[i][0] - (F.tall ? 6 : 12), NODE[i][1] - (F.tall ? 6 : 12) + (Math.sin(u * 4 + i * 2) > .6 ? -2 : 0), F.tall ? 1 : 2); }
@@ -91,26 +94,27 @@ SC.wedding = function (F) {
 
 /* ---------- 861 учебная атака и три рубежа ---------- */
 SC.guards = function (F) {
-  var ALL = 861, STOP = 129, SHOW = 17, g1, g2, top, bot, tx;
+  var ALL = 861, STOP = 129, SHOW = 17, g1, g2, top, bot, tx, d, cols, rows;      /* шаг d общий для трёх куч, чтобы их можно было сравнивать на глаз */
+  function cell(right, c, r) { return [right - 1 - d * c - (d >> 1), bot - d * r - (d >> 1)]; }
   function kind(i) { var k = i * 389 % ALL; return k < STOP ? [1, k] : k < STOP + SHOW ? [2, k - STOP] : [0, k - STOP - SHOW]; }
   function run(i, t) {
     if (i >= ALL) { F.set(-9, L1[i] * F.H, 1, 0); return; } var k = kind(i), s = .6 + i / ALL * 8.4, u = t - s, y = mix(top + 4, bot - 4, L2[i]), v = F.W * .3, x = -6 + u * v, m, q;
     if (u < 0) { F.set(-9, y, 3, 0); return; }
-    if (k[0] === 1) { q = F.tall ? 5 : 6; m = [g1 - 5 - (k[1] / 26 | 0) * q, bot - 5 - (k[1] % 26) * (bot - top - 8) / 26]; if (x > m[0]) { q = lim((x - m[0]) / 60, 0, 1); F.set(m[0], mix(y, m[1], q), 4, q < .3 ? WHITE : OR); return; } }
-    if (k[0] === 2 && x > g2 - 6) { q = soft((x - g2 + 6) / 90); F.set(g2 - 8 - (k[1] % 3) * 6 * q, mix(y, bot - 6 - (k[1] / 3 | 0) * 6, q), 4, q < .3 ? WHITE : PEACH); return; }
-    if (x > tx) { q = lim((x - tx) / 50, 0, 1); m = F.tall ? 9 : 19; F.set(tx + 5 + (k[1] % m) * 5, mix(y, bot - 4 - (k[1] / m | 0) * (F.tall ? 2.3 : 5), q), F.tall ? 3 : 4, k[1] % 4 ? VIO : LIL); return; }
+    if (k[0] === 1) { m = cell(g1, k[1] / rows | 0, k[1] % rows); if (x > m[0]) { q = lim((x - m[0]) / 60, 0, 1); F.set(m[0], mix(y, m[1], q), d - 1, q < .3 ? WHITE : OR); return; } }
+    if (k[0] === 2 && x > g2 - 6) { q = soft((x - g2 + 6) / 90); m = cell(g2, k[1] % 3, k[1] / 3 | 0); F.set(mix(g2 - 6, m[0], q), mix(y, m[1], q), d - 1, q < .3 ? WHITE : PEACH); return; }
+    if (x > tx) { q = lim((x - tx) / 50, 0, 1); m = cell(tx + 6 + cols * d, cols - 1 - k[1] % cols, k[1] / cols | 0); F.set(m[0], mix(y, m[1], q), d - 1, (k[1] % cols + (k[1] / cols | 0)) % 4 ? VIO : LIL); return; }
     F.set(x, y + Math.sin(x * .06 + i) * 2, 3, i % 5 ? LIL : PALE);
   }
   return {
     end: 20, still: 16, reel: [{ t: 0, f: run, fly: .4 }],
-    lay: function () { g1 = Math.round(F.W * .34); g2 = Math.round(F.W * .62); top = F.tall ? 104 : 96; bot = F.H - 34; tx = Math.round(F.W * (F.tall ? .78 : .77)); },
-    under: function (t) { F.rect(g1, top - 8, 3, bot - top + 10, t > 1 && frac(t * 3) > .5 && t < 11 ? OR : O4); F.rect(g2, top - 8, 3, bot - top + 10, V4); F.box(tx, top - 8, F.W - tx - 6, bot - top + 12, V3); F.rect(0, bot + 3, F.W, 1, V2, 1); },
+    lay: function () { g1 = Math.round(F.W * (F.tall ? .31 : .29)); g2 = Math.round(F.W * (F.tall ? .55 : .53)); top = F.tall ? 104 : 96; bot = F.H - 34; tx = Math.round(F.W * (F.tall ? .61 : .66)); for (d = 8; d > 3; d--) { cols = Math.floor((F.W - tx - 14) / d); rows = Math.floor((bot - top) / d); if (cols * rows >= ALL - STOP - SHOW) break; } },
+    under: function (t) { F.rect(g1, top - 8, 3, bot - top + 10, t > 1 && frac(t * 3) > .5 && t < 11 ? OR : O4); F.rect(g2, top - 8, 3, bot - top + 10, V4); F.box(tx, top - 8, cols * d + 11, bot - top + 12, V3); F.rect(0, bot + 3, F.W, 1, V2, 1); },
     over: function (t) {
       var n = lim((t - 1.6) / 8.6, 0, 1), k = F.tall ? 3 : 4, x1 = F.tall ? 10 : g1 - 100, z = t > 12.5;
       F.text('атак: ' + Math.round(ALL * lim((t - .6) / 8.4, 0, 1)), 10, bot + 12, PALE);
       F.text(Math.round(15 * n) + '%', x1, F.tall ? 14 : 14, OR, { k: k }); F.lines(F.tall ? ['отбила', 'автоматика'] : ['остановила', 'автоматика'], x1, F.tall ? 54 : 62, PALE);
-      F.text(Math.round(2 * n) + '%', g2 - (F.tall ? 72 : 100), 14, PEACH, { k: k }); F.lines(F.tall ? ['показали', 'людям'] : ['показали', 'людям'], g2 - (F.tall ? 72 : 100), F.tall ? 54 : 62, PALE);
-      F.text(F.tall ? 'прошли' : 'остальные прошли', F.W - 8, bot + 12, LIL, { a: 'r' }); F.text('0', tx + 4, 14, z ? WHITE : V3, { k: k }); F.lines(['тревог'], tx + 4, F.tall ? 54 : 62, z ? WHITE : V3);
+      F.text(Math.round(2 * n) + '%', g2 - (F.tall ? 64 : 92), 14, PEACH, { k: k }); F.lines(['показали', 'людям'], g2 - (F.tall ? 64 : 92), F.tall ? 54 : 62, PALE);
+      F.text('остальные прошли', tx + cols * d + 9, bot + 12, LIL, { a: 'r' }); F.text('0', tx + 4, 14, z ? WHITE : V3, { k: k }); F.lines(['тревог'], tx + 4, F.tall ? 54 : 62, z ? WHITE : V3);
     }
   };
 };

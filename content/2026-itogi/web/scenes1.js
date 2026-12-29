@@ -107,7 +107,7 @@ SC.kettle = function (F) {
       var h = high(t), T = heat(t), Tb = boils(h), hot = T >= Tb - .6, x = right, y, i, q, col = hot ? OR : LIL, m = sp(Math.round(h / 10) * 10 > 8840 ? 8849 : Math.round(h / 10) * 10) + ' м', w = Math.min(150, F.W - x - 42);
       if (F.tall) { y = F.H - 78; F.text('высота', x, y, LIL); F.text(m, x, y + 15, WHITE, { k: 2 }); F.text('давление ' + Math.round(air(h) * 100) + '%', x, y + 48, VIO); F.text(hot ? 'вода кипит при' : 'вода греется', F.W - 12, y, LIL, { a: 'r' }); F.text(Math.round(T) + '°', F.W - 12, y + 16, col, { k: 4, a: 'r' }); }
       else { y = Math.round(F.H * .13); F.text('высота', x, y, LIL); F.text(m, x, y + 16, WHITE, { k: 2 }); F.text('воздух давит на воду', x, y + 58, LIL); F.rect(x, y + 74, w, 7, V2, 1); F.rect(x, y + 74, w * air(h), 7, VIO); F.text(Math.round(air(h) * 100) + '%', x + w + 8, y + 72, PALE); F.text(hot ? 'вода кипит при' : 'вода греется', x, y + 104, LIL); F.text(Math.round(T) + '°', x, y + 122, col, { k: 6 }); }
-      q = PLACES[0]; for (i = 0; i < PLACES.length; i++) if (h >= PLACES[i][0] - 60) q = PLACES[i]; F.text(q[1], F.tall ? F.cx : x, F.tall ? 8 : F.H - 30, PEACH, { a: F.tall ? 'c' : 0, bg: F.tall ? 0 : undefined });
+      q = PLACES[0]; for (i = 0; i < PLACES.length; i++) if (h >= PLACES[i][0] - 60) q = PLACES[i]; F.text(q[1], F.tall ? F.cx : x, F.tall ? 8 : F.H - 17, PEACH, { a: F.tall ? 'c' : 0, bg: F.tall ? 0 : undefined });
     }
   };
 };

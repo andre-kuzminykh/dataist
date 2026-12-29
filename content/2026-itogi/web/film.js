@@ -21,7 +21,9 @@ function wrap(s, max) { var out = [], l = ''; s.split(' ').forEach(function (w) 
 var GLY = {}, gcv = document.createElement('canvas'), gcx; gcv.width = 9; gcv.height = 17; gcx = gcv.getContext('2d', { willReadFrequently: true });
 function glyph(ch) {
   var g = GLY[ch], d, i, x, y; if (g) return g; gcx.clearRect(0, 0, 9, 17); gcx.font = '11px DM'; gcx.textBaseline = 'alphabetic'; gcx.fillStyle = '#fff'; gcx.fillText(ch, 1, 12); d = gcx.getImageData(0, 0, 9, 17).data; g = [];
-  for (y = 0; y < 17; y++) for (x = 0; x < 9; x++) { i = 4 * (y * 9 + x) + 3; if (d[i] > 110) g.push(x - 1, y - 2); } return GLY[ch] = g;
+  for (y = 0; y < 17; y++) for (x = 0; x < 9; x++) { i = 4 * (y * 9 + x) + 3; if (d[i] > 110) g.push(x - 1, y - 2); }
+  if (ch === 'Э') g.push(2, 5); if (ch === 'э') g.push(2, 6);                /* в этом шрифте Э и З различаются одной точкой, добавляю вторую */
+  return GLY[ch] = g;
 }
 
 /* рисунок по клеткам: примитивы, из которых собраны значки */
