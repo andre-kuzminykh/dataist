@@ -44,7 +44,7 @@ STR = {
         "how": "Нажмите на подчёркнутое число, и откроется источник. Точками подчёркнуто то, что компания говорит о себе сама или что известно с чужих слов.",
         "reading": "{n} минут чтения", "listen": "Слушать отчёт", "of100": "{} из ста",
         "table": "Те же данные таблицей", "value": "Значение", "what": "Что измерено", "who": "Кто и когда",
-        "panel": "Показатель", "q_name": "{n}-й квартал",
+        "panel": "Показатель", "was": "Было", "now": "Стало", "q_name": "{n}-й квартал",
         "sources_head": ("Все числа отчёта: ", "{n} записей", "{u} источников"), "download": "Скачать реестр чисел (CSV)",
         "latest": "Ещё о технологиях", "items": "новостей",
         "months": ["", "января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября",
@@ -69,7 +69,7 @@ STR = {
         "how": "Select an underlined number to open its source. A dotted line marks what a company says about itself or what is known second-hand.",
         "reading": "{n} min read", "listen": "Listen to the report", "of100": "{} out of 100",
         "table": "The same data as a table", "value": "Value", "what": "What was measured", "who": "Who and when",
-        "panel": "Indicator", "q_name": "Q{n}",
+        "panel": "Indicator", "was": "Before", "now": "Now", "q_name": "Q{n}",
         "sources_head": ("Every number in the report: ", "{n} entries", "{u} sources"), "download": "Download the numbers (CSV)",
         "latest": "More on technology", "items": "stories",
         "months": ["", "January", "February", "March", "April", "May", "June", "July", "August", "September",
@@ -373,7 +373,7 @@ class Page:
     # ── готовые блоки ────────────────────────────────────────────────────────
 
     def b_panel(self) -> str:
-        """Показатели таблицей: прошлый квартал и этот. Подпись под числом — если оно за другой срок."""
+        """Показатели таблицей: было и стало. Подпись у числа — если оно не за прошлый и не за этот квартал."""
         rows, small = "", lambda t: f"<small>{esc(typo(t, self.lang))}</small>" if t else ""
         for i in self.indicators:
             now, before = i["values"][self.q], max((k for k in i["values"] if k < self.q), default=None)
@@ -384,7 +384,7 @@ class Page:
                 b = i["values"][before]
                 was = esc(typo(self.t(b, "show"), self.lang)) + small(self.t(b, "label") or ("" if before == Q.shift_quarter(self.q, -1) else self.quarter_name(before)))
             rows += (f'<tr><th scope="row">{self.inline(self.t(i, "name"))}</th><td>{was}</td><td>{new}{small(self.t(now, "label"))}</td></tr>')
-        head = "".join(f'<th scope="col">{h}</th>' for h in (self.s["panel"], self.quarter_name(Q.shift_quarter(self.q, -1)), self.quarter_name(self.q)))
+        head = "".join(f'<th scope="col">{h}</th>' for h in (self.s["panel"], self.s["was"], self.s["now"]))
         return f'<table class="tb ind"><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table>'
 
     def quarter_name(self, q: str) -> str:
@@ -430,8 +430,9 @@ class Page:
         def slider(key: str, mn: int, mx: int, val: int, label: str) -> str:
             return (f'<label class="cs"><span>{label}</span><output data-o="{key}"></output>'
                     f'<input type="range" data-i="{key}" min="{mn}" max="{mx}" value="{val}" aria-label="{attr(label)}"></label>')
-        cfg = json.dumps({k: c[k] for k in ("win", "lose", "zero", "thr", "never", "min")}, ensure_ascii=False)
-        return (f'<figure class="fig calc" data-calc="{attr(cfg)}"><figcaption class="fig-h">{c["h"]}</figcaption>'
+        cfg = json.dumps({k: re.sub(r"(?<=}) (?=м|m)", NB, typo(c[k], self.lang))  # «355 мин» и «с него» не рвутся
+                          for k in ("win", "lose", "zero", "thr", "never", "min")}, ensure_ascii=False)
+        return (f'<figure class="fig calc" data-calc="{html.escape(cfg, quote=True)}"><figcaption class="fig-h">{c["h"]}</figcaption>'
                 + slider("h", 10, 960, 404, c["hand"]) + slider("r", 1, 480, 109, c["check"]) + slider("w", 0, 100, 39, c["accept"])
                 + f'<p class="res" aria-live="polite"></p><div class="fig-c">{esc(typo(c["note"], self.lang))}</div></figure>')
 
