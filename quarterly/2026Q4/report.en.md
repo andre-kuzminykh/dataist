@@ -13,7 +13,7 @@ published: 2026-12-29T16:00:00+00:00
 ::: summary The quarter in brief
 Anthropic’s Claude Opus 5.6, run at maximum effort, completed **[53%](c:rli-dec)** of [240](c:rli-n) real freelance projects as well as a human. At the end of September the best model managed [21%](c:rli-sep). The best result from any other company is [23%](c:rli-other).
 
-**Our conclusion: checking cannot keep up with AI, and science and software show it best.** The arXiv research archive capped submissions, yet December brought a record [45,394](c:arxiv-dec). At Atlassian’s customers one reviewer now checks [22](c:atl-rev) code changes a month, up from [13](c:atl-rev0) in January. Of the bugs Anthropic’s scanner found in open-source software, [25%](c:oss-fix) have been fixed.
+**Our conclusion: checking cannot keep up with AI, and science and software show it best.** The arXiv research archive capped submissions, yet December brought a record [45,394](c:arxiv-dec) papers. At Atlassian’s customers one reviewer now checks [22](c:atl-rev) code changes a month, up from [13](c:atl-rev0) in January. Of the bugs Anthropic’s scanner found in open-source software, [25%](c:oss-fix) have been fixed.
 
 In the third quarter Microsoft, Alphabet, Amazon and Meta together spent more on buildings and equipment than their core business brought in: [115%](c:capex-q3) of operating cash flow. That is a first in data going back to late 2014.
 :::
@@ -189,7 +189,7 @@ Tokens are getting cheaper, but agents burn more and more of them. At Atlassian�
 
 ## Data: company messages have become a commodity {#data}
 
-The labs are looking for what is not openly available: traces of real work. Google is buying the archive of the bankrupt airline Spirit for [$10 million](c:spirit), with [about 100 million](c:spirit-mail) staff emails in it. Identities are supposed to be hidden. Closed start-ups [sell their code and chats](n:10315), and brokers [buy up work files](n:10925). A court also let a private company buy [Character.AI users’ private chats](n:11867).
+The labs are looking for what is not openly available: traces of real work. Google is buying the archive of the bankrupt airline Spirit for [$10 million](c:spirit), with [about 100 million](c:spirit-mail) staff emails in it. The emails are to be anonymised. Closed start-ups [sell their code and chats](n:10315), and brokers [buy up work files](n:10925). A court also let a private company buy [Character.AI users’ private chats](n:11867).
 
 **Publishers are losing search and finding a new buyer.** Chartbeat’s data show that search engines bring North American publishers [12%](c:search) of page views, down from [21%](c:search-25) a year ago. Programs already send [60%](c:bots) of page requests on Cloudflare’s network. In the third quarter Reuters earned [about $19 million](c:reuters) from news for AI.
 

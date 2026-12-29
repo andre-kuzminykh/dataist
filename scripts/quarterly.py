@@ -562,7 +562,7 @@ def cmd_new(args) -> int:
     print("Обновить показатели (quarterly/indicators.json):")
     for i in read_json(QROOT / "indicators.json")["indicators"]:
         last = max(i["values"])
-        print(f"  {i['id']:<22} {i['cadence_ru']:<16} последнее {last}: {i['values'][last]['show_ru']:<14} {i['url']}")
+        print(f"  {i['id']:<12} {i['cadence_ru']:<20} последнее {last}: {i['values'][last]['show_ru']:<14} {i['url']}")
     print(f"\nПроверить прогнозы выпуска {prev}:")
     for f in read_json(src / "forecasts.json")["forecasts"]:
         print(f"  до {f['by']}  p={f['p']}  {f['ru']}\n      правило: {f['rule_ru']}  {f['url']}")
