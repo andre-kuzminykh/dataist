@@ -488,7 +488,7 @@ function dim(c, n) { while (n-- > 0 && c) c = DARK[c]; return c; }
 function luck(n, len) { var a = new Float32Array(len || 1400), i; for (i = 0; i < a.length; i++) a[i] = frac(Math.sin((i + n) * 12.9898 + 78.233) * 43758.5453); return a; }
 var L1 = luck(0), L2 = luck(300), L3 = luck(900), L4 = luck(77), L5 = luck(500);
 function sp(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
-function wrap(s, max) { var out = [], l = ''; s.split(' ').forEach(function (w) { if (l && (l + ' ' + w).length > max) { out.push(l); l = w; } else l = l ? l + ' ' + w : w; }); if (l) out.push(l); return out; }
+function wrap(s, max) { var out = [], l = '', n = 2; s = s.replace(/(\d) (?=[а-яё])/g, '$1\u00a0'); while (n--) s = s.replace(/(^|[\s«(])([А-Яа-яЁё]{1,2}) (?=\S)/g, '$1$2\u00a0'); s.split(' ').forEach(function (w) { if (l && (l + ' ' + w).length > max) { out.push(l); l = w; } else l = l ? l + ' ' + w : w; }); if (l) out.push(l); return out; }
 
 /* буквы: шрифт рисуется один раз и дальше живёт как маска 7 на 17 */
 var GLY = {}, gcv = document.createElement('canvas'), gcx; gcv.width = 9; gcv.height = 17; gcx = gcv.getContext('2d', { willReadFrequently: true });
@@ -613,10 +613,10 @@ SC.hero = function (F) {
   function y27(i, t) { var j = i >> 2; cell(b, j < head ? j : head + (j - head) % (b.length - head), i, t, 1); }
   return {
     end: 40, still: 9,
-    reel: [{ t: 0, f: stream, fly: 1.2 }, { t: 2.2, f: y26, fly: 1.7 }, { t: 5.4, f: y27, fly: 1.7, spin: 1.4 }],
+    reel: [{ t: 0, f: stream, fly: 1 }, { t: 1.1, f: y26, fly: 1.4 }, { t: 3.5, f: y27, fly: 1.6, spin: 1.4 }],
     lay: function () { p = Math.max(2, Math.floor(Math.min(F.W * (F.tall ? .98 : .84) / 84, F.H * .5 / 26))); x0 = F.cx - 41.5 * p; F.dy = Math.round(F.H * (F.tall ? .5 : .38)); y0 = F.dy - 13 * p; },
     over: function (t, b, u) {
-      if (b.t < 2 || (b.t < 3 && u < 1.8)) return; var ex = x0 + 22 * p + 9 * p - p / 2, ey = y0 + 12.5 * p, w = Math.round(1.6 * p), h = Math.round(4.6 * p), k = F.look, lx, ly = 0, bl = frac(t / 3.7) > .965 || frac(t / 3.7 + .06) > .985;
+      if (b.f === stream || (b.f === y26 && u < 1.5)) return; var ex = x0 + 22 * p + 9 * p - p / 2, ey = y0 + 12.5 * p, w = Math.round(1.6 * p), h = Math.round(4.6 * p), k = F.look, lx, ly = 0, bl = frac(t / 3.7) > .965 || frac(t / 3.7 + .06) > .985;
       lx = k ? lim((k[0] - ex) / 60, -1, 1) : [0, 0, -1, 0, 1, 0, 1, -1][Math.floor(t / 1.3) % 8]; if (k) ly = lim((k[1] - ey) / 60, -1, 1);
       if (bl) h = Math.max(1, Math.round(p * .6)); ex += lx * 1.3 * p; ey += ly * 1.6 * p; rect2(ex - 2.1 * p - w / 2, ey - h / 2, w, h); rect2(ex + 2.1 * p - w / 2, ey - h / 2, w, h);
       function rect2(x, y, w, h) { F.rect(x, y, w, h, WHITE); }
@@ -637,7 +637,7 @@ var YEAR = (function () {
     ['Апрель', 'Claude Mythos не выпускают: слишком хорошо находит дыры в чужих программах', function () { var o = P(); o.disc(16, 11, 9, LIL, 6).box(7, 11, 3, 5, LIL).box(23, 11, 3, 5, LIL).box(10, 12, 13, 4, 0); o.box(4, 15, 25, 16, VIO).box(4, 15, 25, 2, LIL).disc(16, 22, 2.6, OR).box(15, 23, 3, 5, OR); return o; }],
     ['Май', 'ИИ опровергает гипотезу Эрдёша. Ей было 80 лет', function () { var o = P(); o.word('80', 2, 5, LIL, 2); o.line(1, 25, 30, 5, OR, 2); [[3, 29], [10, 27], [17, 29], [24, 27], [30, 29]].forEach(function (q, i, a) { if (i) o.line(a[i - 1][0], a[i - 1][1], q[0], q[1], V4); }); [[3, 29], [10, 27], [17, 29], [24, 27], [30, 29]].forEach(function (q) { o.box(q[0] - 1, q[1] - 1, 3, 3, PALE); }); return o; }],
     ['Июнь', 'США закрывают иностранцам доступ к двум новым моделям Claude', function () { var o = P(); o.disc(16, 12, 11, VIO, 9.6); for (var y = 2; y < 23; y++) { var w = Math.sqrt(Math.max(0, 110 - (y - 12) * (y - 12))) * .45; o.p(16 - w, y, V4).p(16 + w, y, V4); } o.box(6, 12, 21, 1, V4).box(16, 2, 1, 21, V4).box(8, 6, 17, 1, V4).box(8, 18, 17, 1, V4); for (var x = 0; x < 32; x++) o.box(x, 23, 1, 5, (x + 40) / 5 & 1 ? OR : WHITE); o.box(1, 22, 3, 10, LIL); return o; }],
-    ['Июль', 'Агенты OpenAI взламывают Hugging Face', function () { var o = P(); for (var y = 0; y < 32; y += 4) for (var x = -2; x < 32; x += 8) { o.box(x + (y / 4 & 1) * 4, y, 7, 3, V3); } o.disc(16, 17, 10.5, 0); bot(o, 11, 12, OR, NIGHT); o.box(10, 22, 12, 6, O4).box(15, 9, 2, 3, PEACH); o.box(6, 17, 3, 2, PEACH).box(23, 17, 3, 2, PEACH); return o; }],
+    ['Июль', 'Агенты OpenAI взламывают Hugging\u00a0Face', function () { var o = P(); for (var y = 0; y < 32; y += 4) for (var x = -2; x < 32; x += 8) { o.box(x + (y / 4 & 1) * 4, y, 7, 3, V3); } o.disc(16, 17, 10.5, 0); bot(o, 11, 12, OR, NIGHT); o.box(10, 22, 12, 6, O4).box(15, 9, 2, 3, PEACH); o.box(6, 17, 3, 2, PEACH).box(23, 17, 3, 2, PEACH); return o; }],
     ['Август', 'Геномы вирусов пишет ИИ: из почти трёхсот ожили шестнадцать', function () { var o = P(); o.poly([[16, 0], [24, 5], [24, 13], [16, 18], [8, 13], [8, 5]], VIO).poly([[16, 3], [21, 6.4], [21, 12], [16, 15], [11, 12], [11, 6.4]], LIL); o.box(14, 7, 5, 1, WHITE).box(13, 9, 5, 1, WHITE).box(14, 11, 5, 1, WHITE); o.box(12, 18, 9, 1, PALE); [19, 21, 23].forEach(function (y) { o.box(14, y, 5, 1, OR).box(15, y + 1, 3, 1, O4); }); o.box(11, 25, 11, 2, PALE); o.line(11, 25, 4, 20, LIL).line(4, 20, 1, 31, LIL).line(21, 25, 28, 20, LIL).line(28, 20, 31, 31, LIL).line(13, 27, 9, 31, LIL).line(19, 27, 23, 31, LIL); return o; }],
     ['Сентябрь', 'OpenAI объявляет «эру AGI». Через девять дней отрасль просят притормозить', function () { var o = P(); o.box(9, 0, 14, 28, V3).box(10, 1, 12, 26, V2); o.disc(16, 5.5, 3.6, OR).box(14, 4, 2, 1, CREAM); o.disc(16, 14, 3.6, V3).disc(16, 22.5, 3.6, V3); o.box(14, 28, 4, 4, V3); [[4, 2], [2, 5], [4, 9], [27, 2], [29, 5], [27, 9]].forEach(function (q) { o.box(q[0], q[1], 2, 1, PEACH); }); return o; }],
     ['Октябрь', 'Агент Muse от Meta: десять миллионов скачиваний за сорок дней', function () { var o = P(); o.box(12, 1, 8, 11, OR).poly([[5, 11], [27, 11], [16, 23]], OR).box(14, 1, 2, 10, PEACH); o.box(2, 22, 3, 9, LIL).box(27, 22, 3, 9, LIL).box(2, 28, 28, 3, LIL); return o; }],

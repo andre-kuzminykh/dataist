@@ -15,7 +15,7 @@ function dim(c, n) { while (n-- > 0 && c) c = DARK[c]; return c; }
 function luck(n, len) { var a = new Float32Array(len || 1400), i; for (i = 0; i < a.length; i++) a[i] = frac(Math.sin((i + n) * 12.9898 + 78.233) * 43758.5453); return a; }
 var L1 = luck(0), L2 = luck(300), L3 = luck(900), L4 = luck(77), L5 = luck(500);
 function sp(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
-function wrap(s, max) { var out = [], l = ''; s.split(' ').forEach(function (w) { if (l && (l + ' ' + w).length > max) { out.push(l); l = w; } else l = l ? l + ' ' + w : w; }); if (l) out.push(l); return out; }
+function wrap(s, max) { var out = [], l = '', n = 2; s = s.replace(/(\d) (?=[а-яё])/g, '$1\u00a0'); while (n--) s = s.replace(/(^|[\s«(])([А-Яа-яЁё]{1,2}) (?=\S)/g, '$1$2\u00a0'); s.split(' ').forEach(function (w) { if (l && (l + ' ' + w).length > max) { out.push(l); l = w; } else l = l ? l + ' ' + w : w; }); if (l) out.push(l); return out; }
 
 /* буквы: шрифт рисуется один раз и дальше живёт как маска 7 на 17 */
 var GLY = {}, gcv = document.createElement('canvas'), gcx; gcv.width = 9; gcv.height = 17; gcx = gcv.getContext('2d', { willReadFrequently: true });
