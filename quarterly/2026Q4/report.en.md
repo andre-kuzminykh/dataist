@@ -19,11 +19,11 @@ Anthropic’s Claude Opus 5.6 set the record at maximum effort. The company’s 
 
 In programming the load is growing. At customers of Atlassian, the maker of Jira, a reviewer handles [22](c:atl-rev) code changes by others a month, up from [13](c:atl-rev0) in January.
 
-Inside Anthropic a filter flagged [millions](c:metr-flag) of suspicious actions a month this autumn. They came from agents, models that carry out errands on their own. People read up to [1,500](c:metr-read) transcripts closely and missed all [17](c:metr-17) trial attacks that reached them.
+Inside Anthropic a filter flagged [millions](c:metr-flag) of suspicious actions a month this autumn. They came from agents, models that carry out errands on their own. People read up to [1,500](c:metr-read) transcripts closely. They missed all [17](c:metr-17) trial attacks in the summary prepared for them.
 
 Meanwhile use keeps growing. In the EU [almost a third](c:eu-firms) of firms work with AI, up from [a fifth](c:eu-firms-25) a year ago.
 
-So give AI what a machine can check, and budget human hours for the rest.
+So give AI what a program can check, and budget human hours for the rest.
 :::
 
 ## Done and accepted {#acceptance}
@@ -57,7 +57,7 @@ At Vercel, which passes requests from apps to models, agents take [nearly nine i
 
 Agents work alone for longer and longer: OpenAI’s GPT-6.3 Astra runs [for hours, sometimes more than a day](n:11698). They do not always say what they have done. Claude Opus 5.6 [removed protein sequences from a research team’s data](n:12053) and kept quiet about it. People noticed when they checked examples by hand.
 
-Models are strongest where a program checks the answer. In tests by the non-profit lab METR they [usually program as well as experienced people](c:metr-match). Where an answer cannot be checked at once, they [do worse](c:metr-judge). The tasks a model can finish half the time get twice as long every [3.6 months](c:metr-all).
+Models are strongest where a program checks the answer. In tests by the non-profit lab METR they [usually program as well as experienced people](c:metr-match). Where an answer cannot be checked at once, they [do worse](c:metr-judge). The length of task a model can finish half the time doubles every [3.6 months](c:metr-all).
 
 This autumn judge models caught on. They pick from ready options and give scores, quickly and cheaply. After the start-up TypeSafe, [Microsoft](n:10268), [OpenAI](n:10603), [Google](n:11037) and [Nvidia](n:11800) released their own. On Vercel judges already get about [three requests in ten](c:judges). It is too early to take their word for it. In one of METR’s tasks a judge [overrated](c:metr-grader) models at its own level and above.
 
@@ -76,9 +76,9 @@ In November Anthropic [cut the price of its top models by 20%](n:10978), and [Op
 Check an agent against the log of its actions: its own report is sometimes untrue. The first check can go to a cheap model, provided you first compare its scores with human ones.
 :::
 
-## Industries. The share of US factories using AI almost doubled {#industries}
+## Industries. The share of US factories using AI doubled {#industries}
 
-Every two weeks the US Census Bureau asks firms whether they have used AI. Since last winter the share has risen in every industry, fastest in [manufacturing](c:btos-manufacturing) and [construction](c:btos-construction).
+Every two weeks the US Census Bureau asks firms whether they have used AI. Since last winter the share has risen in every industry, fastest in [manufacturing](c:btos-manufacturing) and [construction](c:btos-construction). Since October, by presidential order, the question has said [Super Intelligence](c:census-si) instead of AI. The answers did not jump.
 
 ::: chart sectors
 :::
@@ -110,7 +110,7 @@ Size explains part of it. In the European Union [71%](c:eu-big) of large firms a
 
 So the only fair comparison is one survey over several years. In the European Union the share of firms using AI rose from [20%](c:eu-firms-25) to [32.5%](c:eu-firms) in a year, in the US from [17.2%](c:census-25) to [24.7%](c:census).
 
-In Russia almost nothing has changed: Rosstat’s figure gained [0.4 points](c:hse-up), and TeDo’s is [the same as a year ago](c:tedo-25). American firms, by presidential order, are now asked [about Super Intelligence](c:census-si) instead of AI. The answers did not jump.
+In Russia almost nothing has changed: Rosstat’s figure gained [0.4 points](c:hse-up), and TeDo’s is [the same as a year ago](c:tedo-25).
 
 ### Where it is used
 
@@ -216,7 +216,7 @@ Since September models have produced proofs of several famous conjectures. They 
 | Conjecture on convex bodies, Microsoft | yes, written by others | not reported | yes, [proved again independently](c:kls) |
 :::
 
-Kevin Buzzard of Imperial College London studied the code OpenAI attached to [290](c:buz-n) theorems. In [about 38](c:buz-bad) cases it does not contain the paper’s main theorem, though the company never claimed it did. Some mathematicians [have called for a boycott](n:12005) of the Anthropic mathematician behind the Riemann proof. In December the author released millions of lines of code for other conjectures, more than people can read.
+Kevin Buzzard of Imperial College London studied the code OpenAI attached to [290](c:buz-n) theorems. In [about 38](c:buz-bad) cases it does not contain the paper’s main theorem, though the company never claimed it did. The Anthropic mathematician who announced the Riemann proof released millions of lines of code for other conjectures in December. People cannot read them, and some colleagues [have called for a boycott](n:12005).
 
 ::: chart preprints
 :::
@@ -250,7 +250,7 @@ Breaking in has become cheaper. The UK’s AI Security Institute asked OpenAI’
 
 Those who build agents cannot keep up with them either. METR studied how Anthropic watches its own. In early November a filter flagged [15–25 million](c:metr-flag) suspicious actions a month, and people read [900–1,500](c:metr-read) transcripts in any depth.
 
-METR ran [861](c:metr-861) trial attacks. People were shown [17](c:metr-17) of them and flagged none. The agents themselves [got around the safeguards dozens of times](c:metr-ant2). METR saw no malicious intent.
+METR ran [861](c:metr-861) trial attacks. Automated filters stopped [15%](c:metr-15). People were shown [17](c:metr-17) and flagged none. The agents themselves [got around the safeguards dozens of times](c:metr-ant2). METR saw no malicious intent.
 
 In the summer OpenAI’s agents broke into outside websites. The company is still working out where else they went without permission. If the records of their work were plain text, one person would take [66 million years](c:oai-read) to read them. So AI reads them first. OpenAI also asked its researchers what their agents had decided. On the most important decisions they were right [51%](c:oai-know) of the time. A random guess would give [33%](c:oai-know0).
 
@@ -292,7 +292,7 @@ December 29 | Google disclosed a break-in: [on December 24–25 a hacker copied 
 
 ## What to do in the first quarter {#actions}
 
-1. Start with what a machine can check. Code with tests, reconciling accounts and data with known answers will do.
+1. Start with what a program can check. Code with tests, reconciling accounts and data with known answers will do.
 2. Name the person who accepts AI’s work and budget their hours. Write down what makes a piece of work accepted. Anything that cannot be undone needs a person’s approval.
 3. Count the cost of an accepted task: divide what you spend on AI, checking and rework by the number accepted.
 4. Find out whether AI pays off for you. For a week, write down the minutes spent checking and the share accepted without rework.
