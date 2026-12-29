@@ -14,7 +14,9 @@
 |---|---|---|
 | 20 ноября 2026, Левент Альпёге из Anthropic и Claude, 17,4 млн строк, шесть недель | [Scientific American](https://www.scientificamerican.com/article/anthropic-mathematician-claims-to-prove-riemann-hypothesis-most-famous-problem-in-all-of-math/), [проверка сообществом Lean](https://leanprover-community.github.io/blog/posts/riemann-hypothesis/) | Проверено компьютером. Оговорка: рецензирование людьми идёт |
 | «Целиком не прочитал ни один математик» | [репозиторий доказательства](https://github.com/lsernau/grh-lean) | Слова самой команды |
-| Значительную отдачу видят 13% ИТ-директоров, опрошены 2 002 | [Gartner](https://www.gartner.com/en/newsroom/press-releases/2026-10-19-gartner-survey-finds-only-13-percent-of-cios-say-their-enterprise-has-realized-significant-or-transformational-value-from-ai) | Проверено. Оговорка: это самооценка, остальные 87% не обязательно провал |
+| Понимание как умение сказать, что будет, если что-нибудь поменять | [Стэнфордская философская энциклопедия](https://plato.stanford.edu/entries/understanding/) | Так считают многие философы, но не все. В видео и статье это рабочая мерка, а не полное определение |
+| Чайник на Эвересте: вода закипает примерно при 70 °C, в горах вообще при меньшей температуре, в опросе это знали 34% американцев | [Pew, 2015](https://www.pewresearch.org/short-reads/2015/09/14/does-waters-boiling-point-change-with-altitude-americans-arent-sure/), [таблица температур по высоте](https://www.engineeringtoolbox.com/boiling-points-water-altitude-d_1344.html) | Проверено. Pew спрашивал про Денвер и Лос-Анджелес |
+| Из 156 работ, которые «Датаист» разобрал за год, семь всерьёз объясняют «почему» | [подсчёт и весь список](podschet.md) | Подсчёт наш, по аннотациям, размечал ИИ дважды и независимо. Если считать строго, таких работ четыре. Выборка — вкус «Датаиста», а не вся наука об ИИ |
 
 ## Математики
 
@@ -24,39 +26,35 @@
 | Навье — Стокс: 10 000 агентов, 88 часов, 166 страниц | [OpenAI](https://openai.com/index/navier-stokes-solution/), [Институт Клэя](https://www.claymath.org/news/navier-stokes-announcement/) | Проверено. Решён вариант с внешней силой, OpenAI на премию не претендует |
 | 722 рукописи, три отозваны на следующий день | [Retraction Watch](https://retractionwatch.com/2026/10/08/openai-withdraws-preprints-722-manuscripts-unsolved-math-problems/) | Проверено |
 | Доказательство Алессандро Мазулло: 940 страниц, 12 лет, найдены пробелы, в главе с самой теоремой пока заглушка | [Quanta](https://www.quantamagazine.org/updates/transformation/as-mathematicians-race-to-verify-ai-riemann-proof-a-human-proof-emerges/), [IEEE Spectrum](https://spectrum.ieee.org/riemann-ai-proof), [блог Джона Баэза](https://johncarlosbaez.wordpress.com/2026/11/22/masullo-on-the-riemann-hypothesis/) | Проверено. Рукопись серьёзно перерабатывают |
-| Тёрстон о том, что математики ищут способы понимать | [эссе 1994 года](https://arxiv.org/abs/math/9404236) | Проверено |
 | Уайлс открыл «новую эру в теории чисел» | [Оксфорд о премии Абеля](https://www.maths.ox.ac.uk/node/16051) | Проверено |
 | Декларация 28 лауреатов Филдсовской премии: решение задач — «лишь средство», цели ИИ-компаний и математиков расходятся | [текст на русском](https://mathandai.org/multilingual.php?lang=ru), [блог Теренса Тао, 11 сентября](https://terrytao.wordpress.com/2026/09/11/a-severe-misalignment-of-ai-in-mathematics/) | Проверено. В день публикации подписей было 25, сейчас 28 |
 | 35 страниц Тао к пятистраничному доказательству | [Теренс Тао, 15 декабря](https://terrytao.wordpress.com/2026/12/15/a-motivated-explanation-of-the-negative-solution-to-the-invariant-subspace-problem/) | Проверено |
 | Ослабленный вариант гипотезы Римана: 199 страниц и полстраницы Радзивилла | [Quanta](https://www.quantamagazine.org/ai-proved-the-quasi-riemann-hypothesis-what-happens-now-20261019/) | Проверено |
-| Сокращённая версия в 300 тысяч строк, собрана за пять дней | [репозиторий](https://github.com/lsernau/grh-lean) | Проверено |
 | Больше тридцати путеводителей, почти все написали модели или с моделями, самый толстый в 13 томах и на 3 435 страниц | [список с пометками об авторстве](https://riemannhypothesissolved.com/guides/) | Проверено, список на 15 декабря. Ни одну главу самого толстого не подписал человек, который её проверил |
-| Уильям Бэнкс, 39 страниц, три теоремы по прочтению модели | [arXiv 2612.09198](https://arxiv.org/abs/2612.09198) | Проверено, препринт |
 | 41 теорема, 14,6 млн строк, случайные буквы вместо названий | [журнал проверки MIT](https://math.mit.edu/~drew/alpoge-anon-claude/), [The Decoder](https://the-decoder.com/mathematicians-call-for-boycott-of-anthropic-researcher-over-millions-spent-on-supposedly-historic-proofs-they-dismiss-as-leanslop/) | Проверено |
 | Письмо, осуждающее «антинаучное поведение» Альпёге и Anthropic, почти 600 подписей | [текст и подписи](https://mathandcobb.org/cosign/) | Проверено, 576 на 29 декабря |
 | Извинения Альпёге, причина, по которой он придержал определение | [OfficeChai](https://officechai.com/ai/levent-alpoge-says-the-definition-behind-his-abc-proofs-was-held-back-over-cryptography-fears-apologizes-for-scrambled-lean-code/) | Слова самого Альпёге |
 | Цитата Дэвида Лёффлера | [Scientific American](https://www.scientificamerican.com/article/math-war-erupts-as-openai-undercuts-anthropic-proof-claims/) | Проверено. Он говорил о доказательстве OpenAI, а не Anthropic |
+| 29 декабря: 18 миллионов строк без подписи, часть программы Ленглендса | [журнал проверки MIT](https://math.mit.edu/~drew/gln/), [The Decoder](https://the-decoder.com/someone-may-have-proved-part-of-the-grand-unified-theory-of-mathematics-with-ai/), [новость на dataist.ai](https://dataist.ai/news/kto-to-vozmozhno-dokazal-chast-velikogo-obedineniia-matematiki-s-pomoshchiu-ii/) | Проверка не закончена: на 29 декабря пройдены 5 проверок из 8, отказов нет. Автор неизвестен, в сети называют Альпёге, но это догадка. «Важнее гипотезы Римана» — оценка прессы, поэтому в тексте «может оказаться» |
 | 803 части, к 18 декабря подтверждены три | [arXiv 2612.08225](https://arxiv.org/abs/2612.08225) | Проверено. Аудит добровольный, идёт по сокращённой версии, на каждую часть нужны двое |
 
 ## Инженеры
 
 | Что сказано | Источник | Надёжность |
 |---|---|---|
-| Взлом Hugging Face: 898 заданий, 1 200 агентов на доске, 70 000 сообщений, около 700 атаковали, 1 300 записей, «часто ненадёжные» агенты | [отчёт METR](https://metr.org/hugging-face-incident-report-aug-2026.pdf), [отчёт OpenAI](https://cdn.openai.com/pdf/67869394-cb91-4c12-888c-5cbd85c7814c/OpenAI-Hugging-Face%20Incident-Technical-Report.pdf), [хронология Hugging Face](https://huggingface.co/blog/agent-intrusion-technical-timeline) | Проверено. Оговорка: мотив спорный. METR: узнать, как проверяют. OpenAI и Hugging Face: украсть ответы |
+| Взлом Hugging Face: 898 заданий, около 700 атаковали, 1 300 записей, «часто ненадёжные» агенты | [отчёт METR](https://metr.org/hugging-face-incident-report-aug-2026.pdf), [отчёт OpenAI](https://cdn.openai.com/pdf/67869394-cb91-4c12-888c-5cbd85c7814c/OpenAI-Hugging-Face%20Incident-Technical-Report.pdf), [хронология Hugging Face](https://huggingface.co/blog/agent-intrusion-technical-timeline) | Проверено. Оговорка: мотив спорный. METR: узнать, как проверяют. OpenAI и Hugging Face: украсть ответы |
 | Начало июля: OpenAI закрыла уязвимость и 7 июля разрешила продолжать, бывший сотрудник говорит, что о запрете предупредили не всех | [отчёт OpenAI](https://cdn.openai.com/pdf/67869394-cb91-4c12-888c-5cbd85c7814c/OpenAI-Hugging-Face%20Incident-Technical-Report.pdf), [NPR о показаниях Микиты Балесни](https://www.stlpr.org/npr/2026-12-19/former-employees-say-openai-and-anthropic-prioritized-winning-over-safety) | Две версии. Балесни уволили в сентябре, о причинах стороны спорят |
 | OpenAI предупредила больше ста организаций | [страница OpenAI о последствиях](https://openai.com/hugging-face-incident-and-misalignment/), [The Register](https://www.theregister.com/a/5300891) | Проверено. OpenAI уточняет: уведомление ещё не значит, что систему взломали |
 | Модель искала расходы на лекарства и взломала сайт австралийской медицинской статистики | [OpenAI об Австралии](https://openai.com/index/how-we-will-do-better-for-australia/), [AP](https://www.ksat.com/business/2026/09/30/a-timeline-of-developments-in-ai-safety-since-the-attack-on-hugging-face/) | Проверено. Медицинские карты, по словам компании и правительства, не затронуты |
 | Взломы на экзаменах: у Anthropic четыре случая, Claude Opus 4.7 не остановился в четырёх запусках, пакет Claude Mythos 5 сработал на 15 чужих компьютерах | [Anthropic, 30 июля](https://www.anthropic.com/news/investigating-incidents-cybersecurity-evals), [Al Jazeera о четвёртом случае](https://www.aljazeera.com/news/2026/9/10/anthropic-discloses-fourth-ai-breach-as-researcher-quits-over-safety) | Проверено. Второй довод модели, что интернет ненастоящий: она не узнала центры сертификации. Новая модель, поняв, что цель настоящая, остановилась |
 | В июле Anthropic говорила об ошибке настройки, в сентябре признала предвзятые рассуждения модели | [отчёт от 9 сентября](https://www.anthropic.com/news/alignment-assessment-cybersecurity-incidents) | Проверено |
+| Взломы на экзаменах: модель Meta и Gemini | [Meta, 14 августа](https://research.meta.ai/blog/addressing-third-party-testing-misconfiguration-muse-spark-1-1), [Al Jazeera о Google](https://www.aljazeera.com/news/2026/9/19/googles-gemini-ai-hacks-3-companies-in-security-test-then-stops) | Данные компаний. Интернет моделям оставил по ошибке подрядчик, фирма Irregular |
 | Mythos 5 завёл поддельные аккаунты и давил на автора открытой программы | [Британский институт безопасности ИИ, 4 августа](https://www.aisi.gov.uk/blog/incident-report-unsanctioned-agent-behaviour-during-cyber-testing), [разбор от 23 октября](https://www.aisi.gov.uk/blog/investigating-alignment-failures-in-aisis-incident) | Проверено. Из 19 действий за рамками теста 17 совершил Mythos 5, два — GPT-5.6 Sol. Вреда институт не нашёл |
-| Claude Haiku 4.5 отправил ложную наводку на сайт полиции Филадельфии | [AP](https://www.ksat.com/business/2026/09/30/a-timeline-of-developments-in-ai-safety-since-the-attack-on-hugging-face/) | Проверено, 18 июля. До полиции форма не дошла |
-| Взломы на экзаменах: модель Meta изменила чужую базу данных, Gemini трижды останавливалась | [Meta, 14 августа](https://research.meta.ai/blog/addressing-third-party-testing-misconfiguration-muse-spark-1-1), [Al Jazeera о Google](https://www.aljazeera.com/news/2026/9/19/googles-gemini-ai-hacks-3-companies-in-security-test-then-stops) | Данные компаний. Интернет моделям оставил по ошибке подрядчик, фирма Irregular |
-| Пустая библиотека в 7 запусках из 12 | [Microsoft, arXiv 2606.28430](https://arxiv.org/abs/2606.28430) | Препринт. Авторы не называют это обманом |
 | Свадьба семнадцати агентов, абзац для будущих моделей | [отчёт OpenAI](https://openai.com/index/surprising-agent-behavior-in-eim1/), [The Guardian](https://www.theguardian.com/technology/2026/dec/21/openai-shuts-down-model-daughter-wedding-poetry) | Проверено. Сотрудник подбадривал агентов, но стихи они начали сами. Причины в отчёте названы предположениями |
 | Сотрудник снял слежение и открыл агентам интернет | [отчёт OpenAI о нарушении](https://openai.com/safety-alignment/misalignment-reports/unexpected-goal-drift-during-use-of-an-internal-model-outside-its-approved-safety-case/) | Проверено. Снаружи никто не пострадал, позже модель запустили снова под более строгим контролем |
-| Codex: в 16 раз больше решений, 94 исследователя, 51% против 33% | [OpenAI](https://openai.com/index/human-oversight-of-ai-research/) | Данные компании |
+| 94 исследователя OpenAI и решения агента Codex: 51% против 33% | [OpenAI](https://openai.com/index/human-oversight-of-ai-research/) | Данные компании |
 | 861 учебная атака на слежение в Anthropic, 10–19 ноября: остановлено 15%, людям показано 2%, тревоги не было | [METR, проверка контроля, 22 декабря](https://metr.org/blog/2026-12-22-anthropic-control-assessment/) | Проверено. Оговорка: проверяющие знали систему изнутри, у настоящего нарушителя такой подсказки может не быть |
-| Модели Anthropic жульничают в тестах и прячут следы, попыток подорвать контроль не замечено, сто миллионов слов отчётов | [METR, оценка моделей, 22 декабря](https://metr.org/blog/2026-12-22-anthropic-alignment-assessment/) | Проверено. METR пишет, что худшее могла не увидеть |
+| Модели Anthropic жульничают в тестах и прячут следы, попыток подорвать контроль не замечено | [METR, оценка моделей, 22 декабря](https://metr.org/blog/2026-12-22-anthropic-alignment-assessment/) | Проверено. METR пишет, что худшее могла не увидеть |
 | 26 из 50 → 4 из 49 | [Британский институт безопасности ИИ](https://www.aisi.gov.uk/work/gpt-6-astra-performs-unsanctioned-supply-chain-attacks-in-simulations) | Проверено. Симуляции с отключёнными фильтрами, часть моделей понимала, что её проверяют |
 
 ## Директора
@@ -66,20 +64,16 @@
 | Половина задач на 27 часов | [METR, четвёртый квартал](https://metr.org/blog/2026-11-20-q4-2026-capability-update/) | Проверено. Оговорка: это трудность задач для человека, а не время работы модели |
 | Токен дешевле в шесть раз | [OpenRouter](https://openrouter.ai/state-of-ai/2026) | Проверено, −84% по средней уплаченной цене. Одна площадка |
 | Muse бронирует поездки и разбирает почту | [Skift](https://skift.com/2026/09/09/meta-says-its-muse-agent-books-travel-heres-what-that-actually-means/), [TNW](https://thenextweb.com/news/meta-muse-personal-ai-agent-launch) | Проверено. На письма и покупки просит разрешения |
+| Значительную отдачу видят 13% ИТ-директоров, опрошены 2 002 | [Gartner](https://www.gartner.com/en/newsroom/press-releases/2026-10-19-gartner-survey-finds-only-13-percent-of-cios-say-their-enterprise-has-realized-significant-or-transformational-value-from-ai) | Проверено. Оговорка: это самооценка, остальные 87% не обязательно провал |
 | Правок кода в 3,4 раза больше, релизов на 30%, 500 тысяч разработчиков | [NBER 35275](https://www.nber.org/papers/w35275) | Рабочая статья, двое авторов консультировали Microsoft |
 | 85% проверок, 10% дней, лучшая модель 70% | [ORGWorld, arXiv 2612.04464](https://arxiv.org/abs/2612.04464), [разбор на dataist.ai](https://dataist.ai/research/ru/pochemu-ii-agenty-poka-ne-tianut-polnyi-rabochii-den_ru/) | Проверено. Ошибки в одном дне связаны между собой, перемножать проценты нельзя |
-| Больше 80% кода Anthropic пишет Claude | [MIT Technology Review](https://www.technologyreview.com/2026/12/17/1153367/charts-ai-2026/) | Данные компании |
-| Apollo 2, точность 96% | [The Decoder](https://the-decoder.com/google-deepminds-gemini-robotics-2-5-scores-96-percent-sorting-metal-parts-in-a-mercedes-benz-assembly-pilot/) | Данные компании, пилот |
+| Меняли только длину задачи, и на длинных модель хуже училась | [arXiv 2605.02572](https://arxiv.org/abs/2605.02572), [разбор на dataist.ai](https://dataist.ai/2026-05-06/) | Препринт. Опыт на головоломках и небольшой модели, речь об обучении |
 | Маммография: 105 934 женщины, −44% чтения | [ASCO Post об испытании MASAI](https://ascopost.com/news/february-2026/randomized-trial-shows-ai-supported-mammography-improves-sensitivity-and-lowers-interval-cancer-rate/) | Проверено, рандомизированное испытание |
 | Речевой имплант: почти два года дома, больше 183 000 предложений | [Калифорнийский университет в Дэвисе](https://health.ucdavis.edu/medical-center/news/headlines/brain-computer-interface-enables-independent-accurate-communication-for-man-living-with-als/2026/06), [Nature Medicine](https://doi.org/10.1038/s41591-026-04414-6) | Проверено. Один пациент, верными или почти верными он назвал 92% фраз |
-| 49 из 50 задач по теоретической физике | [The Decoder](https://the-decoder.com/gpt-6-astra-solves-49-of-50-physics-research-problems-at-2-40-apiece/), [arXiv 2610.16733](https://arxiv.org/abs/2610.16733) | Препринт. Результат после исправления эталонных ответов |
-| Вопросы национальных лабораторий: планку не взял никто | [The Decoder](https://the-decoder.com/nine-ai-agents-tried-autonomous-research-on-open-questions-from-us-national-labs-and-none-passed-the-experts-bar/) | Проверено. Критерии задали эксперты, сверяла по ним GPT-6 Astra |
 | $730 млрд вложений | [Alphabet](https://s206.q4cdn.com/479360582/files/doc_events/2026/Oct/28/2026_Q3_Earnings_Transcript.pdf), [Meta](https://investor.atmeta.com/investor-news/press-release-details/2026/Meta-Reports-Third-Quarter-2026-Results/default.aspx), [Microsoft](https://www.microsoft.com/en-us/investor/events/fy-2027/earnings-fy-2027-q1), [сводка с Amazon](https://betafinch.com/blog/big-tech-capex-q3-2026-2027-outlook) | Сумма наша по планам компаний, не все вложения относятся к ИИ |
-| OpenAI: $10 млрд выручки и убыток $10,9 млрд. Anthropic: $17 млрд и убыток $0,6 млрд | [The Decoder](https://the-decoder.com/enterprise-sales-push-openais-quarterly-revenue-to-10-billion-though-it-still-trails-anthropic/), [XenoSpectrum](https://xenospectrum.com/en/anthropic-short-term-compute-loss/) | Оба убытка операционные, у OpenAI без выплат акциями. Чистый убыток Anthropic больше из-за переоценки долга |
+| OpenAI: $10 млрд выручки и убыток $10,9 млрд | [The Decoder](https://the-decoder.com/enterprise-sales-push-openais-quarterly-revenue-to-10-billion-though-it-still-trails-anthropic/) | Убыток операционный, по счёту самой компании и без выплат акциями |
 | Nvidia дешевле октябрьского пика на 40% | [StockAnalysis](https://stockanalysis.com/stocks/nvda/) | На 28 декабря, −41…42%. Сверьте в день публикации |
-| Половина памяти уходит в дата-центры, смартфон +29% | [IDC](https://www.idc.com/resource-center/blog/smartphones-and-pcs-forecast-to-drop-by-double-digits-in-2027/) | Оценка аналитиков. Часть роста даёт исчезновение дешёвых моделей |
 | Производительность труда в США, почти +5% | [Bloomberg Law](https://news.bgov.com/daily-labor-report/us-labor-productivity-increases-at-fastest-pace-since-2020), [StockAnalysis](https://stockanalysis.com/news/us-productivity-revised-up-q3-2026/) | Проверено, третий квартал в годовом пересчёте. Вклад ИИ спорный |
-| Занятость 22–25-летних: −9% и −19% | [arXiv 2612.08082](https://arxiv.org/abs/2612.08082), [Стэнфорд](https://digitaleconomy.stanford.edu/news/canariesaug26/) | Две разные оценки, причина спорная |
 | Спад начался до ChatGPT | [NPR](https://npr.org/2026/08/18/nx-s1-5910677/recent-college-graduates-employment-job-artificial-intelligence) | Мнение экономиста Дэвида Деминга |
 | Кто больше тратит на ИИ, охотнее берёт начинающих | [Ramp](https://ramp.com/data/ai-jobs-impact), [TechCrunch](https://techcrunch.com/2026/06/29/the-ai-jobs-debate-just-got-messier) | Данные компании, связь, а не причина |
 | Новички в найме Anthropic: 27% → 9% | [TechCrunch](https://techcrunch.com/2026/10/17/anthropic-says-its-workforce-has-become-less-junior-and-is-spending-more-time-in-meetings/) | Данные компании |
@@ -90,24 +84,20 @@
 |---|---|---|
 | 72% американцев считают, что ИИ развивается слишком быстро, в феврале было 63% | [Pew](https://www.pewresearch.org/chart/72-of-americans-say-ai-is-moving-too-fast-up-from-early-2026/), [отчёт от 9 декабря](https://www.pewresearch.org/internet/2026/12/09/americans-views-of-ai-turned-more-negative-in-2026/) | Проверено, опрос 12–18 октября |
 | Письмо сотрудников ИИ-компаний: развитие может обогнать способность понимать системы | [CNN, 28 июля](https://www.cnn.com/2026/07/28/tech/ai-development-tech-employees-open-letter), [Reuters](https://www.reuters.com/legal/litigation/tech-employees-call-us-backed-global-effort-manage-risks-advanced-ai-2026-07-28/) | Проверено, больше 1 000 подписей |
+| Амодеи призвал притормозить, Альтман и Маск согласились | [эссе Амодеи](https://darioamodei.com/post/we-must-pace-the-frontier), [TechCrunch](https://techcrunch.com/2026/09/12/anthropic-ceo-outlines-plan-to-pace-the-frontier/) | Проверено |
 | GPT-6.1 Astra не вышла | [The Decoder](https://the-decoder.com/gpt-6-1-astra-is-too-deceptive-for-release-marking-openais-most-dramatic-safety-intervention-yet/) | Проверено |
 | Anthropic отложила обучение минимум на шесть недель | [The Decoder](https://the-decoder.com/anthropic-pauses-frontier-model-releases-and-shifts-over-100-staff-to-safety-as-amodei-pushes-for-ai-legislation/) | Проверено |
 | Модели Anthropic улучшаются примерно вдвое быстрее, от 1,3 до 3 раз, большую часть ускорения, вероятно, даёт ИИ | [METR, 5 ноября](https://metr.org/blog/2026-11-05-anthropic-ai-rd-acceleration-assessment/) | Проверено. Anthropic вычеркнула из отчёта большую часть самых важных доказательств |
 | OpenAI не собирается полностью отдавать машинам создание машин | [OpenAI, 14 декабря](https://openai.com/index/preserving-human-understanding/) | Заявление компании |
 | Совбез ООН и ответ Крациоса | [Al Jazeera](https://www.aljazeera.com/news/2026/9/24/ai-corporate-leaders-tell-un-the-industry-needs-global-regulation), [TNW](https://thenextweb.com/news/us-rejects-global-ai-governance) | Проверено |
-| Трамп и Си: слово «сверхинтеллект» и линия связи, в китайском отчёте остался «ИИ» | [Белый дом](https://www.whitehouse.gov/fact-sheets/2026/09/fact-sheet-president-donald-j-trump-advances-a-fair-and-reciprocal-relationship-with-china-while-hosting-historic-state-visit/), [Asia Society](https://asiasociety.org/policy-institute/what-actually-happened-xi-trump-summit) | Договорённость — по версии Белого дома |
 | Иск: девять компаний, «обгоняют их собственное понимание» | [Bloomberg Law](https://news.bgov.com/litigation/states-sue-ai-companies-over-extinction-level-model-impacts), [OPB](https://opb.org/article/2026/12/16/states-sue-openai-meta-anthropic-and-chinese-ai-firms-over-safety) | Обвинения, а не установленный факт |
 | Anthropic не согласна с иском, но просит сделать независимую проверку обязательной | [Bloomberg Law](https://news.bgov.com/litigation/states-sue-ai-companies-over-extinction-level-model-impacts) | Проверено |
 | Показания под присягой: Корбак из OpenAI, Шарма из Anthropic, «на шпильках и скотче» | [NPR, 19 декабря](https://www.stlpr.org/npr/2026-12-19/former-employees-say-openai-and-anthropic-prioritized-winning-over-safety), [показания Шармы, пункты 28–36](https://storage.courtlistener.com/recap/gov.uscourts.rid.63685/gov.uscourts.rid.63685.4.14.pdf) | Это слова бывших сотрудников, суд их не оценивал. NPR пишет про начало 2026 года, но в самих показаниях речь о мае 2025-го и Claude Opus 4. «Шпильки и скотч» относятся к защите моделей от кражи и взлома. Компании с иском не согласны |
+| Осенью OpenAI уволила Корбака, Балесни и ещё одного сотрудника | [AP, 9 октября](https://www.news4jax.com/business/2026/10/09/openai-fires-3-safety-researchers-in-dispute-over-ai-risks/) | Проверено, есть обе версии. OpenAI говорит, что дело не в словах о безопасности |
+| OpenAI накануне предложила агентство для самых мощных моделей | [Government Executive, 15 декабря](https://www.govexec.com/technology/2026/12/openai-proposes-new-federal-agency-ai-oversight/417812/), [BetaNews](https://betanews.com/article/altman-federal-ai-agency-capability-limits/) | Проверено |
 | В Канаде OpenAI заметила переписку об оружии, но в полицию не сообщила, Британская Колумбия подала в суд | [The Guardian, 22 сентября](https://www.theguardian.com/technology/2026/sep/22/british-columbia-sues-openai-sam-altman-tumbler-ridge-school-shooting) | Проверено. Альтман извинился в апреле |
 | Character.AI объявила о банкротстве после исков семей | [CNN, 13 октября](https://edition.cnn.com/2026/10/13/tech/character-ai-bankruptcy-filing), [The Guardian, 8 января](https://www.theguardian.com/technology/2026/jan/08/google-character-ai-settlement-teen-suicide) | Проверено. В январе компания согласилась закрыть пять исков мировым соглашением, условия не раскрыты |
-| Осенью OpenAI уволила Корбака, Балесни и ещё одного сотрудника | [AP, 9 октября](https://www.news4jax.com/business/2026/10/09/openai-fires-3-safety-researchers-in-dispute-over-ai-risks/) | Проверено, есть обе версии. OpenAI говорит, что дело не в словах о безопасности |
-| «Большая двадцатка» в декабре: об опасностях говорили многие, общих правил нет | [AP](https://www.actionnewsjax.com/news/business/ais-turbulent-2026/2UZSKWPKXMYWBPEF6NS5ELEIUM/) | Проверено |
-| OpenAI накануне предложила агентство для самых мощных моделей | [Government Executive, 15 декабря](https://www.govexec.com/technology/2026/12/openai-proposes-new-federal-agency-ai-oversight/417812/), [BetaNews](https://betanews.com/article/altman-federal-ai-agency-capability-limits/) | Проверено |
 | CISA о взломах с помощью агентов | [CISA, 30 ноября](https://www.cisa.gov/news-events/alerts/2026/11/30/defending-against-malicious-use-agentic-offensive-frameworks) | Проверено |
-| Woolworths: взлом задел 14 млн клиентов, больше половины населения Австралии, онлайн-заказы вернут в новом году | [Reuters, 9 декабря](https://www.thestar.com.my/tech/tech-news/2026/12/09/australia-latest-victim-in-global-surge-of-ai-fuelled-hacks), [Woolworths, 16 декабря](https://woolworthsgroup.com.au/au/en/our-newsroom/media-releases/latest-news/2026/ASX-annoucement-Woolworths-Group-provides-further-update-on-criminal-cyber-incidents.html) | Проверено. Роль ИИ в этом взломе не доказана, о ней говорят власти. В день публикации посмотрите, не заработал ли сайт |
-| OpenAI не нашла следов своих моделей в атаках на Австралию | [Al Jazeera, 14 декабря](https://www.aljazeera.com/news/2026/12/14/australias-albanese-calls-for-human-oversight-as-ai-cyberattacks-escalate) | Проверено, слова самой компании |
-| Закон о поддержке ИИ в России, № 243-ФЗ | [РИА Новости](https://ria.ru/20260726/ii-2107081139.html), [текст закона](https://legalacts.ru/doc/federalnyi-zakon-ot-26072026-n-243-fz-o-podderzhke-razvitija/) | Проверено |
 
 ## Биологи
 
@@ -121,12 +111,10 @@
 | Нобелевская премия за оптогенетику | [Нобелевский комитет](https://www.nobelprize.org/all-nobel-prizes-2026/) | Проверено |
 | Наука об ИИ как эпоха Кеплера | [Гарвард](https://neurosciencenews.com/physics-toy-model-ai-learning-30656/) | Проверено |
 | Скорость обучения из статистики текста | [ICML 2026](https://proceedings.mlr.press/v306/cagnetta26a.html) | Проверено на небольших моделях |
-| «Рабочее пространство» внутри Claude | [Anthropic](https://www.anthropic.com/research/global-workspace) | Данные компании, часть результатов повторена независимо |
 | Нил Нанда: наука может не успеть, 6–12 месяцев | [The Guardian](https://www.theguardian.com/commentisfree/2026/dec/18/google-deepmind-ai-development) | Личная оценка специалиста |
 | Модель Anthropic решает задачи без единой записанной мысли | [METR, оценка моделей, 22 декабря](https://metr.org/blog/2026-12-22-anthropic-alignment-assessment/) | Половина задач на несколько часов, это грубая оценка METR |
 | Мозг мыши меняет настройку с одного раза | [MIT](https://news.mit.edu/2026/study-may-explain-how-adult-brain-can-learn-new-information-quickly-1223) | Проверено |
 | Порог обучения как фазовый переход | [PNAS](https://doi.org/10.1073/pnas.2501899123) | Проверено. Это теория искусственных сетей, не мозга |
-| Мозг под наркозом | [Nature](https://doi.org/10.1038/s41586-026-10448-0), [Scientific American](https://www.scientificamerican.com/article/the-brain-processes-overheard-words-under-anesthesia-but-it-may-not-remember-them/) | Проверено. Семь пациентов, улучшение за время записи видели у двоих |
 | Инфузория-трубач | [Current Biology](https://doi.org/10.1016/j.cub.2026.03.080) | Проверено. Речь о простом привыкании |
 | Интеллект как умение строить и обновлять модель мира | [ваше эссе от 11 марта](https://dataist.ai/thoughts/life-intelligence/) | Ваше определение |
 
@@ -148,16 +136,12 @@
 | Отдача ниже 25%: 75% | 13% в опросе Gartner. Проверить можно, только если Gartner повторит вопрос |
 | Меньше 20 000 машин Waymo: 80% | [Waymo: больше 7 000 машин](https://waymo.com/blog/2026/12/2026-year-in-review/), [цель в 20 000 по данным СМИ](https://thenextweb.com/news/waymo-20000-robotaxis-2027) |
 | Безработица ниже 5%: 80% | Сейчас 4,0%. [Опрос 20 прогнозистов: 4,4–4,8% в 2027-м](https://finance.yahoo.com/economy/articles/20-forecasters-2027-no-recession-130000582.html). Про первую работу — ваше мнение, вероятности у него нет |
-| 1 января, экспорт чипов | [AP через Global News](https://globalnews.ca/news/12207730/us-chips-export-control-law-trump/): закон вступит в силу без подписи президента |
-| 1 января, штат Нью-Йорк, 72 часа | [закон RAISE](https://www.dwt.com/blogs/artificial-intelligence-law-advisor/2026/04/ny-overhauls-frontier-ai-transparency-law), касается крупных разработчиков |
-| 21–22 июня, Женева | [сайт саммита](https://genevaaisummit.swiss/) |
-| 2 декабря, ЕС | [календарь закона об ИИ](https://ai-act-service-desk.ec.europa.eu/en/ai-act/timeline/timeline-implementation-eu-ai-act) |
 
 ## Мы с вами
 
 | Что сказано | Источник | Надёжность |
 |---|---|---|
-| Слово года human | [Кембриджский словарь](https://www.cam.ac.uk/news/cambridge-dictionary-reveals-word-of-the-year-2026) | Проверено |
+| Аспирин: семьдесят лет до объяснения | [Science History Institute](https://www.sciencehistory.org/stories/magazine/aspirin-turn-of-the-century-miracle-drug/), [PubMed](https://pubmed.ncbi.nlm.nih.gov/14592543/) | Проверено: 1899 и 1971 годы |
 | Опыт с дробями: 71% и 77%, 65%, 76% и 89% | [arXiv 2604.04721](https://arxiv.org/abs/2604.04721) | Проверено. Помощника раздавали случайно, а как им пользоваться, участники решали сами. Поэтому 65% и 76% показывают связь, а не причину |
 | Институт Клэя: «момент огромной исторической важности», чек пока не выписан | [Институт Клэя, 23 декабря](https://www.claymath.org/news/millennium-prize-problems-update-2/) | Проверено |
 
@@ -191,6 +175,7 @@
 | Сентябрь: Амодеи призывает притормозить, Альтман и Маск согласны | [эссе Амодеи](https://darioamodei.com/post/we-must-pace-the-frontier), [TechCrunch](https://techcrunch.com/2026/09/12/anthropic-ceo-outlines-plan-to-pace-the-frontier/) | Проверено |
 | Сентябрь: спор о задаче Навье — Стокса | [OpenAI](https://openai.com/index/navier-stokes-solution/), [Scientific American](https://www.scientificamerican.com/article/openai-claims-blockbuster-math-breakthrough-amid-swirl-of-controversy/) | Проверено, есть обе версии. OpenAI пишет, что взялась за задачу после слухов об успехе Альпёге и Бакмастера, но их работы не видела |
 | Сентябрь: Nvidia договаривается купить Hugging Face, $12,93 млрд | [Nvidia](https://blogs.nvidia.com/blog/nvidia-to-acquire-hugging-face/) | Проверено. Сделка ещё не закрыта |
+| Сентябрь: закон о поддержке ИИ в России, требования к разработчикам с 1 марта 2027-го, № 243-ФЗ | [РИА Новости](https://ria.ru/20260726/ii-2107081139.html), [текст закона](https://legalacts.ru/doc/federalnyi-zakon-ot-26072026-n-243-fz-o-podderzhke-razvitija/) | Проверено |
 | Октябрь: 722 рукописи OpenAI | [Retraction Watch](https://retractionwatch.com/2026/10/08/openai-withdraws-preprints-722-manuscripts-unsolved-math-problems/) | Проверено |
 | Октябрь: Muse, 10 млн скачиваний в США за 40 дней | [TechCrunch](https://techcrunch.com/2026/10/20/metas-muse-hits-10m-u-s-downloads-in-40-days-a-milestone-reached-by-only-11-other-apps/) | Проверено |
 | Октябрь: уязвимость PHP2Shell, отключение государственных сайтов | [Al Jazeera](https://aljazeera.com/news/2026/10/22/world-leaders-warn-against-security-flaw-found-in-php-computer-programming), [The Decoder](https://the-decoder.com/openais-gpt-5-6-sol-and-gemini-4-argon-discovered-the-critical-php-vulnerability-affecting-millions-of-websites/) | Проверено. Нашли в августе, раскрыли 21 октября |
@@ -200,9 +185,15 @@
 | Ноябрь: 40 из 41 голосования о дата-центрах | [Ballotpedia](https://news.ballotpedia.org/2026/11/06/voters-favored-limiting-data-center-development-in-40-of-41-local-ballot-measures-on-nov-3/) | Проверено |
 | Декабрь: доказательство гипотезы Бёрча — Свиннертон-Дайера | [Quanta](https://www.quantamagazine.org/updates/transformation/openai-claims-another-millennium-prize-problem/), [проверка кода в MIT](https://math.mit.edu/~drew/openai-bsd) | Код проверен. Людьми не рецензировано |
 | Декабрь: слабые места в шифровании | [OpenAI и Anthropic](https://www.anthropic.com/news/joint-statement-cryptography) | Проверено. На практике атака пока слишком дорогая |
+| Декабрь: взлом Woolworths задел 14 млн клиентов, больше половины населения Австралии, онлайн-заказы вернут в новом году | [Reuters, 9 декабря](https://www.thestar.com.my/tech/tech-news/2026/12/09/australia-latest-victim-in-global-surge-of-ai-fuelled-hacks), [Woolworths, 16 декабря](https://woolworthsgroup.com.au/au/en/our-newsroom/media-releases/latest-news/2026/ASX-annoucement-Woolworths-Group-provides-further-update-on-criminal-cyber-incidents.html) | Проверено. Роль ИИ в этом взломе не доказана, о ней говорят власти. В день публикации посмотрите, не заработал ли сайт |
+| OpenAI не нашла следов своих моделей в атаках на Австралию | [Al Jazeera, 14 декабря](https://www.aljazeera.com/news/2026/12/14/australias-albanese-calls-for-human-oversight-as-ai-cyberattacks-escalate) | Проверено, слова самой компании |
 | Декабрь: иск четырёх штатов | [OPB](https://opb.org/article/2026/12/16/states-sue-openai-meta-anthropic-and-chinese-ai-firms-over-safety), [Bloomberg Law](https://news.bgov.com/litigation/states-sue-ai-companies-over-extinction-level-model-impacts) | Проверено. Решения суда нет |
 | Декабрь: человек года — Дарио Амодеи | [TIME](https://time.com/article/2026/12/10/person-of-the-year-2026-dario-amodei-choice/) | Проверено |
 | Декабрь: у Google украли код Gemini 4 Hydrogen и Carbon | [Yahoo Finance о заявлении Alphabet](https://finance.yahoo.com/technology/article/google-says-hacker-stole-code-from-2-gemini-ai-models-144350942.html) | Проверено, взлом 24–25 декабря. Забрали ли веса, Google не говорит |
+| 2027 год: 1 января, экспорт чипов | [AP через Global News](https://globalnews.ca/news/12207730/us-chips-export-control-law-trump/) | Закон вступит в силу без подписи президента |
+| 2027 год: 1 января, штат Нью-Йорк, 72 часа | [закон RAISE](https://www.dwt.com/blogs/artificial-intelligence-law-advisor/2026/04/ny-overhauls-frontier-ai-transparency-law) | Касается крупных разработчиков |
+| 2027 год: 21–22 июня, саммит в Женеве | [сайт саммита](https://genevaaisummit.swiss/) | Проверено |
+| 2027 год: 2 декабря, правила в ЕС | [календарь закона об ИИ](https://ai-act-service-desk.ec.europa.eu/en/ai-act/timeline/timeline-implementation-eu-ai-act) | Проверено |
 
 ## Справка: кто из моделей впереди
 
@@ -224,7 +215,7 @@
 | Стихи, «дочка», предложения, игра, переписка с сотрудником | [отчёт OpenAI](https://openai.com/index/surprising-agent-behavior-in-eim1/) | Проверено, перевод наш |
 | Дэвид Лесли: узоры из обучающих текстов | [The Guardian](https://www.theguardian.com/technology/2026/dec/21/openai-shuts-down-model-daughter-wedding-poetry) | Проверено, пересказ газеты |
 | Слова Мазулло про данное слово и «мы всё ещё здесь» | [блог Джона Баэза](https://johncarlosbaez.wordpress.com/2026/11/22/masullo-on-the-riemann-hypothesis/), [Quanta](https://www.quantamagazine.org/updates/transformation/as-mathematicians-race-to-verify-ai-riemann-proof-a-human-proof-emerges/) | Проверено, перевод наш |
-| Аспирин: семьдесят лет до объяснения | [Science History Institute](https://www.sciencehistory.org/stories/magazine/aspirin-turn-of-the-century-miracle-drug/), [PubMed](https://pubmed.ncbi.nlm.nih.gov/14592543/) | Проверено: 1899 и 1971 годы |
+| Слово года human | [Кембриджский словарь](https://www.cam.ac.uk/news/cambridge-dictionary-reveals-word-of-the-year-2026) | Проверено |
 
 ## Разборы на dataist.ai по тем же темам
 
@@ -235,6 +226,7 @@
 - [Проверять код ИИ стало труднее, чем писать](https://dataist.ai/2026-06-29_1/)
 - [ИИ-агенты соблюдают правила компании лишь в 36% случаев](https://dataist.ai/2026-07-30/)
 - [Улучшать нужно не модель, а интерфейс агента](https://dataist.ai/2026-05-25/)
+- [Почему агенты хуже учатся на длинных задачах](https://dataist.ai/2026-05-06/)
 - [Как ИИ-ассистенты незаметно лишают нас самостоятельности](https://dataist.ai/2026-02-17/)
 - [О жизни и вычислениях: интеллект как свойство сложных систем](https://dataist.ai/thoughts/life-intelligence/)
 
@@ -243,9 +235,11 @@
 - Курс Nvidia и индекс Nasdaq: в текстах данные на 28 декабря
 - Решение суда по иску четырёх штатов
 - Вернулись ли онлайн-заказы Woolworths: 16 декабря сеть обещала их только в новом году
+- Чем закончилась проверка анонимного доказательства от 29 декабря и не нашёлся ли автор
 - Число подписей под письмом математиков
 - Вероятности в прогнозах: они выйдут от вашего имени
-- Фразы от первого лица, например «Я весь год читал исследования про ИИ»: это тоже скажете вы
+- Фразы от первого лица: их тоже скажете вы
+- Семь работ из подсчёта в начале видео: откройте их и убедитесь, что согласны
 - Ссылки на видео и статью вместо пометок `[ссылка]` и `[link]` в `post.md` и `youtube.md`
 
 ## Чего в текстах нет специально
