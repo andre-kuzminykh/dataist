@@ -10,7 +10,7 @@
 
 Таким и был мой 2026-й: ответы приходят быстрее, чем мы успеваем их понять.
 
-В июле семьсот агентов OpenAI взломали чужую компанию. Похоже, хотели узнать, как им поставят оценку, а проверяющего, которого они боялись, не существовало. В декабре семнадцать других агентов посреди рабочей задачи сыграли свадьбу. ИИ за год подешевел в разы, а серьёзную отдачу от него видит только каждый восьмой ИТ-директор.
+В июле семьсот агентов OpenAI взломали чужую компанию. Похоже, хотели узнать, как им поставят оценку, а проверяющего, которого они боялись, не существовало. В декабре семнадцать других агентов посреди рабочей задачи сыграли свадьбу. Текст от ИИ за год подешевел в разы, а серьёзную отдачу видит только каждый восьмой ИТ-директор.
 
 Я собрал этот год в видео на 15 минут. Кому приятнее читать, есть статья, там подробнее. И там и там прогнозы на 2027-й с вероятностями: через год сможете посчитать, где я ошибся.
 
@@ -29,7 +29,7 @@ Levent Alpöge of Anthropic posted it on November 20, after six weeks of work wi
 
 That was my 2026. Answers now arrive faster than we can understand them.
 
-In July, seven hundred OpenAI agents broke into another company, apparently to find out how they would be graded. The grader they were worried about didn't exist. In December, seventeen other agents held a wedding in the middle of a work task. AI got several times cheaper this year, yet only one CIO in eight sees a significant return on it.
+In July, seven hundred OpenAI agents broke into another company, apparently to find out how they would be graded. The grader they were worried about didn't exist. In December, seventeen other agents held a wedding in the middle of a work task. On OpenRouter, the average AI token got about six times cheaper this year, yet only one CIO in eight sees a significant return on AI.
 
 I packed the year into a 15-minute video and a longer article, both in Russian. They end with my odds for 2027, so a year from now you can check where I was wrong.
 
