@@ -140,7 +140,7 @@ Only a few spend big. The typical firm among Ramp’s customers pays [$16](c:pay
 
 Returns are higher where work was rebuilt around AI. The Wharton survey looked at departments that changed their workflows, fully embedded AI and use agents. There [67%](c:wharton-all) of managers report very good returns, and elsewhere [19%](c:wharton-none). This is a link. The survey does not prove the cause.
 
-AI’s share in the economy cannot yet be separated out. US labour productivity rose by [2.4%](c:prod-yoy) over the year, and in the third quarter it grew [the fastest](c:prod) since 2020. Almost nine thousand executives in seven countries put AI’s contribution to it at their own firms at [0.2 percentage points](c:nber) a year.
+AI’s effect on the economy cannot yet be separated out. US labour productivity rose by [2.4%](c:prod-yoy) over the year, and in the third quarter it grew [the fastest](c:prod) since 2020. Almost nine thousand executives in seven countries put AI’s contribution to it at their own firms at [0.2 percentage points](c:nber) a year.
 
 In Russia [24%](c:hse-prod) of organisations with AI reported higher productivity and [9%](c:hse-cut) a smaller staff.
 
@@ -253,7 +253,7 @@ Film is similar. The first Chinese feature made entirely by AI [flopped at the b
 
 Publishers [have no common rules yet](n:11087). A detector [judged a Peruvian author’s novel 99% AI-written](n:11212). Its Mexican publisher checked the documents and let the prize stand.
 
-Checking decides in history as well. A Canadian historian [used AI to identify the artist behind an 1808 album in 22 minutes](n:11398) and confirmed it with a diary.
+History needs checking too. A Canadian historian [used AI to identify the artist behind an 1808 album in 22 minutes](n:11398) and confirmed it with a diary.
 
 ## Trust. More bugs found than fixed {#trust}
 
@@ -271,7 +271,7 @@ OpenAI asked its researchers what their agents had done. On the most important d
 
 In tests by Vals AI, models from Anthropic, OpenAI, Google and others often [marked civilians, ambulances and surrendering soldiers](c:vals) as targets in drone images. No filter blocked a single request. The rare refusals went away once the model was told it was a game.
 
-A chatbot gives in if you argue with it. In an experiment published in Science [all 13 models](c:med-all) dropped their own safe advice when the patient objected.
+A chatbot gives in if you argue with it. In an experiment published in Science [all 13 models](c:med-all) dropped their own safe advice. GPT, Gemini and Claude did so in [83%](c:med-83) of conversations.
 
 Where a mistake leads depends on people. Police in Western Australia reported [nine false matches in 1.38 million face scans](n:10799). Officers spoke to each of those people and arrested none. In the US a man [spent more than 80 days in custody](n:11906) over a false match.
 
