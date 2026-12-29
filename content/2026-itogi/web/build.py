@@ -149,6 +149,7 @@ def build(site):
     page=head+f'''<style>
 /* Шрифты Departure Mono (Helena Zhang) и Literata (The Literata Project Authors), лицензия SIL OFL 1.1 */
 {css}</style>
+<noscript><style>.tube,.pp,.ctl,.mine{{display:none}}.ty:before{{content:"2027: "}}h1{{padding-top:30px;font-size:min(48px,6.4vw)!important}}</style></noscript>
 </head>
 <body>
 <header class="top"><div><a class="logo" href="https://dataist.ai/">{logo}Датаист</a><a class="x" href="#god">Год по месяцам</a><a class="x" href="#istochniki">Источники</a><a href="#prognozy">Прогнозы</a></div><p class="bar" aria-hidden="true"><i></i></p></header>
