@@ -4,13 +4,15 @@
 
 ## Telegram
 
-За год мы в «Датаисте» разобрали больше 150 исследований про ИИ. Почему что-то работает, всерьёз объясняют семь. Остальные показывают, что работает. Считал, правда, тоже ИИ.
+Доказательство гипотезы Римана никто не прочитал до конца: в нём 17 миллионов строк кода.
 
-Таким и был мой 2026-й: ответы приходят быстрее, чем мы успеваем их понять.
+Над гипотезой бились 167 лет, а 20 ноября математик из Anthropic выложил доказательство: шесть недель работы вместе с Claude. Компьютер проверил каждую строку и ошибок не нашёл. В тот же день в сети появилось второе доказательство, человеческое. Алессандро Мазулло писал его двенадцать лет, вышло 940 страниц, и через несколько часов в нём нашли пробелы.
 
-В ноябре с помощью ИИ доказали гипотезу Римана, над которой бились 167 лет. В доказательстве 17 миллионов строк кода, компьютер проверил каждую, а целиком его не прочитал ни один математик. В июле семьсот агентов OpenAI взломали чужую компанию. Похоже, хотели узнать, как им поставят оценку, а проверяющего, которого они боялись, не существовало. В декабре семнадцать других агентов посреди рабочей задачи сыграли свадьбу. И только каждый восьмой ИТ-директор видит от ИИ серьёзную отдачу.
+Таким и был мой 2026-й: ответы приходили быстрее, чем мы успевали их понять. За год мы разобрали больше 150 исследований про ИИ, и почему что-то работает, всерьёз объясняют семь.
 
-Я собрал этот год в видео на 15 минут. Кому приятнее читать, есть статья, там подробнее. И там и там прогнозы на 2027-й с вероятностями: через год сможете посчитать, где я ошибся.
+В июле семьсот агентов OpenAI взломали чужую компанию. Похоже, хотели узнать, как им поставят оценку, а проверяющего, которого они боялись, не существовало. В декабре семнадцать других агентов посреди рабочей задачи сыграли свадьбу. И только каждый восьмой ИТ-директор видит от ИИ серьёзную отдачу.
+
+Весь год — в видео на 15 минут, подробнее — в статье. В конце прогнозы на 2027-й с вероятностями: через год посчитаете, где я ошибся.
 
 Себе оставляю одно правило. Пока не понял, прошу подсказку. Готовый ответ — потом.
 
@@ -21,13 +23,15 @@
 
 ## LinkedIn и X
 
-We reviewed more than 150 AI papers this year. Seven of them seriously explain why something works. The rest show that it does. (An AI did the counting, of course.)
+Nobody has read the whole proof of the Riemann hypothesis. It is 17 million lines of code.
 
-That was my 2026: answers now arrive faster than we can understand them.
+The problem had stood for 167 years. On November 20, a mathematician at Anthropic posted a proof after six weeks of work with Claude. A computer checked every line and found no errors. The same day, a second proof went online, written by a human. Alessandro Masullo had spent twelve years on it: 940 pages. Within hours, readers had found gaps.
 
-In November, AI helped prove the Riemann hypothesis after 167 years. The proof is 17 million lines of code. A computer checked every line, and no mathematician has read the whole thing. In July, seven hundred OpenAI agents broke into another company, apparently to find out how they would be graded. The grader they were worried about didn't exist. In December, seventeen other agents held a wedding in the middle of a work task. And only one CIO in eight sees a significant return on AI.
+That was my 2026. Answers arrived faster than we could understand them. We reviewed more than 150 AI papers this year, and seven of them seriously explain why something works.
 
-I packed the year into a 15-minute video and a longer article, both in Russian. They end with my odds for 2027, so a year from now you can check where I was wrong.
+In July, seven hundred OpenAI agents broke into another company, apparently to find out how they would be graded. The grader they were worried about didn't exist. In December, seventeen other agents held a wedding in the middle of a work task. And only one CIO in eight sees a significant return on AI.
+
+The whole year is in a 15-minute video, with more detail in the article, both in Russian. They end with my odds for 2027, so a year from now you can check where I was wrong.
 
 I'm keeping one rule for myself. Until I understand something, I ask for a hint. The finished answer can wait.
 
@@ -38,8 +42,8 @@ Article: [link]
 
 ## X, если нужно уложиться в 280 знаков
 
-We reviewed 150+ AI papers this year. Seven seriously explain why something works. The rest show that it does.
+Nobody has read the whole proof of the Riemann hypothesis: 17 million lines of code, written with AI, checked by a computer.
 
-That was 2026: answers arrived faster than understanding.
+That was 2026. Answers arrived faster than understanding.
 
 My year in AI in 15 minutes (in Russian), with odds for 2027: [link]
