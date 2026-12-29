@@ -16,6 +16,7 @@
   pulse 2026Q4             посчитать доли тем (с --apply — записать pulse.json)
   series 2026Q4            скачать открытые данные и пересчитать ряды (с --apply — записать series.json)
   accuracy                 сверить разметку тем с ручными выборками
+  gaps 2026Q4              о чём новости квартала писали часто, а отчёт молчит
   check 2026Q4             критерии приёмки: объём, реестр, доли источников, стиль, RU=EN, как читается и как звучит
   check 2026Q4 --online    то же + открыть каждый источник и найти в нём цитату
   build 2026Q4             собрать страницы RU и EN и тексты озвучки (с --apply — записать и обновить index.json)
@@ -244,6 +245,29 @@ def cmd_accuracy(args) -> int:
         a = accuracy_of(path.stem)
         print(f"{path.stem:<18} {a['items']:>4} новостей   главная тема угадана {a['strict']}%   "
               f"тема допустима {a['accept']}%   — {read_json(path)['role']}")
+    return 0
+
+
+def cmd_gaps(args) -> int:
+    """Подсказка редактору: каждое имя из списка либо добавить, либо записать в acceptance.md, почему не вошло."""
+    items, themes, numbers = news_items(*quarter_range(args.quarter)), Themes(), news_numbers()
+    src = QROOT / args.quarter
+    said = "".join((src / name).read_text(encoding="utf-8") for name in ("report.ru.md", "charts.json"))
+    linked = {int(n) for n in re.findall(r"\(n:(\d+)\)", said)}
+    news, links, names = collections.Counter(), collections.Counter(), collections.defaultdict(list)
+    for x in items:
+        key = themes.primary(x["title"], x["teaser"])
+        news[key] += 1
+        links[key] += numbers.get(x["slug"], (0, ""))[0] in linked
+        for name in set(re.findall(r"[A-Z][A-Za-z0-9.-]*[A-Za-z0-9]", x["title"])):
+            names[name].append(x["title"])
+    print("тема".ljust(28) + "новостей".rjust(9) + "ссылок в отчёте".rjust(17))
+    for t in themes.meta:
+        print(t["ru"].ljust(28) + str(news[t["key"]]).rjust(9) + str(links[t["key"]]).rjust(17))
+    print(f"\nИмена из {args.least} и больше заголовков, которых в отчёте нет:")
+    for name, titles in sorted(names.items(), key=lambda kv: -len(kv[1])):
+        if len(titles) >= args.least and not re.search(rf"(?<!\w){re.escape(name)}(?!\w)", said):
+            print(f"  {len(titles):>3}  {name:<16} {html.unescape(titles[-1])[:110]}")
     return 0
 
 
@@ -595,6 +619,9 @@ def cmd_new(args) -> int:
     charts["charts"].get("pulse", {}).pop("marks", None)
     files["charts.json"] = json.dumps(charts, ensure_ascii=False, indent=1) + "\n"
     files["forecasts.json"] = json.dumps({"forecasts": []}, ensure_ascii=False, indent=1) + "\n"
+    voice = (src / "voice.ru.md").read_text(encoding="utf-8") if (src / "voice.ru.md").exists() else ""
+    say = re.search(r"^## .*\{#say\}.*", voice, re.S | re.M)  # как произносить имена, помнить каждый квартал заново не нужно
+    files["voice.ru.md"] = f"# Речь для озвучки, {q}\n\n## Полная {{#full}}\n\n## Короткая {{#short}}\n\n" + (say.group(0) if say else "## Как произносить {#say}\n")
     print(f"Новая папка {dst.relative_to(ROOT)}: {', '.join(files)}\n")
     print("Графики перенесены из прошлого выпуска: обновите подписи и заведите в claims.json числа с теми же id.\n")
     print("Обновить показатели (quarterly/indicators.json):")
@@ -616,13 +643,15 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="Квартальный отчёт «Датаиста»")
     sub = ap.add_subparsers(dest="cmd", required=True)
     for name, fn, has_q in (("pulse", cmd_pulse, True), ("series", cmd_series, True), ("accuracy", cmd_accuracy, False),
-                            ("check", cmd_check, True), ("build", cmd_build, True), ("new", cmd_new, True)):
+                            ("gaps", cmd_gaps, True), ("check", cmd_check, True), ("build", cmd_build, True), ("new", cmd_new, True)):
         p = sub.add_parser(name)
         p.set_defaults(fn=fn)
         if has_q:
             p.add_argument("quarter", help="например, 2026Q4")
         if name in ("pulse", "series", "build", "new"):
             p.add_argument("--apply", action="store_true", help="записать результат")
+        if name == "gaps":
+            p.add_argument("--least", type=int, default=5, help="со скольких заголовков показывать имя")
         if name == "check":
             p.add_argument("--online", action="store_true", help="открыть источники и найти в них цитаты")
     args = ap.parse_args()
