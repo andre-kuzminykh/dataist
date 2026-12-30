@@ -4,7 +4,9 @@
    node scripts/quarterly_view.js cover 2026Q4          нарисовать cover.jpg для RU и EN
    node scripts/quarterly_view.js check 2026Q4 [папка]  открыть обе страницы на ширине 360, 768 и 1440
                                                         в светлой и тёмной теме: нет ли прокрутки вбок,
-                                                        ошибок, пустых графиков, бледного текста;
+                                                        ошибок, пустых графиков, бледного текста,
+                                                        подписей, которые налезли друг на друга;
+                                                        потрогать графики, карту, игру и калькулятор;
                                                         открыть карточку каждого числа на ноутбуке и телефоне;
                                                         сверить оформление с quarterly/acceptance.json (page);
                                                         в папку, если она указана, кладутся снимки экрана
@@ -62,7 +64,17 @@ function look(minContrast) {
   const W = document.documentElement.clientWidth, wide = [], pale = new Set(), fonts = new Set(), boxes = [];
   const rgb = c => { const v = (c.match(/[\d.]+/g) || [0, 0, 0, 0]).map(Number); return v.length < 4 ? [...v, 1] : v; };
   const lum = c => c.slice(0, 3).map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((s, v, i) => s + v * [.2126, .7152, .0722][i], 0);
-  const under = e => { for (; e; e = e.parentElement) { const c = rgb(getComputedStyle(e).backgroundColor); if (c[3] > .99) return c; } return [255, 255, 255, 1]; };
+  const under = e => {
+    const own = e.getBoundingClientRect(), x = own.left + own.width / 2, y = own.top + own.height / 2;
+    for (; e; e = e.parentElement) {
+      const r = e.getBoundingClientRect();
+      if (!e.contains(document.body) && (r.left > x || r.right < x || r.top > y || r.bottom < y)) continue;  // подпись вынесена за край своей отметки
+      const c = rgb(getComputedStyle(e).backgroundColor), tint = e.matches('.tm button') && getComputedStyle(e.querySelector('i'));
+      if (tint) { const t = rgb(tint.backgroundColor), o = +tint.opacity; return c.map((v, i) => i < 3 ? v * (1 - o) + t[i] * o : 1); }  // плитка карты закрашена поверх
+      if (c[3] > .99) return c;
+    }
+    return [255, 255, 255, 1];
+  };
   const page = under(document.body).join();
   document.querySelectorAll('body *').forEach(e => {
     const r = e.getBoundingClientRect(), s = getComputedStyle(e);
@@ -74,19 +86,92 @@ function look(minContrast) {
     }
     if (!e.closest('main') || e.closest('svg')) return;
     if (!e.closest('.tw,details:not([open])') && (r.right > W + 1 || r.left < -1)) wide.push(e.className || e.tagName);
-    // карточка — крупный блок с рамкой с трёх сторон или с собственной заливкой
+    // карточка — крупный блок с рамкой с трёх сторон или с собственной заливкой; <i> — столбики и полосы графиков
     const sides = ['Top', 'Right', 'Bottom', 'Left'].filter(k => parseFloat(s[`border${k}Width`]) > 0).length, fill = rgb(s.backgroundColor);
-    if (r.width > 160 && r.height > 40 && (sides > 2 || fill[3] > 0 && fill.join() !== page)) boxes.push(e.className || e.tagName);
+    if (e.tagName !== 'I' && r.width > 160 && r.height > 40 && (sides > 2 || fill[3] > 0 && fill.join() !== page)) boxes.push(e.className || e.tagName);
   });
-  const clip = [...document.querySelectorAll('.br-v,.br-l,.st-v,.st-l,.ind td,.rows .n,.rows .d')].filter(e => e.scrollWidth > e.clientWidth + 2 && e.clientWidth).map(e => e.textContent.trim());
+  const clip = [...document.querySelectorAll('.br-v,.br-l,.sr-l,.ht-l,.ht-v,.sq-l,.sq-r b,.cl-q b,.fl b,.fl span,.leg b,.mx td,.ind li>*,.rows .d')].filter(e => e.scrollWidth > e.clientWidth + 2 && e.clientWidth).map(e => e.textContent.trim());
   const some = a => [...new Set(a)].slice(0, 5);
   return {
     scroll: document.documentElement.scrollWidth - W, wide: some(wide), clip: some(clip), pale: some(pale), fonts: fonts.size, boxes: some(boxes),
     height: document.documentElement.scrollHeight,
     pulse: (document.querySelector('.pulse canvas') || {}).offsetHeight || 0,
     empty: [...document.querySelectorAll('.fig')].filter(f => f.offsetHeight < 80).length,
-    noTable: [...document.querySelectorAll('.fig')].filter(f => f.querySelector('svg,canvas') && !f.querySelector('table')).length,
+    noTable: [...document.querySelectorAll('.fig:not(.calc)')].filter(f => f.querySelector('.ar,.ht,canvas') && !f.querySelector('.tbl,table')).length,
+    clash: some(clashes()),
   };
+  /* Подписи одного графика не должны налезать друг на друга: сравниваем рамки самих строк. */
+  function clashes() {
+    const out = [], own = '.tx,.pst,.sc-l,.sc-t,.gr,.xl span,.ht-x span,.ht-l,.ht-v,.sr-l,.sr-b b,.br-l,.br-v,.sq-r b,.sq-h span,.cl-q>*,.fl>*,.leg>*,.lgd>*';
+    document.querySelectorAll('.fig').forEach(f => {
+      const labels = [];
+      f.querySelectorAll(own).forEach(e => {
+        if (e.closest('details') || getComputedStyle(e).visibility === 'hidden') return;
+        const walk = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
+        for (let n; (n = walk.nextNode());) {
+          if (!n.data.trim() || n.parentElement.closest(own) !== e) continue;
+          const range = document.createRange(); range.selectNodeContents(n);
+          [...range.getClientRects()].forEach(r => r.width > 1 && labels.push({ e, r, t: e.textContent.trim().slice(0, 24) }));
+        }
+      });
+      for (let i = 0; i < labels.length; i++) for (let j = i + 1; j < labels.length; j++) {
+        const a = labels[i], b = labels[j];
+        if (a.e === b.e || a.e.contains(b.e) || b.e.contains(a.e)) continue;
+        const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left), h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
+        if (w > 2 && h > 5) out.push(`«${a.t}» и «${b.t}»`);
+      }
+    });
+    return out;
+  }
+}
+
+/* Работает внутри страницы: потрогать графики так, как это сделает читатель. */
+async function touchCharts() {
+  const bad = [], tip = document.querySelector('#tip'), nap = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  const name = f => (f.querySelector('.fig-h') || f).textContent.trim().slice(0, 40);
+  const point = (e, x, y) => e.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: x, clientY: y, pointerType: 'mouse' }));
+  const shown = () => {
+    const r = tip.getBoundingClientRect();
+    return tip.classList.contains('on') && !/NaN|undefined|null/.test(tip.textContent) && r.left >= -1 && r.right <= innerWidth + 1 && r.top >= -1;
+  };
+  for (const f of document.querySelectorAll('.live')) {
+    const ar = f.querySelector('.ar'); ar.scrollIntoView({ block: 'center', behavior: 'instant' }); await nap();
+    for (const k of [.02, .5, .98]) {
+      const r = ar.getBoundingClientRect(); point(ar, r.left + r.width * k, r.top + r.height / 2); await nap();
+      if (!shown() || !ar.querySelector('.cr')) { bad.push(`${name(f)}: нет подсказки на ${k * 100}%`); break; }
+    }
+    ar.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true })); await nap();
+    if (!shown()) bad.push(`${name(f)}: не слушается стрелок`);
+    ar.dispatchEvent(new FocusEvent('blur'));
+    if (tip.classList.contains('on')) bad.push(`${name(f)}: подсказка не прячется`);
+  }
+  for (const h of document.querySelectorAll('.ht')) {
+    h.scrollIntoView({ block: 'center', behavior: 'instant' }); await nap();
+    const c = h.querySelectorAll('.ht-c')[2], r = c.getBoundingClientRect(); point(c.firstChild, r.left + r.width / 2, r.top + 3); await nap();
+    if (!shown()) bad.push('клетки по отраслям: нет подсказки');
+    h.dispatchEvent(new PointerEvent('pointerleave'));
+  }
+  for (const box of document.querySelectorAll('.eu')) {
+    const nums = () => [...box.querySelectorAll('.tm span')].map(e => e.textContent).join(), was = nums(), label = () => box.querySelector('.eu-n').textContent, old = label();
+    const years = box.querySelectorAll('.yr button');
+    years[0].click(); if (nums() === was) bad.push('карта: год не меняется');
+    years[years.length - 1].click(); if (nums() !== was) bad.push('карта: не вернулась к последнему году');
+    box.querySelector('.tm button:not(.on)').click(); if (label() === old) bad.push('карта: страна не выбирается');
+  }
+  document.querySelectorAll('.tbl').forEach(d => { d.open = true; }); await nap(); await nap();
+  document.querySelectorAll('.tbl').forEach(d => {
+    const cells = [...d.querySelectorAll('tbody td')].map(e => e.textContent);
+    if (!cells.length || cells.some(x => /NaN|undefined/.test(x) || !x)) bad.push(`${name(d.parentNode)}: таблица под графиком не собралась`);
+    d.open = false;
+  });
+  for (const g of document.querySelectorAll('[data-game]')) {
+    const cfg = JSON.parse(g.getAttribute('data-game')), dot = () => g.querySelector('.dots button.x'), says = () => g.querySelector('.say').textContent;
+    g.querySelector('.go').click(); const ask = says(); if (!ask || !dot()) { bad.push('игра не началась'); continue; }
+    dot().click(); if (says() === ask) bad.push('игра не считает проверенные');
+    g.querySelector('.all').click();
+    if (g.querySelectorAll('.dots .b').length !== cfg.good || dot() || /[{}]|NaN|undefined/.test(says())) bad.push('игра: открыто не всё');
+  }
+  return bad;
 }
 
 /* Работает внутри страницы: открыть карточку каждого числа и посмотреть, целиком ли она на экране. */
@@ -146,6 +231,9 @@ async function check(browser) {
     if (m.pulse < 150) fail('график новостей не нарисован');
     if (m.empty) fail(`пустых графиков: ${m.empty}`);
     if (m.noTable) fail(`рисунков без таблицы: ${m.noTable}`);
+    if (m.clash.length) fail('подписи налезли: ' + m.clash.join('; '));
+    const stuck = await page.evaluate(touchCharts);
+    if (stuck.length) fail('графики не отвечают: ' + stuck.join('; '));
     // калькулятор отвечает на движение ползунка, таблица источников собирается, когда её открывают
     const res = page.locator('.res'), before = await res.textContent();
     await page.locator('[data-i="w"]').fill('90');

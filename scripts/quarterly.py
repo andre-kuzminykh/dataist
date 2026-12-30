@@ -3,9 +3,10 @@
 
 Содержимое выпуска лежит отдельно от вёрстки, в quarterly/<квартал>/:
 * report.ru.md, report.en.md — текст; число в нём — ссылка на реестр: [57,8%](c:ramp);
-* voice.ru.md    — речь для озвучки, полная и короткая: числа словами, но с теми же ссылками;
+* voice.ru.md     — речь: пять роликов до трёх минут, числа словами, но с теми же ссылками;
+* posts.md        — посты для Telegram, LinkedIn и X;
 * claims.json     — реестр чисел: источник, дословная цитата, вид доказательства;
-* charts.json     — что показать на графиках (сами числа берутся из реестра);
+* charts.json     — графики: вид, подписи на двух языках, откуда брать числа (реестр или series.json);
 * forecasts.json  — прогнозы с датой, правилом проверки и вероятностью;
 * pulse.json      — доли тем в новостях «Датаиста» за квартал;
 * series.json     — собственные расчёты по открытым данным (SEC, Бюро переписи США, Epoch AI и другие).
@@ -291,7 +292,8 @@ def load_report(q: str, lang: str) -> tuple[dict, str]:
 
 
 def visible_text(body: str) -> str:
-    """Текст, который видит читатель: без служебных блоков и адресов ссылок."""
+    """Текст, который видит читатель: без служебных блоков, отметок в клетках и адресов ссылок."""
+    body = re.sub(r"^::: matrix\b.*?^:::$", lambda m: re.sub(r"\| [-+~?](?= )", "|", m.group(0)), body, flags=re.S | re.M)
     body = re.sub(r"^:::.*$", "", body, flags=re.M)
     body = LINK.sub(r"\1", body)
     body = re.sub(r"\{#[\w-]+\}", "", body)
@@ -341,7 +343,7 @@ def unlinked_numbers(body: str, allow: list[str]) -> list[str]:
 
 def reading(front: dict, body: str) -> dict:
     """Насколько легко читать текст. Таблицы, даты, графики и заголовки не в счёт."""
-    body = re.sub(r"^::: (?:table|dates)\b.*?^:::$", "", body, flags=re.S | re.M)
+    body = re.sub(r"^::: (?:table|matrix|dates)\b.*?^:::$", "", body, flags=re.S | re.M)
     body = re.sub(r"^(?::::|#).*$", "", body, flags=re.M)
     paras = [re.sub(r"^\s*(?:[-*]|\d+\.)\s+", "", p.strip()) for p in re.split(r"\n\s*\n|\n(?=[-*]\s|\d+\.\s)", body) if p.strip()]
     text = [visible_text(p) for p in paras]
@@ -383,7 +385,8 @@ def cmd_check(args) -> int:
     out.add(ids["ru"] == ids["en"], "разделы RU и EN совпадают", f"{len(ids['ru'])}")
 
     # реестр чисел
-    in_charts = set(re.findall(r'"claim(?:_from|_to)?":\s*"([\w-]+)"', (QROOT / q / "charts.json").read_text(encoding="utf-8")))
+    charts = (QROOT / q / "charts.json").read_text(encoding="utf-8")  # число на графике — отдельным полем или ссылкой в подписи
+    in_charts = {c for c in re.findall(r'"(?:claim\w*|from|to|minutes)":\s*"([\w-]+)"', charts) if not re.match(r"\d{4}-", c)} | set(re.findall(r"\]\(c:([\w-]+)\)", charts))
     ind = [i for i in read_json(QROOT / "indicators.json")["indicators"] if q in i["values"]]
     in_ind = {i["values"][q]["claim"] for i in ind if i["values"][q].get("claim")}
     unknown = sorted(({c for lang in used for _, c in used[lang]} | in_charts | in_ind) - set(claims))
@@ -472,6 +475,19 @@ def cmd_check(args) -> int:
     import quarterly_page
     import quarterly_posts
     quarterly_posts.check(q, rules, claims, {lang: quarterly_page.page_url(q, lang) for lang in ("ru", "en")}, out)
+
+    # графики: их считает сама вёрстка, страница собирается в памяти
+    want, pages = rules["page"], {lang: quarterly_page.Page(q, lang) for lang in ("ru", "en")}
+    for p in pages.values():
+        p.render()
+    forms = pages["ru"].forms
+    kinds = collections.Counter(forms)
+    out.add(len(forms) >= want["charts"] and len(kinds) >= want["chart_forms"] and max(kinds.values()) <= want["same_form"],
+            f"графиков ≥{want['charts']}, разных видов ≥{want['chart_forms']}, одного вида до {want['same_form']}", f"{len(forms)} и {len(kinds)}")
+    out.add(forms == pages["en"].forms, "графики RU и EN одни и те же")
+    silent = [k for k, x in json.loads(charts)["charts"].items() if k not in ("cover", "pulse") and not x.get("source")
+              and '"claim' not in json.dumps(x) and "](c:" not in json.dumps(x)]
+    out.add(not silent, "у каждого графика подписан источник", ", ".join(silent))
 
     if args.online:
         check_sources(claims, out)

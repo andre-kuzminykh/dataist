@@ -1,8 +1,8 @@
 """Сборка страниц квартального отчёта: Markdown + реестр чисел → HTML.
 
 Вызывается из scripts/quarterly.py build. Вёрстка — quarterly/template.html, здесь только
-перевод содержимого в разметку. Внешних библиотек нет: графики — HTML и встроенный SVG,
-цвета берут из переменных страницы, поэтому сами меняются в тёмной теме.
+перевод содержимого в разметку. Внешних библиотек нет: графики рисует quarterly_charts.py,
+это HTML и встроенный SVG, цвета берут из переменных страницы, поэтому сами меняются в тёмной теме.
 
 Шапка отчёта: kicker — строка над заголовком, headline — заголовок страницы, title и accent —
 заголовок для поиска и карточек, sub — подводка (ссылки в ней работают), made — кто собирал.
@@ -16,7 +16,8 @@
   ::: note Заголовок             совет в конце раздела
   ::: dates                      строки «1 октября | событие»
   ::: table Заголовок            таблица через |, на телефоне каждая строка отдельно
-  ::: chart имя                  график из charts.json: bars, steps или line
+  ::: matrix Заголовок           таблица, где клетка начинается с отметки: + да, ~ отчасти, - нет, ? неизвестно
+  ::: chart имя [имя]            график из charts.json; два имени — два графика рядом
   ::: panel|pulse|calc|forecasts|sources   готовые блоки
 """
 from __future__ import annotations
@@ -31,8 +32,8 @@ from pathlib import Path
 import quarterly as Q
 import quarterly_posts
 import quarterly_voice
+from quarterly_charts import NB, Charts
 
-NB = "\u00a0"
 WJ = "\u2060"  # невидимый знак, который не даёт разорвать строку после дефиса
 SITE = Q.SITE
 
@@ -44,8 +45,9 @@ STR = {
         "grade": {"doc": "документ", "measure": "замер", "claim": "заявление"},
         "how": "Нажмите на подчёркнутое число, и откроется источник. Точками подчёркнуто то, что компания говорит о себе сама или что известно с чужих слов.",
         "reading": "{n} минут чтения", "listen": "Слушать отчёт", "of100": "{} из ста",
-        "table": "Те же данные таблицей", "value": "Значение", "what": "Что измерено", "who": "Кто и когда",
-        "panel": "Показатель", "was": "Было", "now": "Стало", "q_name": "{n}-й квартал",
+        "table": "Те же данные таблицей", "source": "Источник", "q_name": "{n}-й квартал", "q_short": "{n} кв. {y}",
+        "yes": "да", "part": "отчасти", "no": "нет", "unknown": "неизвестно", "min": "мин", "h": "ч",
+        "arrows": "Стрелки влево и вправо показывают значения",
         "sources_head": ("Все числа отчёта: ", "{n} записей", "{u} источников"), "download": "Скачать реестр чисел (CSV)",
         "latest": "Ещё о технологиях", "items": "новостей",
         "months": ["", "января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября",
@@ -60,7 +62,13 @@ STR = {
             "win": "С ИИ на задачу уйдёт {a} мин вместо {h}, экономия {p}%.", "lose": "С ИИ на задачу уйдёт {a} мин вместо {h}, потеря {p}%.",
             "zero": "С ИИ на задачу уйдут те же {h} мин.", "thr": "Начинать с него выгодно, когда без переделки проходит больше {t}% работ.",
             "never": "Проверка занимает не меньше, чем сама работа, поэтому он здесь не окупится.",
+            "axis": "Сколько минут уйдёт на задачу, если без переделки проходит столько работ", "mark": "порог", "line_h": "вручную", "line_a": "с ИИ",
             "note": "Считаем время на проверку и переделку того, что не прошло. Формула и начальные числа взяты из работы OpenAI о тесте GDPval, 39% — доля удачных ответов GPT-5. Время генерации и цена пропущенной ошибки не учтены."},
+        "game": {
+            "go": "Попробуйте найти их сами", "all": "Показать все", "again": "Ещё раз", "job": "Заказ", "ok": "годится", "bad": "не годится",
+            "ask": "Какие из ста годятся?", "hint": "Нажимайте на точки. Порядок каждый раз случайный.",
+            "state": "Проверено {n}, годных {k}", "time": "Если на каждый уходит {m} минут, как в замере OpenAI, это {h} ч работы.",
+            "end": "Проверить пришлось все сто"},
     },
     "en": {
         "lang": "en", "dir": "technology/en", "site": "Dataist / Technology", "brand": "DATAIST",
@@ -69,8 +77,9 @@ STR = {
         "grade": {"doc": "document", "measure": "measurement", "claim": "claim"},
         "how": "Select an underlined number to open its source. A dotted line marks what a company says about itself or what is known second-hand.",
         "reading": "{n} min read", "listen": "Listen to the report", "of100": "{} out of 100",
-        "table": "The same data as a table", "value": "Value", "what": "What was measured", "who": "Who and when",
-        "panel": "Indicator", "was": "Before", "now": "Now", "q_name": "Q{n}",
+        "table": "The same data as a table", "source": "Source", "q_name": "Q{n}", "q_short": "Q{n} {y}",
+        "yes": "yes", "part": "partly", "no": "no", "unknown": "unknown", "min": "min", "h": "h",
+        "arrows": "Left and right arrow keys show the values",
         "sources_head": ("Every number in the report: ", "{n} entries", "{u} sources"), "download": "Download the numbers (CSV)",
         "latest": "More on technology", "items": "stories",
         "months": ["", "January", "February", "March", "April", "May", "June", "July", "August", "September",
@@ -85,7 +94,13 @@ STR = {
             "win": "With AI the task takes {a} min instead of {h}, a saving of {p}%.", "lose": "With AI the task takes {a} min instead of {h}, a loss of {p}%.",
             "zero": "With AI the task takes the same {h} min.", "thr": "It pays to start with AI when more than {t}% of results need no rework.",
             "never": "Checking takes at least as long as the work itself, so AI will not pay off here.",
-            "note": "The time is checking plus redoing what was not accepted. The formula and starting values come from OpenAI’s paper on the GDPval test; 39% is the share of GPT-5’s answers that passed. Generation time and the cost of a missed error are left out."},
+            "note": "The time is checking plus redoing what was not accepted. The formula and starting values come from OpenAI’s paper on the GDPval test; 39% is the share of GPT-5’s answers that passed. Generation time and the cost of a missed error are left out.",
+            "axis": "Minutes per task when this share of results needs no rework", "mark": "threshold", "line_h": "by hand", "line_a": "with AI"},
+        "game": {
+            "go": "Try to find them yourself", "all": "Show all", "again": "Start again", "job": "Job", "ok": "good", "bad": "not good",
+            "ask": "Which of the hundred are good?", "hint": "Tap the dots. The order is random every time.",
+            "state": "Checked {n}, good {k}", "time": "At {m} minutes each, as OpenAI measured, that is {h} hours of work.",
+            "end": "You had to check all hundred"},
     },
 }
 
@@ -130,7 +145,7 @@ def fdate(iso: str, lang: str, short: bool = False) -> str:
     return f"{d.day}{NB}{s['months'][d.month]} {d.year}" if lang == "ru" else f"{s['months'][d.month]}{NB}{d.day}, {d.year}"
 
 
-class Page:
+class Page(Charts):
     def __init__(self, q: str, lang: str) -> None:
         self.q, self.lang, self.s = q, lang, STR[lang]
         base = Q.QROOT / q
@@ -139,10 +154,13 @@ class Page:
         self.charts = Q.read_json(base / "charts.json")["charts"]
         self.forecasts = Q.read_json(base / "forecasts.json")["forecasts"]
         self.indicators = [i for i in Q.read_json(Q.QROOT / "indicators.json")["indicators"] if q in i["values"]]
+        self.series = Q.read_json(base / "series.json")["series"]
         self.pulse = Q.read_json(base / "pulse.json")
         self.themes = Q.Themes()
         self.used: list[str] = []
         self.toc: list[tuple[str, str]] = []
+        self.lead = ""  # вывод: на широком экране он стоит рядом с точками обложки
+        self.forms: list[str] = []  # виды графиков по порядку, их считает приёмка
 
     # ── строки ───────────────────────────────────────────────────────────────
 
@@ -174,10 +192,26 @@ class Page:
                 else:
                     if url.startswith("n:"):
                         url = f"{SITE}/{url[2:]}"
-                    out.append(f'<a class="src" href="{attr(url)}" target="_blank" rel="noopener">{esc(typo(text, self.lang))}</a>')
+                    out.append(self.link(text, url))
             pos = m.end()
         out.append(esc(typo(s[pos:], self.lang)))
         return "".join(out)
+
+    def link(self, text: str, url: str) -> str:
+        return f'<a class="src" href="{attr(url)}" target="_blank" rel="noopener">{esc(typo(text, self.lang))}</a>'
+
+    def date(self, iso: str, short: bool = False) -> str:
+        return fdate(iso, self.lang, short)
+
+    def quarter_of(self, iso: str) -> str:
+        return self.s["q_short"].format(n=(int(iso[5:7]) + 2) // 3, y=iso[:4])
+
+    def span(self, a: dt.date, b: dt.date) -> str:
+        """Две недели опроса: «17–30 ноября 2025»."""
+        first, last = (fdate(d.isoformat(), self.lang, True) for d in (a, b))
+        if a.month == b.month:
+            return f"{a.day}–{fdate(b.isoformat(), self.lang)}" if self.lang == "ru" else f"{first}–{b.day}, {b.year}"
+        return f"{first} – {last}{',' if self.lang == 'en' else ''} {b.year}"
 
     # ── блоки текста ─────────────────────────────────────────────────────────
 
@@ -232,8 +266,8 @@ class Page:
     def block(self, name: str, arg: str, body: str) -> str:
         if name == "summary":
             made = f" {self.front['made']}" if self.front.get("made") else ""
-            return (f'<div class="wrap lead">{self.paras(body)}'
-                    f'<div class="how">{esc(typo(self.s["how"] + made, self.lang))}</div></div>')
+            self.lead = f'<div class="lead">{self.paras(body)}</div>\n      <p class="how">{esc(typo(self.s["how"] + made, self.lang))}</p>'
+            return ""
         if name == "note":
             lead = f"<b>{self.inline(arg)}.</b> " if arg else ""
             return self.paras(body, lead).replace("<p>", '<p class="note">')
@@ -243,6 +277,8 @@ class Page:
                 f'<li><span class="d">{self.inline(d.strip())}</span><span>{self.inline(t.strip())}</span></li>' for d, t in rows) + "</ul>"
         if name == "table":
             return self.table(arg, body)
+        if name == "matrix":
+            return self.matrix(arg, body)
         if name == "chart":
             return self.chart(arg)
         return getattr(self, "b_" + name)()
@@ -263,134 +299,26 @@ class Page:
                  f'<td data-l="{attr(re.sub("<[^>]+>", "", self.inline(head[k])))}">{self.inline(c)}</td>')
                 for k, c in enumerate(r)) + "</tr>"
         cap = f'<div class="fig-h">{self.inline(caption)}</div>' if caption else ""
-        four = " c4" if len(head) > 3 else ""  # при четырёх столбцах ширины заданы, иначе последний сжимается
-        return f'<div class="fig">{cap}<table class="tb cards{four}"><thead><tr>{h}</tr></thead><tbody>{b}</tbody></table></div>'
-
-    # ── графики ──────────────────────────────────────────────────────────────
-
-    def figure(self, spec: dict, inner: str, rows: list[tuple[str, str, str]] | None = None) -> str:
-        """График: заголовок, рисунок, пояснение. Таблица с теми же данными нужна линиям: у полос и точек все числа подписаны."""
-        sub, note = self.t(spec, "sub"), self.t(spec, "note")
-        trs = "".join(f"<tr><th scope='row'>{esc(a)}</th><td>{b}</td><td>{esc(c)}</td></tr>" for a, b, c in rows or [])
-        table = (f'<details><summary>{self.s["table"]}</summary><div class="tw"><table class="tb plain"><thead><tr>'
-                 f'<th>{self.s["what"]}</th><th>{self.s["value"]}</th><th>{self.s["who"]}</th></tr></thead>'
-                 f'<tbody>{trs}</tbody></table></div></details>') if rows else ""
-        return (f'<figure class="fig"><figcaption><div class="fig-h">{self.inline(self.t(spec, "title"))}</div>'
-                + (f'<div class="fig-s">{self.inline(sub)}</div>' if sub else "") + f"</figcaption>{inner}"
-                + (f'<div class="fig-c">{self.inline(note)}</div>' if note else "") + table + "</figure>")
-
-    def chart(self, name: str) -> str:
-        spec = self.charts[name]
-        return getattr(self, "g_" + spec["type"])(spec)
-
-    def row_claim(self, r: dict, key: str = "claim") -> dict:
-        return self.claims[r[key]]
-
-    def g_bars(self, spec: dict) -> str:
-        """Полосы от общего нуля: подпись, полоса, значение на конце."""
-        top = spec.get("max") or max(self.row_claim(r)["value"] for r in spec["rows"])
-        out = []
-        for r in spec["rows"]:
-            c = self.row_claim(r)
-            label, sub = self.t(r, ""), self.t(r, "sub")
-            out.append(
-                f'<div class="br"><div class="br-l">{self.inline(label)}' + (f"<small>{self.inline(sub)}</small>" if sub else "") + "</div>"
-                f'<div class="br-t"><i style="width:{100 * c["value"] / top:.2f}%"></i></div>'
-                f'<div class="br-v">{self.claim_link(self.t(c, "show"), r["claim"])}</div></div>')
-        return self.figure(spec, "".join(out))
-
-    def g_steps(self, spec: dict) -> str:
-        """Было → стало на общей шкале: две точки и линия между ними. С "pair" это две доли рядом, без стрелки и цвета времени."""
-        vals = [self.row_claim(r, k)["value"] for r in spec["rows"] for k in ("claim_from", "claim_to")]
-        top = spec.get("max") or max(vals)
-        out, arrow = [], "" if spec.get("pair") else '<span aria-hidden="true">→</span>'
-        for r in spec["rows"]:
-            a, b = self.row_claim(r, "claim_from"), self.row_claim(r, "claim_to")
-            xa, xb = 100 * a["value"] / top, 100 * b["value"] / top
-            lo, hi = min(xa, xb), max(xa, xb)
-            out.append(
-                f'<div class="st"><div class="st-l">{self.inline(self.t(r, ""))}'
-                + (f"<small>{self.inline(self.t(r, 'sub'))}</small>" if self.t(r, "sub") else "") + "</div>"
-                f'<div class="st-t"><i style="left:{lo:.2f}%;width:{hi - lo:.2f}%"></i>'
-                f'<b class="a" style="left:{xa:.2f}%"></b><b class="b" style="left:{xb:.2f}%"></b></div>'
-                f'<div class="st-v">{self.claim_link(self.t(r, "show_from") or self.t(a, "show"), r["claim_from"], " dim")}'
-                f'{arrow}{self.claim_link(self.t(b, "show"), r["claim_to"])}</div></div>')
-        legend = (f'<div class="lgd"><span><i class="a"></i>{self.inline(self.t(spec, "from"))}</span>'
-                  f'<span><i class="b"></i>{self.inline(self.t(spec, "to"))}</span></div>')
-        inner = legend + "".join(out)
-        return self.figure(spec, f'<div class="pair">{inner}</div>' if spec.get("pair") else inner)
-
-    def g_line(self, spec: dict) -> str:
-        """Одна линия во времени; пунктир — порог, пустая точка (aside) в ряд не входит. Два размера: широкий экран и телефон."""
-        pts = sorted(((dt.date.fromisoformat(p["x"]), self.claims[p["claim"]], p) for p in spec["points"]), key=lambda x: x[0])
-        svg = self._line_svg(spec, pts, 680, spec.get("height", 330), "w") + self._line_svg(spec, pts, 350, 300, "n")
-        rows = [(f"{fdate(d.isoformat(), self.lang)} · {self.t(p, '')}", self.claim_link(self.t(c, "show"), p["claim"]),
-                 self.t(c, "who")) for d, c, p in pts]
-        if spec.get("limit", {}).get("claim"):
-            lc = self.claims[spec["limit"]["claim"]]
-            rows.append((self.t(spec["limit"], ""), self.claim_link(self.t(lc, "show"), spec["limit"]["claim"]), self.t(lc, "who")))
-        return self.figure(spec, f'<div class="ln">{svg}</div>', rows)
-
-    def _line_svg(self, spec: dict, pts: list, w: int, h: int, cls: str) -> str:
-        narrow = cls == "n"
-        ml, mr, mt, mb = 42, 2, 22, 30
-        x0 = dt.date.fromisoformat(spec["from"]).toordinal()
-        x1 = dt.date.fromisoformat(spec["to"]).toordinal()
-        top = spec["max"]
-        X = lambda d: ml + (w - ml - mr) * (d.toordinal() - x0) / (x1 - x0)
-        Y = lambda v: mt + (h - mt - mb) * (1 - v / top)
-        unit = spec.get("unit", "")
-        o = [f'<svg class="{cls}" viewBox="0 0 {w} {h}" role="img" aria-label="{attr(re.sub("<[^>]+>", "", self.inline(self.t(spec, "title"))))}">']
-        for v in spec["ticks"]:
-            o.append(f'<line class="gr" x1="{ml}" x2="{w}" y1="{Y(v):.1f}" y2="{Y(v):.1f}"/>'
-                     f'<text class="ax" x="0" y="{Y(v) + 4:.1f}">{v}{unit}</text>')
-        axis = [(dt.date.fromisoformat(m["x"]), m[self.lang]) for m in spec.get("labels", [])]  # подписи точек словами вместо месяцев
-        for m in spec.get("months", []):  # год пишется только у января
-            d = dt.date.fromisoformat(m + "-01")
-            axis.append((d, self.s["mon"][d.month] + (f" {d.year}" if d.month == 1 else "")))
-        for k, (d, lab) in enumerate(axis):
-            anchor, x = ("end", w) if spec.get("labels") and k == len(axis) - 1 else ("start" if X(d) < ml + 12 else "middle", X(d))
-            o.append(f'<text class="ax" x="{x:.1f}" y="{h - mb + 19}" text-anchor="{anchor}">{esc(lab)}</text>')
-        if spec.get("limit"):
-            limit = spec["limit"]  # порог — число из реестра или просто отметка на шкале
-            y = Y(self.claims[limit["claim"]]["value"] if limit.get("claim") else limit["value"])
-            o.append(f'<line class="lim" x1="{ml}" x2="{w}" y1="{y:.1f}" y2="{y:.1f}"/>'
-                     f'<text class="liml" x="{ml}" y="{y - 8:.1f}">{esc(self.t(limit, "short"))}</text>')
-        path = "M" + " L".join(f"{X(d):.1f} {Y(c['value']):.1f}" for d, c, p in pts if not p.get("aside"))
-        o.append(f'<path class="ln1" d="{path}"/>')
-        last = max(d for d, c, p in pts if not p.get("aside"))
-        for d, c, p in pts:
-            kind = " off" if p.get("aside") else " last" if d == last else ""
-            x, y, tip = X(d), Y(c["value"]), f"{self.t(c, 'show')} · {self.t(p, '')}, {fdate(d.isoformat(), self.lang)}"
-            o.append(f'<g class="pt" tabindex="0" data-tip="{attr(tip)}"><circle class="hit" cx="{x:.1f}" cy="{y:.1f}" r="14"/>'
-                     f'<circle class="dot{kind}" cx="{x:.1f}" cy="{y:.1f}" r="5"/></g>')
-            if not p.get("label"):
-                continue
-            dx, dy, an = {"t": (0, -13, "middle"), "tl": (-8, -11, "end"), "b": (6, 23, "middle")}[p["label"]]
-            name = ""
-            if p.get("name_ru"):  # у точки вне ряда на широком экране подписано и имя; подпись стоит под точкой, прижата к краю
-                dx, dy, an = (0, 26, "middle") if narrow else (w - x, 31, "end")
-                name = "" if narrow else self.t(p, "name") + ", "
-            o.append(f'<text class="lbl{kind}" x="{x + dx:.1f}" y="{y + dy:.1f}" text-anchor="{an}">{esc(name + self.t(c, "show"))}</text>')
-        o.append("</svg>")
-        return "".join(o)
+        return f'<div class="fig">{cap}<table class="tb cards"><thead><tr>{h}</tr></thead><tbody>{b}</tbody></table></div>'
 
     # ── готовые блоки ────────────────────────────────────────────────────────
 
     def b_panel(self) -> str:
-        """Показатели таблицей: было и стало. Подпись у числа — если оно не за прошлый и не за этот квартал."""
-        rows, small = "", lambda t: f"<small>{esc(typo(t, self.lang))}</small>" if t else ""
+        """Показатели: было → стало. Подпись у числа — если оно не за прошлый и не за этот квартал."""
+        rows = ""
         for i in self.indicators:
             now, before = i["values"][self.q], max((k for k in i["values"] if k < self.q), default=None)
-            show = self.t(now, "show")
-            new = self.claim_link(show, now["claim"], " now") if now.get("claim") else f'<span class="now">{esc(typo(show, self.lang))}</span>'
-            was = "—"
+            show, was = self.t(now, "show"), ""
+            new = self.claim_link(show, now["claim"]) if now.get("claim") else esc(typo(show, self.lang))
+            when = self.t(now, "label")
             if before:
                 b = i["values"][before]
-                was = esc(typo(self.t(b, "show"), self.lang)) + small(self.t(b, "label") or ("" if before == Q.shift_quarter(self.q, -1) else self.quarter_name(before)))
-            rows += (f'<tr><th scope="row">{self.inline(self.t(i, "name"))}</th><td>{was}</td><td>{new}{small(self.t(now, "label"))}</td></tr>')
-        head = "".join(f'<th scope="col">{h}</th>' for h in (self.s["panel"], self.s["was"], self.s["now"]))
-        return f'<table class="tb ind"><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table>'
+                then = self.t(b, "label") or ("" if before == Q.shift_quarter(self.q, -1) else self.quarter_name(before))
+                was = f"{esc(typo(self.t(b, 'show'), self.lang))}{NB}→ "
+                when = f"{then} → {when}" if then and when else f"{then} → {self.quarter_name(self.q)}" if then else when
+            rows += (f'<li class="q"><span>{self.inline(self.t(i, "name"))}</span><span>{was}<b>{new}</b></span>'
+                     + (f"<small>{esc(typo(when, self.lang))}</small>" if when else "") + "</li>")
+        return f'<ul class="ind wide">{rows}</ul>'
 
     def quarter_name(self, q: str) -> str:
         """«3-й квартал» для того же года, иначе с годом."""
@@ -412,9 +340,10 @@ class Page:
         fill = {"n": self.num(self.pulse["total"]["items"]), "acc": self.pulse["accuracy"]["accept"]}
         title, sub, note = (self.t(spec, k).format(**fill) for k in ("title", "sub", "note"))
         cfg = {"src": "news.json", "days": (end - start).days + 1, "start": start.isoformat(),
-               "themes": [t[self.lang] for t in self.themes.meta], "mon": self.s["mon"], "site": SITE,
+               "themes": [t[self.lang] for t in self.themes.meta], "site": SITE,
                "marks": [{"d": (dt.date.fromisoformat(m["date"]) - start).days, "k": self.themes.order.index(m["theme"]),
                           "t": m[self.lang]} for m in spec.get("marks", [])]}
+        self.forms.append("pulse")
         return (f'<figure class="fig" id="pulse"><figcaption><div class="fig-h">{self.inline(ru_plural(title) if self.lang == "ru" else title)}</div>'
                 f'<div class="fig-s">{self.inline(sub)}</div></figcaption>'
                 f'<div class="pulse" data-pulse="{attr(json.dumps(cfg, ensure_ascii=False))}"><div class="pls">{rows}</div></div>'
@@ -436,17 +365,26 @@ class Page:
             return (f'<label class="cs"><span>{label}</span><output data-o="{key}"></output>'
                     f'<input type="range" data-i="{key}" min="{mn}" max="{mx}" value="{val}" aria-label="{attr(label)}"></label>')
         cfg = json.dumps({k: re.sub(r"(?<=}) (?=м|m)", NB, typo(c[k], self.lang))  # «355 мин» и «с него» не рвутся
-                          for k in ("win", "lose", "zero", "thr", "never", "min")}, ensure_ascii=False)
-        return (f'<figure class="fig calc" data-calc="{html.escape(cfg, quote=True)}"><figcaption class="fig-h">{c["h"]}</figcaption>'
+                          for k in ("win", "lose", "zero", "thr", "never", "min", "mark")}, ensure_ascii=False)
+        paths = "".join(f'<path class="{k}" data-p="{p}"/>' for k, p in (("f", "bad"), ("f a", "good"), ("l", "hand"), ("l a", "ai")))
+        plot = (f'<div class="pl" style="--h:270px;--m:230px;--g:66px;--gw:84px"><div class="ar"><svg viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">{paths}</svg>'
+                f'<i class="pst" data-p="thr"><b></b></i><i class="dt a" data-p="dot"></i><span class="tx s hot" data-p="lh" style="left:100%">{c["line_h"]}</span>'
+                f'<span class="tx s hot" data-p="la" style="left:100%">{c["line_a"]}</span></div>'
+                '<div class="xl"><span class="s" style="left:0">0%</span><span style="left:50%">50%</span><span class="e" style="left:100%">100%</span></div></div>')
+        self.forms.append("calc")
+        return (f'<figure class="fig calc" data-calc="{html.escape(cfg, quote=True)}"><figcaption class="fig-h">{c["h"]}</figcaption><div class="ca"><div>'
                 + slider("h", 10, 960, 404, c["hand"]) + slider("r", 1, 480, 109, c["check"]) + slider("w", 0, 100, 39, c["accept"])
-                + f'<p class="res" aria-live="polite"></p><div class="fig-c">{esc(typo(c["note"], self.lang))}</div></figure>')
+                + f'<p class="res" aria-live="polite"></p></div><div><div class="fig-s">{esc(typo(c["axis"], self.lang))}</div>{plot}</div></div>'
+                f'<div class="fig-c">{esc(typo(c["note"], self.lang))}</div></figure>')
 
     def b_forecasts(self) -> str:
+        """Вероятность — десятью точками и числом."""
+        self.forms.append("ten")
         out = "".join(
-            f'<li><span class="n">{round(100 * f["p"])}%</span><span>{self.inline(f[self.lang])}'
-            f'<small><a class="src" href="{attr(f["url"])}" target="_blank" rel="noopener">{self.inline(f["rule_" + self.lang])}</a></small></span></li>'
+            f'<li>{self.ten(f["p"])}<b>{round(100 * f["p"])}%</b><span>{self.inline(f[self.lang])}'
+            f'<small>{self.link(f["rule_" + self.lang], f["url"])}</small></span></li>'
             for f in self.forecasts)
-        return f'<ul class="rows fc">{out}</ul>'
+        return f'<ul class="fc wide">{out}</ul>'
 
     def b_sources(self) -> str:
         """Таблицу источников собирает сама страница из записей карточек, когда её открывают."""
@@ -461,15 +399,20 @@ class Page:
     # ── первый экран ─────────────────────────────────────────────────────────
 
     def band(self) -> str:
-        """Сто точек: серые — прошлый квартал, оранжевые — прибавка этого, бледные — остальное, проверять приходится все."""
-        spec = self.charts["cover"]
+        """Сто точек: серые — прошлый квартал, оранжевые — прибавка этого, бледные — остальное. По кнопке годные надо найти самому."""
+        spec, game = self.charts["cover"], dict(self.s["game"])
         a, b = (round(self.claims[x["claim"]]["value"]) for x in spec["sides"])
         dots = "".join('<i class="a"></i>' if k < a else f'<i class="b" style="--n:{k - a}"></i>' if k < b else "<i></i>" for k in range(100))
-        marks = "".join(f'<div style="--c:{-(-v // 5)}"><b>{v}</b>{esc(x[self.lang])}</div>' for v, x in zip((a, b), spec["sides"]))
-        marks += f'<div class="all" style="--c:20"><b>100</b>{esc(self.t(spec, "all"))}</div>'
+        sides = [*((v, x[self.lang], c) for v, x, c in zip((a, b), spec["sides"], "ab")), (100, self.t(spec, "all"), "")]
+        marks = "".join(f'<div><b>{v}</b><i class="{c}"></i>{esc(typo(t, self.lang))}</div>' for v, t, c in sides)
         label = "; ".join(f"{x[self.lang]}: {self.s['of100'].format(v)}" for v, x in zip((a, b), spec["sides"]))
-        return (f'<div class="band"><div class="dots" role="img" aria-label="{attr(label)}">{dots}</div>'
-                f'<div class="at" aria-hidden="true">{marks}</div><p class="cap">{esc(typo(self.t(spec, "foot"), self.lang))}</p></div>')
+        minutes = round(self.claims[spec["minutes"]]["value"])
+        cfg = {k: typo(v.replace("{m}", str(minutes)), self.lang) for k, v in game.items()} | {"good": b, "min": minutes}
+        self.forms.append("dots")
+        return (f'<div class="band" data-game="{html.escape(json.dumps(cfg, ensure_ascii=False), quote=True)}"><div class="dots" role="img" aria-label="{attr(label)}">{dots}</div>'
+                f'<div class="leg" aria-hidden="true">{marks}</div><p class="say" aria-live="polite" hidden></p>'
+                f'<div class="acts"><button type="button" class="act go">{game["go"]}</button><button type="button" class="act all" hidden>{game["all"]}</button></div>'
+                f'<p class="cap">{esc(typo(self.t(spec, "foot"), self.lang))}</p></div>')
 
     def meta(self) -> str:
         """Дата, время чтения (1500 знаков по-русски или 230 слов по-английски в минуту), автор."""
@@ -527,8 +470,8 @@ class Page:
             "cover_alt": attr(f["cover_alt"]), "published": f["published"], "brand": s["brand"], "toc_label": s["toc"], "close": s["close"],
             "home": s["home"], "theme": s["theme"], "lang_label": s["langs"], "home_url": home, "langs": langs["ru"] + langs["en"],
             "cats": "".join(f'<a href="{home}?cat={k}"{" class=active" if k == "tech" else ""}>{v}</a>' for k, v in s["cats"]),
-            "toc": toc, "content": content, "claims": json.dumps(self.popover_data(), ensure_ascii=False).replace("</", "<\\/"),
-            "ui": json.dumps({k: s[k] for k in ("open_source", "open_news", "q", "grade", "close")}, ensure_ascii=False),
+            "toc": toc, "lead": self.lead, "content": content, "claims": json.dumps(self.popover_data(), ensure_ascii=False).replace("</", "<\\/"),
+            "ui": json.dumps({k: s[k] for k in ("open_source", "open_news", "q", "grade", "close", "mon", "min", "h", "arrows")}, ensure_ascii=False),
             "latest": s["latest"], "related": self.related(), "sub_p": self.inline(s["sub_p"]),
             "jsonld": json.dumps({
                 "@context": "https://schema.org", "@type": "Article", "headline": title, "url": self.url(),
