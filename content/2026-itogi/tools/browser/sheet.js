@@ -1,0 +1,6 @@
+/* node sheet.js fly:w:2,6,12 wedding:t:3,9:2 : кадры сцены на одном листе. имя:формат:секунды[:в_ряд[:плотность]]; формат w широкий, t высокий, h 720 на 400 */
+const { chromium } = require('playwright'); const { OUT, PAGE, ROOT } = require('./env');
+const PP = require('fs').readFileSync(ROOT + '/content/2026-itogi/web/papers.json', 'utf8');
+(async()=>{const jobs=process.argv.slice(2).map(a=>{const [n,m,ts,c,s]=a.split(':');return {n,m,ts:ts.split(',').map(Number),c:+c||3,s:+s||1};});
+const b=await chromium.launch();await Promise.all(jobs.map(async j=>{const W=j.m==='t'?276:j.m==='h'?720:560,H=j.m==='t'?330:j.m==='h'?400:315,p=await b.newPage({viewport:{width:W*j.c+40,height:900},deviceScaleFactor:j.s});p.on('pageerror',e=>console.log(j.n,'ERR',e.message));p.on('console',m=>m.type()==='error'&&console.log(j.n,m.text()));
+await p.addInitScript('window.PAPERS='+PP);await p.goto('file://'+__dirname+'/sheet.html');try{const r=await p.evaluate(a=>window.sheet(...a),[j.n,j.ts,W,H,j.m==='t',j.c]);await p.setViewportSize({width:r[0],height:r[1]});await p.screenshot({path:`${OUT}/shots/${j.n}_${j.m}.png`});console.log(j.n,j.m,r.join(' '));}catch(e){console.log(j.n,'FAIL',e.message.split('\n')[0]);}await p.close();}));await b.close();})();
