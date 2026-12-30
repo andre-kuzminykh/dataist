@@ -13,6 +13,9 @@ from __future__ import annotations
 import datetime as dt
 import json
 import math
+import re
+
+import quarterly as Q
 
 NB = "\u00a0"
 
@@ -118,8 +121,20 @@ class Charts:
 
     def chart(self, names: str) -> str:
         """«::: chart a» — один график, «::: chart a b» — два рядом."""
-        figs = [getattr(self, "g_" + self.charts[n]["type"])(self.charts[n] | {"id": n}) for n in names.split()]
+        figs = [getattr(self, "g_" + self.charts[n]["type"])(self.filled(self.charts[n]) | {"id": n}) for n in names.split()]
         return figs[0] if len(figs) == 1 else f'<div class="duo">{"".join(figs)}</div>'
+
+    def filled(self, spec: dict) -> dict:
+        """Подставить в подписи числа, которые считает скрипт: «в {x} раза», а в fill — "x": "nvd / nvd-25"."""
+        def short(v) -> str:  # от десяти — целое, меньше — до десятых
+            return v if isinstance(v, str) else self.num(whole(v)) if v >= 10 else re.sub(r"[.,]0$", "", self.num(v))
+        said = {k: short(Q.worked_out(rule, self.claims, self.series)) for k, rule in spec.get("fill", {}).items()}
+
+        def put(x):
+            if isinstance(x, str):
+                return re.sub(r"\{(\w+)\}", lambda m: said.get(m.group(1), m.group(0)), x)
+            return {k: put(v) for k, v in x.items()} if isinstance(x, dict) else [put(v) for v in x] if isinstance(x, list) else x
+        return put(spec) if said else spec
 
     def figure(self, spec: dict, inner: str, data: dict | None = None, live: bool = False) -> str:
         """Рамка любого графика: заголовок, рисунок, пояснение, источник и те же данные таблицей.

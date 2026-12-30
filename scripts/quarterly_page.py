@@ -44,7 +44,7 @@ STR = {
         "open_source": "Открыть источник", "open_news": "Новость на «Датаисте»", "q": ["«", "»"],
         "grade": {"doc": "документ", "measure": "замер", "claim": "заявление"},
         "how": "Нажмите на подчёркнутое число, и откроется источник. Точками подчёркнуто то, что компания говорит о себе сама или что известно с чужих слов.",
-        "reading": "{n} минут чтения", "listen": "Слушать отчёт",
+        "reading": "{n} минут чтения", "listen": "Слушать",
         "table": "Таблица", "rest": "Показать остальные", "source": "Источник", "q_name": "{n}-й квартал", "q_short": "{n} кв. {y}",
         "yes": "да", "part": "отчасти", "no": "нет", "unknown": "неизвестно", "min": "мин", "h": "ч",
         "arrows": "Стрелки влево и вправо показывают значения",
@@ -53,7 +53,7 @@ STR = {
         "months": ["", "января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября",
                    "октября", "ноября", "декабря"],
         "mon": ["", "янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"],
-        "sub_p": "Следующий выпуск выйдет в конце марта. О новых материалах пишу [в Telegram](https://t.me/andre_dataist).",
+        "sub_p": "Следующий выпуск выйдет в конце {month}. О новых материалах пишу [в Telegram](https://t.me/andre_dataist).",
         "cats": [("all", "Все"), ("learning", "Обучение"), ("research", "Исследования"), ("tech", "Технологии"),
                  ("cases", "Кейсы"), ("thoughts", "Мысли"), ("news", "Новости")],
         "calc": {
@@ -62,8 +62,7 @@ STR = {
             "win": "С ИИ на задачу уйдёт {a} мин вместо {h}, экономия {p}%.", "lose": "С ИИ на задачу уйдёт {a} мин вместо {h}, потеря {p}%.",
             "zero": "С ИИ на задачу уйдут те же {h} мин.", "thr": "Поручать ему работу выгодно, когда без переделки проходит больше {t}% результатов.",
             "never": "Проверка занимает не меньше, чем сама работа, поэтому ИИ здесь не окупится.",
-            "axis": "Сколько минут уйдёт на задачу, если без переделки проходит столько работ", "mark": "порог", "line_h": "вручную", "line_a": "с ИИ",
-            "note": "Поставьте свои числа: сейчас здесь замер OpenAI, где у GPT-5 в 2025 году без переделки прошло 39% ответов. Считаем время на проверку и переделку. Время генерации и цена пропущенной ошибки не учтены."},
+            "axis": "Сколько минут уйдёт на задачу, если без переделки проходит столько работ", "mark": "порог", "line_h": "вручную", "line_a": "с ИИ"},
         "game": {
             "again": "Сначала", "all": "Показать все", "job": "Заказ", "ok": "годится", "bad": "не годится",
             "ask": "Какие из ста годятся?", "hint": "Нажимайте на точки. Порядок каждый раз случайный.",
@@ -76,7 +75,7 @@ STR = {
         "open_source": "Open the source", "open_news": "Story on Dataist", "q": ["“", "”"],
         "grade": {"doc": "document", "measure": "measurement", "claim": "claim"},
         "how": "Click or tap an underlined number to open its source. A dotted line marks what a company says about itself or what is known second-hand.",
-        "reading": "{n} min read", "listen": "Listen to the report",
+        "reading": "{n} min read", "listen": "Listen",
         "table": "Table", "rest": "Show the rest", "source": "Source", "q_name": "Q{n}", "q_short": "Q{n} {y}",
         "yes": "yes", "part": "partly", "no": "no", "unknown": "unknown", "min": "min", "h": "h",
         "arrows": "Left and right arrow keys show the values",
@@ -85,7 +84,7 @@ STR = {
         "months": ["", "January", "February", "March", "April", "May", "June", "July", "August", "September",
                    "October", "November", "December"],
         "mon": ["", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
-        "sub_p": "The next issue comes out at the end of March. New pieces are announced [on Telegram](https://t.me/andre_dataist), in Russian.",
+        "sub_p": "The next issue comes out at the end of {month}. New pieces are announced [on Telegram](https://t.me/andre_dataist), in Russian.",
         "cats": [("all", "All"), ("learning", "Learning"), ("research", "Research"), ("tech", "Technology"),
                  ("cases", "Cases"), ("thoughts", "Thoughts"), ("news", "News")],
         "calc": {
@@ -94,7 +93,6 @@ STR = {
             "win": "With AI the task takes {a} min instead of {h}, a saving of {p}%.", "lose": "With AI the task takes {a} min instead of {h}, a loss of {p}%.",
             "zero": "With AI the task takes the same {h} min.", "thr": "It pays to give AI the job when more than {t}% of results need no rework.",
             "never": "Checking takes at least as long as the work itself, so AI will not pay off here.",
-            "note": "Put in your own numbers. The ones here come from OpenAI’s study, where 39% of GPT-5’s answers in 2025 needed no rework. The time is checking plus redoing. Generation time and the cost of a missed error are left out.",
             "axis": "Minutes per task, by share of results accepted without rework", "mark": "break-even", "line_h": "by hand", "line_a": "with AI"},
         "game": {
             "again": "Start again", "all": "Show all", "job": "Job", "ok": "good", "bad": "not good",
@@ -360,7 +358,9 @@ class Page(Charts):
         return s.replace(".", ",") if self.lang == "ru" else s
 
     def b_calc(self) -> str:
-        c = self.s["calc"]
+        """Калькулятор. Ползунки сначала стоят на числах из реестра, которые названы в charts.json."""
+        c, spec = self.s["calc"], self.charts["calc"]
+        hand, review, share = (round(self.claims[spec["claim_" + k]]["value"]) for k in ("hand", "check", "accept"))
 
         def slider(key: str, mn: int, mx: int, val: int, label: str) -> str:
             return (f'<label class="cs"><span>{label}</span><output data-o="{key}"></output>'
@@ -374,9 +374,9 @@ class Page(Charts):
                 '<div class="xl"><span class="s" style="left:0">0%</span><span style="left:50%">50%</span><span class="e" style="left:100%">100%</span></div></div>')
         self.forms.append("calc")
         return (f'<figure class="fig calc anchor" id="calc" data-calc="{html.escape(cfg, quote=True)}"><figcaption class="fig-h">{c["h"]}</figcaption><div class="ca"><div>'
-                + slider("h", 10, 960, 404, c["hand"]) + slider("r", 1, 480, 109, c["check"]) + slider("w", 0, 100, 39, c["accept"])
+                + slider("h", 10, 960, hand, c["hand"]) + slider("r", 1, 480, review, c["check"]) + slider("w", 0, 100, share, c["accept"])
                 + f'<p class="res" aria-live="polite"></p></div><div><div class="fig-s">{esc(typo(c["axis"], self.lang))}</div>{plot}</div></div>'
-                f'<div class="fig-c">{esc(typo(c["note"], self.lang))}</div></figure>')
+                f'<div class="fig-c">{self.inline(self.t(spec, "note"))}</div></figure>')
 
     def b_forecasts(self) -> str:
         """Вероятность, событие и правило, по которому его проверят."""
@@ -420,14 +420,10 @@ class Page(Charts):
         n = max(1, round(len(text) / 1500 if self.lang == "ru" else len(text.split()) / 230))
         time = self.s["reading"].format(n=n)
         day = self.front["published"][:10]
+        link = '<a href="{}" target="_blank" rel="noopener">{}</a>'
+        audio = self.front.get("audio")  # адрес записи: видео, подкаст или пост; файлы .mp3 и .mp4 сам сайт не отдаёт
         return (f'<time datetime="{day}">{fdate(day, self.lang)}</time><span>{ru_plural(time) if self.lang == "ru" else time}</span>'
-                '<a href="https://t.me/andre_dataist" target="_blank" rel="noopener">@andre_dataist</a>')
-
-    def audio(self) -> str:
-        """Плеер появляется, когда рядом со страницей лежит audio.mp3."""
-        if not (Q.ROOT / self.s["dir"] / self.front["slug"] / "audio.mp3").exists():
-            return ""
-        return f'<audio controls preload="none" src="audio.mp3" aria-label="{self.s["listen"]}"></audio>'
+                + (link.format(attr(audio), self.s["listen"]) if audio else "") + link.format("https://t.me/andre_dataist", "@andre_dataist"))
 
     # ── страница целиком ─────────────────────────────────────────────────────
 
@@ -465,14 +461,14 @@ class Page(Charts):
         title = f"{f['title']}: {f['accent']}"
         fill = {
             "lang": self.lang, "title": attr(title), "kicker": esc(typo(f["kicker"], self.lang)), "headline": esc(typo(f["headline"], self.lang)),
-            "sub": sub, "meta": self.meta(content), "band": self.band(), "audio": self.audio(), "description": attr(f["description"]),
+            "sub": sub, "meta": self.meta(content), "band": self.band(), "description": attr(f["description"]),
             "teaser": attr(f["teaser"]), "url": self.url(), "url_ru": self.url("ru"), "url_en": self.url("en"), "site_name": attr(s["site"]),
             "cover_alt": attr(f["cover_alt"]), "published": f["published"], "brand": s["brand"], "toc_label": s["toc"], "close": s["close"],
             "home": s["home"], "theme": s["theme"], "lang_label": s["langs"], "home_url": home, "langs": langs["ru"] + langs["en"],
             "cats": "".join(f'<a href="{home}?cat={k}"{" class=active" if k == "tech" else ""}>{v}</a>' for k, v in s["cats"]),
             "toc": toc, "lead": self.lead, "content": content, "claims": json.dumps(self.popover_data(), ensure_ascii=False).replace("</", "<\\/"),
             "ui": json.dumps({k: s[k] for k in ("open_source", "open_news", "q", "grade", "close", "mon", "min", "h", "arrows", "rest")}, ensure_ascii=False),
-            "latest": s["latest"], "related": self.related(), "sub_p": self.inline(s["sub_p"]),
+            "latest": s["latest"], "related": self.related(), "sub_p": self.inline(s["sub_p"].format(month=s["months"][3 * int(Q.shift_quarter(self.q, 1)[-1])])),
             "jsonld": json.dumps({
                 "@context": "https://schema.org", "@type": "Article", "headline": title, "url": self.url(),
                 "mainEntityOfPage": {"@type": "WebPage", "@id": self.url()}, "inLanguage": self.lang,
@@ -511,6 +507,22 @@ def ru_plural(s: str) -> str:
     n = int(re.sub(r"\D", "", m.group(1)))
     k = 0 if n % 10 == 1 and n % 100 != 11 else 1 if n % 10 in (2, 3, 4) and n % 100 not in (12, 13, 14) else 2
     return f"{m.group(1)} {forms[m.group(2)][k]}{m.group(3)}"
+
+
+def preview(q: str, out: Path) -> int:
+    """Обе страницы, каждая одним файлом: открываются с диска, чтобы показать их до публикации."""
+    out.mkdir(parents=True, exist_ok=True)
+    for lang in ("ru", "en"):
+        page = Page(q, lang)
+        body = page.render()
+        data = {"news.json": Q.pulse_dots(q, lang), "claims.json": json.loads(page.ledger())}  # то, что страница на сайте загружает отдельно
+        shim = ("<script>(function(){var D=" + json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+                + ",F=window.fetch;window.fetch=function(u){var k=String(u).split('/').pop();return D[k]?Promise.resolve({ok:true,json:function(){"
+                  "return Promise.resolve(D[k])}}):F.apply(window,arguments)}})();</script>")
+        path = out / f"{page.front['slug']}.html"
+        path.write_text(body.replace("<head>", "<head>\n" + shim, 1), encoding="utf-8")
+        print(path)
+    return 0
 
 
 def build(q: str, apply: bool) -> int:

@@ -21,6 +21,7 @@
   check 2026Q4             критерии приёмки: объём, реестр, доли источников, стиль, RU=EN, как читается и как звучит
   check 2026Q4 --online    то же + открыть каждый источник и найти в нём цитату
   build 2026Q4             собрать страницы RU и EN и тексты озвучки (с --apply — записать и обновить index.json)
+  preview 2026Q4 папка     сложить обе страницы по одному файлу: открыть с диска или показать до публикации
   new 2027Q1               завести папку следующего выпуска (с --apply — записать)
 
 Без --apply ничего не меняется. Нужен только Python 3.10+; для --online ещё curl и pdftotext.
@@ -32,6 +33,7 @@ import collections
 import datetime as dt
 import html
 import json
+import operator
 import re
 import subprocess
 import sys
@@ -67,6 +69,14 @@ def quarter_range(q: str) -> tuple[dt.date, dt.date]:
     start = dt.date(year, 3 * n - 2, 1)
     end = dt.date(year + (n == 4), 1 if n == 4 else 3 * n + 1, 1) - dt.timedelta(days=1)
     return start, end
+
+
+def news_range(q: str) -> tuple[dt.date, dt.date]:
+    """Дни, новости за которые считает выпуск: с начала квартала до даты отчёта в шапке. Даты ещё нет — до конца квартала."""
+    start, end = quarter_range(q)
+    report = QROOT / q / "report.ru.md"
+    day = load_report(q, "ru")[0].get("published", "")[:10] if report.exists() else ""
+    return start, min(end, dt.date.fromisoformat(day)) if day else end
 
 
 def shift_quarter(q: str, by: int) -> str:
@@ -135,7 +145,7 @@ def shares(items: list[dict], themes: Themes) -> dict:
 
 def make_pulse(q: str) -> dict:
     themes = Themes()
-    start, end = quarter_range(q)
+    start, end = news_range(q)
     items = news_items(start, end)
     if not items:
         sys.exit(f"В news/index.json нет новостей за {q}")
@@ -158,14 +168,14 @@ def make_pulse(q: str) -> dict:
         "sources": len({domain(x["source"]) for x in items}),
         "total": shares(items, themes),
         "months": months,
-        "accuracy": accuracy_of(f"{q}-control", themes),
+        "accuracy": accuracy_of(control_sample(q), themes),
     }
 
 
 def pulse_dots(q: str, lang: str) -> list[list]:
     """Точки для графика: [номер, день квартала, тема, заголовок]."""
     themes, numbers = Themes(), news_numbers()
-    start, end = quarter_range(q)
+    start, end = news_range(q)
     out = []
     for x in news_items(start, end):
         num, en = numbers.get(x["slug"], (0, ""))
@@ -179,10 +189,14 @@ def pulse_dots(q: str, lang: str) -> list[list]:
     return out
 
 
-def accuracy_of(name: str, themes: Themes | None = None) -> dict | None:
+def control_sample(q: str) -> str:
+    """Самая новая контрольная выборка из размеченных к этому кварталу: новую делаем раз в год."""
+    names = [p.stem for p in (QROOT / "labels").glob("*-control.json") if p.stem <= f"{q}-control"]
+    return max(names) if names else sys.exit("В quarterly/labels нет контрольной выборки: точность тем измерить не на чем")
+
+
+def accuracy_of(name: str, themes: Themes | None = None) -> dict:
     path = QROOT / "labels" / f"{name}.json"
-    if not path.exists():
-        return None
     themes = themes or Themes()
     index = {x["slug"]: x for x in read_json(NEWS / "index.json")}
     strict = accept = n = 0
@@ -197,7 +211,7 @@ def accuracy_of(name: str, themes: Themes | None = None) -> dict | None:
         accept += got in letters
         if got not in letters:
             misses.append((letters, got, x["title"]))
-    return {"items": n, "strict": round(100 * strict / n), "accept": round(100 * accept / n), "misses": len(misses)}
+    return {"sample": name, "items": n, "strict": round(100 * strict / n), "accept": round(100 * accept / n), "misses": len(misses)}
 
 
 def cmd_pulse(args) -> int:
@@ -251,7 +265,7 @@ def cmd_accuracy(args) -> int:
 
 def cmd_gaps(args) -> int:
     """Подсказка редактору: каждое имя из списка либо добавить, либо записать в acceptance.md, почему не вошло."""
-    items, themes, numbers = news_items(*quarter_range(args.quarter)), Themes(), news_numbers()
+    items, themes, numbers = news_items(*news_range(args.quarter)), Themes(), news_numbers()
     src = QROOT / args.quarter
     said = "".join((src / name).read_text(encoding="utf-8") for name in ("report.ru.md", "charts.json"))
     linked = {int(n) for n in re.findall(r"\(n:(\d+)\)", said)}
@@ -328,8 +342,48 @@ class Report:
         return 1 if bad else 0
 
 
-def unlinked_numbers(body: str, allow: list[str]) -> list[str]:
-    """Числа в тексте, которые не ведут в реестр и не разрешены списком allow."""
+def named_numbers(ids: set[str], claims: dict) -> set[str]:
+    """Все числа, которые названы в этих записях реестра: в значении, пояснении, цитате и расчёте."""
+    fields = ("show_ru", "show_en", "value", "what_ru", "what_en", "quote", "math_ru", "math_en")
+    return {n for c in ids if c in claims for f in fields for n in digits(str(claims[c].get(f, ""))).split("|")}
+
+
+def chart_ids(spec: dict) -> set[str]:
+    """Записи реестра, на которых стоит график: в полях, в ссылках подписей, в правилах fill и в списке claims."""
+    text = json.dumps(spec, ensure_ascii=False)
+    out = {c for c in re.findall(r'"(?:claim\w*|from|to|minutes|n)":\s*"([\w-]+)"', text) if not re.match(r"\d{4}-", c)}
+    out |= set(re.findall(r"\]\(c:([\w-]+)\)", text))
+    out |= {t for rule in spec.get("fill", {}).values() for t in rule.split() if re.match(r"[a-z][\w-]*$", t)}
+    return out | set(spec.get("claims", []))
+
+
+def captions(node, key: str = ""):
+    """Все подписи графика на обоих языках, кроме делений шкалы: они ничего не утверждают."""
+    if isinstance(node, dict):
+        for k, v in node.items():
+            if k != "ticks":
+                yield from captions(v, k)
+    elif isinstance(node, list):
+        for v in node:
+            yield from captions(v, key)
+    elif isinstance(node, str) and re.search(r"(^|_)(ru|en)$", key):
+        yield node
+
+
+def wrong_units(spec: dict, claims: dict) -> list[str]:
+    """График из фигурок: их столько, сколько в реестре (в тысячах при scale 1000), а доля цвета равна проценту в подписи."""
+    out = []
+    for g in spec.get("groups", []) if spec.get("type") == "units" else []:
+        cells = [n for _, n in g["cells"]]
+        for c in chart_ids(g) & set(claims) if cells else ():
+            v, share = claims[c]["value"], "%" in claims[c]["show_en"]
+            if not (any(round(100 * n / sum(cells)) == round(v) for n in cells) if share else sum(cells) == round(v / spec.get("scale", 1))):
+                out.append(f"фигурки {cells}, а в записи {c} {claims[c]['show_ru']}")
+    return out
+
+
+def unlinked_numbers(body: str, allow: list[str], known: set[str] = frozenset()) -> list[str]:
+    """Числа в тексте, которые не ведут в реестр, не разрешены списком allow и не названы в записях known."""
     text = LINK.sub(" ", re.sub(r"^:::.*$", "", body, flags=re.M))
     text = re.sub(r"\{#[\w-]+\}", "", text)
     text = re.sub(r"^\d+\.\s+", "", text, flags=re.M)
@@ -337,7 +391,8 @@ def unlinked_numbers(body: str, allow: list[str]) -> list[str]:
         text = re.sub(pattern, " ", text)
     out = []
     for m in re.finditer(r"\d[\d\u00a0 ]*(?:[.,]\d+)?\s?%?", text):
-        out.append(text[max(0, m.start() - 25):m.end() + 15].replace("\n", " ").strip())
+        if digits(m.group(0)) not in known:
+            out.append(text[max(0, m.start() - 25):m.end() + 15].replace("\n", " ").strip())
     return out
 
 
@@ -385,8 +440,8 @@ def cmd_check(args) -> int:
     out.add(ids["ru"] == ids["en"], "разделы RU и EN совпадают", f"{len(ids['ru'])}")
 
     # реестр чисел
-    charts = (QROOT / q / "charts.json").read_text(encoding="utf-8")  # число на графике — отдельным полем или ссылкой в подписи
-    in_charts = {c for c in re.findall(r'"(?:claim\w*|from|to|minutes|n)":\s*"([\w-]+)"', charts) if not re.match(r"\d{4}-", c)} | set(re.findall(r"\]\(c:([\w-]+)\)", charts))
+    charts = read_json(QROOT / q / "charts.json")["charts"]
+    in_charts = {c for spec in charts.values() for c in chart_ids(spec)}
     ind = [i for i in read_json(QROOT / "indicators.json")["indicators"] if q in i["values"]]
     in_ind = {i["values"][q]["claim"] for i in ind if i["values"][q].get("claim")}
     unknown = sorted(({c for lang in used for _, c in used[lang]} | in_charts | in_ind) - set(claims))
@@ -419,6 +474,14 @@ def cmd_check(args) -> int:
     out.add(not bad_calc, "расчётные числа сходятся с правилом расчёта", "; ".join(bad_calc[:4]) or f"{len(calc)}")
     loose = {lang: unlinked_numbers(fronts[lang]["sub"] + "\n" + bodies[lang], rules["free_numbers"]) for lang in bodies}
     out.add(not loose["ru"] and not loose["en"], "нет чисел без источника", " | ".join((loose["ru"] + loose["en"])[:6]))
+    free, typed = rules["free_numbers"] + rules["free_chart_numbers"], []
+    for name, spec in charts.items():
+        known = named_numbers(chart_ids(spec), claims)
+        typed += [f"{name}: {x}" for text in captions(spec) for x in unlinked_numbers(text, free, known)] + [f"{name}: {x}" for x in wrong_units(spec, claims)]
+    known = named_numbers({c for _, c in used["ru"]}, claims)
+    typed += [f"шапка {lang}: {x}" for lang in fronts for k in ("title", "accent", "headline", "description", "teaser", "cover_alt", "made")
+              for x in unlinked_numbers(fronts[lang].get(k, ""), free, known)]
+    out.add(not typed, "в подписях графиков и в шапке нет чисел без источника", " | ".join(typed[:6]))
 
     # качество источников
     start, end = quarter_range(q)
@@ -451,8 +514,8 @@ def cmd_check(args) -> int:
     # замер повестки
     pulse = read_json(QROOT / q / "pulse.json")
     out.add(make_pulse(q) == pulse, "pulse.json воспроизводится одной командой", f"{pulse['total']['items']} новостей")
-    acc = (pulse["accuracy"] or {}).get("accept", 0)
-    out.add(acc >= lim["accuracy"], f"тема новости подходит по смыслу ≥{lim['accuracy']}% на контрольной выборке", f"{acc}%")
+    acc = pulse["accuracy"]
+    out.add(acc["accept"] >= lim["accuracy"], f"тема новости подходит по смыслу ≥{lim['accuracy']}% на контрольной выборке", f"{acc['accept']}%, {acc['sample']}")
 
     # стиль
     text = visible_text(ru)
@@ -485,7 +548,7 @@ def cmd_check(args) -> int:
     out.add(len(forms) >= want["charts"] and len(kinds) >= want["chart_forms"] and max(kinds.values()) <= want["same_form"],
             f"графиков ≥{want['charts']}, разных видов ≥{want['chart_forms']}, одного вида до {want['same_form']}", f"{len(forms)} и {len(kinds)}")
     out.add(forms == pages["en"].forms, "графики RU и EN одни и те же")
-    silent = [k for k, x in json.loads(charts)["charts"].items() if k not in ("cover", "pulse") and not x.get("source")
+    silent = [k for k, x in charts.items() if k not in ("cover", "pulse") and not x.get("source")
               and '"claim' not in json.dumps(x) and "](c:" not in json.dumps(x)]
     out.add(not silent, "у каждого графика подписан источник", ", ".join(silent))
 
@@ -508,6 +571,18 @@ def calc_value(rule: str, series: dict) -> float | None:
         a, b = (sum(float(x) for x in part.split("+")) for part in arg.split("/"))
         return (100 if kind == "ratio" else 1) * a / b
     return None
+
+
+def worked_out(rule: str, claims: dict, series: dict):
+    """Число для подписи графика по правилу из fill: записи реестра, числа и series:путь, между ними + - * / через пробел, слева направо."""
+    def one(token: str):
+        value = calc_value(token, series) if token.startswith("series:") else claims[token]["value"] if token in claims else float(token) if token[0].isdigit() else None
+        return value if value is not None else sys.exit(f"charts.json: в правиле «{rule}» нет такого числа — {token}")
+    first, *rest = rule.split()
+    value = one(first)
+    for sign, token in zip(rest[::2], rest[1::2]):
+        value = {"+": operator.add, "-": operator.sub, "*": operator.mul, "/": operator.truediv}[sign](value, one(token))
+    return value
 
 
 def wrong_calcs(claims: dict, series: dict) -> list[str]:
@@ -641,6 +716,12 @@ def cmd_build(args) -> int:
     return quarterly_page.build(args.quarter, args.apply)
 
 
+def cmd_preview(args) -> int:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import quarterly_page
+    return quarterly_page.preview(args.quarter, Path(args.out))
+
+
 def skeleton(path: Path, title: str, keep: tuple[str, ...] = ()) -> str:
     """Разделы прошлого файла без текста. Разделы из keep переносятся целиком: их каждый квартал заново не пишут."""
     head, *parts = re.split(r"^(?=## )", path.read_text(encoding="utf-8"), flags=re.M)
@@ -697,13 +778,15 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="Квартальный отчёт «Датаиста»")
     sub = ap.add_subparsers(dest="cmd", required=True)
     for name, fn, has_q in (("pulse", cmd_pulse, True), ("series", cmd_series, True), ("accuracy", cmd_accuracy, False),
-                            ("gaps", cmd_gaps, True), ("check", cmd_check, True), ("build", cmd_build, True), ("new", cmd_new, True)):
+                            ("gaps", cmd_gaps, True), ("check", cmd_check, True), ("build", cmd_build, True), ("preview", cmd_preview, True), ("new", cmd_new, True)):
         p = sub.add_parser(name)
         p.set_defaults(fn=fn)
         if has_q:
             p.add_argument("quarter", help="например, 2026Q4")
         if name in ("pulse", "series", "build", "new"):
             p.add_argument("--apply", action="store_true", help="записать результат")
+        if name == "preview":
+            p.add_argument("out", help="папка, куда положить страницы")
         if name == "gaps":
             p.add_argument("--least", type=int, default=5, help="со скольких заголовков показывать имя")
         if name == "check":

@@ -242,6 +242,7 @@ def horizon(q: str) -> dict:
               for r in tables["models"]]
     t = tables["frontier trends"][0]
     return {"models": models, "doubling_months": round(t["doubling_months"], 2),
+            "best": dict(zip(("name", "released", "minutes", "low", "high"), max(models, key=lambda m: m[2]))),
             "trend": [[t["from"], round(t["horizon_minutes_from"], 1)], [t["to"], round(t["horizon_minutes_to"], 1)]]}
 
 
