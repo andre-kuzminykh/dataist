@@ -258,31 +258,37 @@ async function check(browser) {
     console.log(name, bad.some(b => b.startsWith(name + ':')) ? 'есть замечания' : 'ок');
     await ctx.close();
   };
-  // по четыре варианта сразу: так вся проверка занимает меньше минуты
-  await Promise.all([0, 1, 2, 3].map(async () => { while (variants.length) await one(variants.shift()); }));
-  for (const lang of ['ru', 'en']) {
+  const open = async (lang, opt) => {
+    const page = await browser.newPage(opt);
+    await page.goto(`http://127.0.0.1:${port}/${path.relative(ROOT, pageDir(lang))}/`, { waitUntil: 'load' });
+    return page;
+  };
+  const size = async lang => {
     const html = fs.readFileSync(path.join(pageDir(lang), 'index.html'), 'utf8'), fail = m => bad.push(`${lang}: ${m}`);
     const css = [...html.matchAll(/<style>[\s\S]*?<\/style>|style="[^"]*"/g)].join('\n'), extra = rules.banned_css.filter(x => css.includes(x));
     if (extra.length) fail('лишнее оформление: ' + extra.join(' '));
     const kb = zlib.gzipSync(html).length / 1024;
     if (kb > rules.html_gzip_kb) fail(`страница в сжатом виде ${kb.toFixed(0)} КБ, можно ${rules.html_gzip_kb}`);
-    const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
-    await page.goto(`http://127.0.0.1:${port}/${path.relative(ROOT, pageDir(lang))}/`, { waitUntil: 'load' });
+    const page = await open(lang, { viewport: { width: 1280, height: 900 } });
     await page.evaluate(() => document.querySelector('.pulse').scrollIntoView({ behavior: 'instant' }));
     await page.waitForSelector('.pulse canvas', { timeout: 5000 }).catch(() => {});
     const height = await page.evaluate(() => document.documentElement.scrollHeight);
     if (height > rules.height_1280) fail(`высота ${height}px при ширине 1280, можно ${rules.height_1280}`);
     console.log(`${lang}: высота ${height}px из ${rules.height_1280}, в сжатом виде ${kb.toFixed(0)} КБ из ${rules.html_gzip_kb}`);
     await page.close();
-    for (const [where, opt] of [['ноутбук', { viewport: { width: 1280, height: 720 } }], ['телефон', { viewport: { width: 390, height: 740 }, hasTouch: true, isMobile: true }]]) {
-      const p = await browser.newPage(opt);
-      await p.goto(`http://127.0.0.1:${port}/${path.relative(ROOT, pageDir(lang))}/`, { waitUntil: 'load' });
-      const r = await p.evaluate(cards);
-      if (r.bad.length) fail(`${where}, карточки чисел: ` + r.bad.slice(0, 8).join(', '));
-      console.log(`${lang}: ${where}, карточек на экране целиком ${r.n - r.bad.length} из ${r.n}`);
-      await p.close();
-    }
-  }
+  };
+  const numbers = async (lang, where, opt) => {
+    const page = await open(lang, opt), r = await page.evaluate(cards);
+    if (r.bad.length) bad.push(`${lang}: ${where}, карточки чисел: ` + r.bad.slice(0, 8).join(', '));
+    console.log(`${lang}: ${where}, карточек на экране целиком ${r.n - r.bad.length} из ${r.n}`);
+    await page.close();
+  };
+  // по четыре дела сразу, самые долгие первыми: так вся проверка занимает меньше минуты
+  const jobs = ['ru', 'en'].flatMap(lang => [
+    () => numbers(lang, 'ноутбук', { viewport: { width: 1280, height: 720 } }),
+    () => numbers(lang, 'телефон', { viewport: { width: 390, height: 740 }, hasTouch: true, isMobile: true }),
+  ]).concat(variants.map(v => () => one(v)), ['ru', 'en'].map(lang => () => size(lang)));
+  await Promise.all([0, 1, 2, 3].map(async () => { while (jobs.length) await jobs.shift()(); }));
   srv.close();
   console.log(bad.length ? '\n' + bad.join('\n') : '\nВёрстка в порядке: 12 вариантов из 12');
   process.exitCode = bad.length ? 1 : 0;
