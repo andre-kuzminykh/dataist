@@ -641,6 +641,21 @@ def cmd_build(args) -> int:
     return quarterly_page.build(args.quarter, args.apply)
 
 
+def skeleton(path: Path, title: str, keep: tuple[str, ...] = ()) -> str:
+    """Разделы прошлого файла без текста. Разделы из keep переносятся целиком: их каждый квартал заново не пишут."""
+    head, *parts = re.split(r"^(?=## )", path.read_text(encoding="utf-8"), flags=re.M)
+    out = [re.sub(r"^# .*", title, head).strip()]
+    for part in parts:
+        heading, name = part.split("\n", 1)[0], (re.search(r"\{#([\w-]+)\}", part) or [None, ""])[1]
+        if name in keep:
+            out.append(part.strip())
+        elif name.startswith("reel"):
+            out += [f"## {name[4:]}. Название {{#{name}}}"] + re.findall(r"^### .*", part, re.M)
+        else:
+            out.append(heading)
+    return "\n\n".join(out) + "\n"
+
+
 def cmd_new(args) -> int:
     q, prev = args.quarter, shift_quarter(args.quarter, -1)
     quarter_range(q)
@@ -659,9 +674,8 @@ def cmd_new(args) -> int:
     charts["charts"].get("pulse", {}).pop("marks", None)
     files["charts.json"] = json.dumps(charts, ensure_ascii=False, indent=1) + "\n"
     files["forecasts.json"] = json.dumps({"forecasts": []}, ensure_ascii=False, indent=1) + "\n"
-    voice = (src / "voice.ru.md").read_text(encoding="utf-8") if (src / "voice.ru.md").exists() else ""
-    say = re.search(r"^## .*\{#say\}.*", voice, re.S | re.M)  # как произносить имена, помнить каждый квартал заново не нужно
-    files["voice.ru.md"] = f"# Речь для озвучки, {q}\n\n## Полная {{#full}}\n\n## Короткая {{#short}}\n\n" + (say.group(0) if say else "## Как произносить {#say}\n")
+    files["voice.ru.md"] = skeleton(src / "voice.ru.md", f"# Речь, {q}", keep=("say",))
+    files["posts.md"] = skeleton(src / "posts.md", f"# Посты, {q}")
     print(f"Новая папка {dst.relative_to(ROOT)}: {', '.join(files)}\n")
     print("Графики перенесены из прошлого выпуска: обновите подписи и заведите в claims.json числа с теми же id.\n")
     print("Обновить показатели (quarterly/indicators.json):")

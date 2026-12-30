@@ -165,7 +165,7 @@ Give a candidate a real one-hour task and talk through the solution: letters and
 
 ### Children and learning
 
-More than half of children aged 9–17 [have turned to a chatbot when they felt sad, anxious or lonely](n:10900), the US foundation JED found. Eight US states [have sued OpenAI](n:10384), accusing it of harming children. To settle a case over children’s data, Google [will pay $1 billion and let schools switch off AI answers](n:11829).
+More than half of children aged 9–17 [have turned to a chatbot when they felt sad, stressed or lonely](n:10900), the US foundation JED found. Eight US states [have sued OpenAI](n:10384), accusing it of harming children. To settle a case over children’s data, Google [will pay $1 billion and let schools switch off AI answers](n:11829).
 
 [About 15%](c:tutor-use) of students given a ready-made AI tutor used it even once, and overall their grades did not noticeably change. Where the lecturer designed the assistant, students [did better in exams](c:edu19). Written work is trusted less: the University of Sydney [now requires some theses to be defended orally](n:11352).
 
