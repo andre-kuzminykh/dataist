@@ -8,8 +8,14 @@
   preprints  доля препринтов, где авторы сообщают о помощи ИИ (Epoch AI)
   open_gap   разрыв лучшей закрытой и лучшей открытой модели по индексу ECI (Epoch AI)
   courts     решения судов, в которых нашли выдуманные ИИ материалы (база Дамьена Шарлотена)
-  young      занятость молодых в профессиях под сильным влиянием ИИ (Стэнфорд и ADP)
+  young      занятость в профессиях под сильным влиянием ИИ по возрастам (Стэнфорд и ADP)
+  arxiv      сколько работ arXiv получает за месяц, с 1991 года (arXiv)
+  horizon    длина задач, с которыми модели справляются через раз (METR)
+  eu_firms   доля фирм с ИИ по странам Европы (Евростат)
+  eu_people  доля людей, которые пользуются ИИ, по возрастам в ЕС (Евростат)
+  nvda       цена акции Nvidia по дням квартала (FinancialContent)
 
+Из первых значений считаются числа реестра, из длинных списков страница рисует графики.
 Недоступный источник не останавливает остальные: его ряд остаётся с пометкой error.
 """
 from __future__ import annotations
@@ -35,6 +41,14 @@ URLS = {
     "courts": "https://www.damiencharlotin.com/hallucinations/hallucinations/download.csv",
     "young": "https://storage.googleapis.com/aviary-del-public/release_memos/latest/downloads/"
              "canaries_age_by_exposure_results.zip",
+    "arxiv": "https://arxiv.org/stats/get_monthly_submissions",
+    # METR выкладывает данные каждого графика отдельным файлом; адрес берётся со страницы очередного обзора
+    "horizon": "https://metr.org/assets/images/q4-2026-capability-update/cad6b5d98261f80c.json",
+    "eu_firms": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/isoc_e_aits"
+                "?format=JSON&sizeclas=GE10&ai_tech=ANY&unit=PC_ENT",
+    "eu_people": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/isoc_ai_iaiu"
+                 "?format=JSON&geo=EU27_2020&unit=PC_IND&indic_is=I_IUAI",
+    "nvda": "https://www.financialcontent.com/quote/NQ%3ANVDA/historical",
 }
 # Amazon отчитывается о вложениях другой строкой, поэтому строки перечислены по порядку предпочтения
 PPE, PRODUCTIVE = "PaymentsToAcquirePropertyPlantAndEquipment", "PaymentsToAcquireProductiveAssets"
@@ -43,6 +57,11 @@ FIRMS = {"Microsoft": ("0000789019", [PPE]), "Alphabet": ("0001652044", [PPE]),
 CASH = ["NetCashProvidedByUsedInOperatingActivities", "NetCashProvidedByUsedInOperatingActivitiesContinuingOperations"]
 SECTORS = {"23": "construction", "31": "manufacturing", "42": "wholesale", "44": "retail", "48": "transport",
            "51": "information", "52": "finance", "54": "professional", "61": "education", "62": "health", "72": "hotels_food"}
+# для карты отраслей нужны и остальные, у которых ответов хватило во всех волнах
+MORE_SECTORS = {"11": "farming", "21": "mining", "22": "utilities", "53": "real_estate", "55": "management", "56": "support",
+                "71": "arts", "81": "other"}
+AGES = {"age_22_25": "Early Career 1 (22-25)", "age_26_30": "Early Career 2 (26-30)", "age_31_34": "Developing (31-34)",
+        "age_35_40": "Mid-Career 1 (35-40)", "age_41_49": "Mid-Career 2 (41-49)", "age_50": "Senior (50+)"}
 
 
 def get(url: str) -> bytes:
@@ -105,7 +124,8 @@ def capex(q: str) -> dict:
         c, o = sum(x[e] for x in spent), sum(x[e] for x in earned)
         table[e] = {"capex": round(c / 1e9, 2), "cash": round(o / 1e9, 2), "ratio": round(100 * c / o, 2)}
     return {"quarters": {e: table[e] for e in ends[-5:]}, "quarters_seen": len(ends),
-            "above_cash": [e for e in ends if table[e]["ratio"] > 100]}
+            "above_cash": [e for e in ends if table[e]["ratio"] > 100],
+            "all": [[e, round(table[e]["capex"], 1), round(table[e]["cash"], 1)] for e in ends]}
 
 
 def btos(q: str) -> dict:
@@ -132,10 +152,14 @@ def btos(q: str) -> dict:
     mean = lambda d, ws: round(sum(d[w] for w in ws) / 4, 2) if all(w in d for w in ws) else None
     out = {"waves": now, "waves_year_ago": ago, "last": total[now[-1]],
            "us": {"now": mean(total, now), "year_ago": mean(total, ago)}}
-    for code, name in SECTORS.items():
+    by_wave = {"us": [total[w] for w in ready]}
+    for code, name in (SECTORS | MORE_SECTORS).items():
         d = yes(sector, code)
-        out[name] = {"now": mean(d, now), "year_ago": mean(d, ago)}
-    return out
+        if name in SECTORS.values():
+            out[name] = {"now": mean(d, now), "year_ago": mean(d, ago)}
+        if all(w in d for w in ready):
+            by_wave[name] = [d[w] for w in ready]
+    return out | {"ready": ready, "by_wave": by_wave}
 
 
 def preprints(q: str) -> dict:
@@ -149,6 +173,13 @@ def preprints(q: str) -> dict:
             key = f"{r['source']}_{r['field']}" if r["source"] != "arxiv" else r["field"]
             out.setdefault(key, {})["now" if r["period"] == month else "year_ago"] = {
                 "with_ai": a, "all": n, "share": round(100 * a / n, 2)}
+    lines: dict = {}
+    for r in sorted(data, key=lambda r: r["period"]):
+        if not r["subfield"] and r["period"] <= month and int(r["examined"]):
+            lines.setdefault(r["field"], {})[r["period"]] = round(100 * int(r["acknowledged"] or 0) / int(r["examined"]), 1)
+    first = "2024-01"
+    out["from"] = first
+    out["monthly"] = {k: [v[m] for m in sorted(v) if m >= first] for k, v in lines.items() if month in v and first in v}
     return out
 
 
@@ -170,7 +201,12 @@ def courts(q: str) -> dict:
     for k in range(-5, 1):
         a, b = (d.isoformat() for d in Q.quarter_range(Q.shift_quarter(q, k)))
         out[Q.shift_quarter(q, k)] = sum(a <= r["Date"] <= b for r in data)
-    return out | {"all": len(data)}
+    end, months = Q.quarter_range(q)[1].isoformat()[:7], []
+    month = "2025-01"
+    while month <= end:
+        months.append(sum(r["Date"].startswith(month) for r in data))
+        month = f"{int(month[:4]) + (month[5:] == '12')}-{int(month[5:]) % 12 + 1:02d}"
+    return out | {"all": len(data), "from": "2025-01", "monthly": months}
 
 
 def young(q: str) -> dict:
@@ -181,11 +217,74 @@ def young(q: str) -> dict:
     top = {r["observation_date"]: r for r in data if r["exposure_quintile"].startswith("Quintile 5") and r["observation_date"] <= end}
     last = max(top)
     ago = f"{int(last[:4]) - 1}{last[4:]}"
-    return {"month": last[:7], "age_22_25": round(float(top[last]["Early Career 1 (22-25)"]), 2),
-            "age_22_25_year_ago": round(float(top[ago]["Early Career 1 (22-25)"]), 2)}
+    return {"month": last[:7], "age_22_25": round(float(top[last][AGES["age_22_25"]]), 2),
+            "age_22_25_year_ago": round(float(top[ago][AGES["age_22_25"]]), 2), "from": min(top)[:7],
+            "monthly": {k: [round(float(top[d][name]), 1) for d in sorted(top)] for k, name in AGES.items()}}
 
 
-SERIES = {"capex": capex, "btos": btos, "preprints": preprints, "open_gap": open_gap, "courts": courts, "young": young}
+def arxiv(q: str) -> dict:
+    data = {r["month"][:7]: int(r["submissions"]) for r in rows_of(get(URLS["arxiv"]))}
+    months = [m for m in sorted(data) if m <= Q.quarter_range(q)[1].isoformat()[:7]]
+    return {"from": months[0], "to": months[-1], "monthly": [data[m] for m in months]}
+
+
+def horizon(q: str) -> dict:
+    """Длина задачи в минутах, с которой модель справляется через раз, и границы 80%."""
+    tables = {t["name"]: t["rows"] for t in json.loads(get(URLS["horizon"]))["panels"][0]["tables"]}
+    models = [[r["model"], r["released"], *(round(r[k], 1) for k in ("horizon_minutes", "horizon_minutes_low_80", "horizon_minutes_high_80"))]
+              for r in tables["models"]]
+    t = tables["frontier trends"][0]
+    return {"models": models, "doubling_months": round(t["doubling_months"], 2),
+            "trend": [[t["from"], round(t["horizon_minutes_from"], 1)], [t["to"], round(t["horizon_minutes_to"], 1)]]}
+
+
+def eurostat(url: str, by: str) -> dict[str, dict[str, float]]:
+    """Ответ Евростата: значения лежат одним списком, место в нём задают порядковые номера по всем осям."""
+    d = json.loads(get(url))
+    ids, size = d["id"], d["size"]
+    index = {k: d["dimension"][k]["category"]["index"] for k in ids}
+    out: dict = {}
+    for key in index[by]:
+        for year in index["time"]:
+            at = 0
+            for k, n in zip(ids, size):
+                if k not in (by, "time") and n != 1:
+                    raise ValueError(f"лишняя ось {k}")
+                at = at * n + (index[k][key] if k == by else index[k][year] if k == "time" else 0)
+            if (v := d["value"].get(str(at))) is not None:
+                out.setdefault(key, {})[year] = v
+    return out
+
+
+def eu_firms(q: str) -> dict:
+    data = eurostat(URLS["eu_firms"], "geo")
+    last = max(y for v in data.values() for y in v if y <= q[:4])
+    years = sorted({y for v in data.values() for y in v if y <= last})
+    return {"years": years, "countries": {k: [v.get(y) for y in years] for k, v in data.items() if last in v}}
+
+
+def eu_people(q: str) -> dict:
+    data = eurostat(URLS["eu_people"], "ind_type")
+    ages = ["Y16_24", "Y25_34", "Y35_44", "Y45_54", "Y55_64", "Y65_74"]
+    years = [y for y in sorted(data[ages[0]]) if y <= q[:4]][-2:]
+    return {"years": years, "ages": {a: [round(data[a][y], 1) for y in years] for a in ages}}
+
+
+def nvda(q: str) -> dict:
+    """Цена на закрытии: последний день прошлого квартала и все дни этого."""
+    source = get(URLS["nvda"]).decode("utf-8", "ignore")
+    days = {}
+    for row in re.findall(r"(?s)<tr[^>]*>(.*?)</tr>", source):
+        cells = [re.sub(r"<[^>]+>|\s", "", c) for c in re.findall(r"(?s)<td[^>]*>(.*?)</td>", row)]
+        if len(cells) > 5 and (m := re.fullmatch(r"(\d+)/(\d+)/(\d{4})", cells[0])):
+            days[f"{m[3]}-{int(m[1]):02d}-{int(m[2]):02d}"] = float(cells[4])
+    a, b = (d.isoformat() for d in Q.quarter_range(q))
+    before = max(d for d in days if d < a)
+    return {"days": [[d, days[d]] for d in sorted(days) if before <= d <= b]}
+
+
+SERIES = {"capex": capex, "btos": btos, "preprints": preprints, "open_gap": open_gap, "courts": courts, "young": young,
+          "arxiv": arxiv, "horizon": horizon, "eu_firms": eu_firms, "eu_people": eu_people, "nvda": nvda}
 
 
 def compute(q: str) -> dict:
@@ -194,5 +293,5 @@ def compute(q: str) -> dict:
             return SERIES[name](q)
         except Exception as e:  # один закрытый сайт не должен срывать весь пересчёт
             return {"error": f"{type(e).__name__}: {e}"[:200]}
-    with ThreadPoolExecutor(6) as pool:
+    with ThreadPoolExecutor(len(SERIES)) as pool:
         return dict(zip(SERIES, pool.map(one, SERIES)))

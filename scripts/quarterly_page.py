@@ -29,6 +29,7 @@ import sys
 from pathlib import Path
 
 import quarterly as Q
+import quarterly_posts
 import quarterly_voice
 
 NB = "\u00a0"
@@ -115,6 +116,10 @@ def typo(s: str, lang: str) -> str:
         s = re.sub(r" (?=[—–] )", NB, s)
     s = re.sub(r"(?<=\d)–(?=\d)", WJ + "–" + WJ, s)  # «22–25 лет» не рвётся
     return re.sub(r"(?<![\w-])([A-ZА-ЯЁ]{1,4}-)(?=\w)", r"\1" + WJ, s)  # «ИИ-ответ», «GPT-6» тоже
+
+
+def page_url(q: str, lang: str) -> str:
+    return f"{SITE}/{STR[lang]['dir']}/{Q.load_report(q, lang)[0]['slug']}/"
 
 
 def fdate(iso: str, lang: str, short: bool = False) -> str:
@@ -484,9 +489,7 @@ class Page:
     # ── страница целиком ─────────────────────────────────────────────────────
 
     def url(self, lang: str | None = None) -> str:
-        lang = lang or self.lang
-        slug = self.front["slug"] if lang == self.lang else Q.load_report(self.q, lang)[0]["slug"]
-        return f"{SITE}/{STR[lang]['dir']}/{slug}/"
+        return page_url(self.q, lang or self.lang)
 
     def popover_data(self) -> dict:
         def when(x: dict) -> str:  # дата нужна, если её нет в подписи источника
@@ -577,7 +580,7 @@ def build(q: str, apply: bool) -> int:
             "news.json": json.dumps(Q.pulse_dots(q, lang), ensure_ascii=False, separators=(",", ":")) + "\n",
         }
         if lang == "ru":
-            files |= {quarterly_voice.FILES[k]: quarterly_voice.plain(v) + "\n" for k, v in quarterly_voice.load(q).items()}
+            files |= quarterly_voice.files(q) | quarterly_posts.files(q, {x: page_url(q, x) for x in STR})
         index_path = Q.ROOT / STR[lang]["dir"] / "index.json"
         index = Q.read_json(index_path)
         entry = page.index_entry()

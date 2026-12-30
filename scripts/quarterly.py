@@ -226,7 +226,7 @@ def cmd_series(args) -> int:
     path = QROOT / args.quarter / "series.json"
     got = quarterly_series.compute(args.quarter)
     old = read_json(path)["series"] if path.exists() else {}
-    print(json.dumps(got, ensure_ascii=False, indent=1))
+    print(re.sub(r"\[[^\[\]{}]{160,}\]", "[…]", json.dumps(got, ensure_ascii=False, indent=1)))
     failed = [k for k, v in got.items() if "error" in v]
     print()
     for name, value in got.items():
@@ -358,6 +358,8 @@ def reading(front: dict, body: str) -> dict:
 
 
 def cmd_check(args) -> int:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import quarterly_voice
     q = args.quarter
     rules = read_json(QROOT / "acceptance.json")
     lim, claims = rules["limits"], read_json(QROOT / q / "claims.json")["claims"]
@@ -386,7 +388,11 @@ def cmd_check(args) -> int:
     in_ind = {i["values"][q]["claim"] for i in ind if i["values"][q].get("claim")}
     unknown = sorted(({c for lang in used for _, c in used[lang]} | in_charts | in_ind) - set(claims))
     out.add(not unknown, "каждая ссылка на число есть в реестре", ", ".join(unknown[:8]))
-    idle = sorted(set(claims) - {c for _, c in used["ru"]} - in_charts - in_ind)
+    aloud = set()  # числа, которые звучат в речи и стоят в постах, тоже держатся на реестре
+    for name in ("voice.ru.md", "posts.md"):
+        if (QROOT / q / name).exists():
+            aloud |= quarterly_voice.claim_ids((QROOT / q / name).read_text(encoding="utf-8"))
+    idle = sorted(set(claims) - {c for _, c in used["ru"]} - in_charts - in_ind - aloud)
     out.add(not idle, "в реестре нет лишних записей", ", ".join(idle[:8]))
     out.add({c for _, c in used["ru"]} == {c for _, c in used["en"]}, "в RU и EN одни и те же числа",
             ", ".join(sorted({c for _, c in used["ru"]} ^ {c for _, c in used["en"]})[:8]))
@@ -462,9 +468,10 @@ def cmd_check(args) -> int:
         most = [rules["reader"][k] for k in keys]
         out.add(all(easy[lang][k] <= m for lang in easy for k, m in zip(keys, most)), what.format(*most),
                 "; ".join(f"{lang.upper()} {' и '.join(str(easy[lang][k]) for k in keys)}" for lang in easy))
-    sys.path.insert(0, str(Path(__file__).resolve().parent))
-    import quarterly_voice
     quarterly_voice.check(q, rules, claims, out)
+    import quarterly_page
+    import quarterly_posts
+    quarterly_posts.check(q, rules, claims, {lang: quarterly_page.page_url(q, lang) for lang in ("ru", "en")}, out)
 
     if args.online:
         check_sources(claims, out)
