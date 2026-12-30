@@ -75,8 +75,8 @@ def claim_ids(text: str) -> set[str]:
     return {c.rstrip("+-") for _, ref in LINK.findall(text) if ref.startswith("c:") for c in ref[2:].split("/")}
 
 
-def script(reels: list[Reel], say: str) -> str:
-    """Лист для монтажа: текст роликов с надписями на своих местах, подписи к роликам, произношение имён."""
+def script(reels: list[Reel], notes: list[tuple[str, str]]) -> str:
+    """Лист для монтажа: текст роликов с надписями на своих местах, подписи, произношение имён и советы."""
     out = []
     for n, r in enumerate(reels, 1):
         text, at = plain(r.text(alone=True)), 0
@@ -86,7 +86,7 @@ def script(reels: list[Reel], say: str) -> str:
                 mark = f"[титр: {plain(caption)}] "
                 text, at = text[:found] + mark + text[found:], found + len(mark) + len(cue)
         out.append(f"РОЛИК {n}. {r.title.upper()}\n\n{text}\n\nПодпись под роликом:\n{plain(r.post)}")
-    return "\n\n\n".join(out) + ("\n\n\nКАК ПРОИЗНОСИТЬ\n\n" + say if say else "") + "\n"
+    return "\n\n\n".join(out + [f"{title.upper()}\n\n{body.strip()}" for title, body in notes]) + "\n"
 
 
 def files(q: str) -> dict[str, str]:
@@ -95,10 +95,10 @@ def files(q: str) -> dict[str, str]:
     if not reels:
         return {}
     src = (Q.QROOT / q / "voice.ru.md").read_text(encoding="utf-8")
-    say = re.search(r"^## [^\n]*\{#say\}\s*\n(.*)", src, re.S | re.M)
+    notes = re.findall(r"^## ([^\n]*?)\s*\{#(?!reel)\w+\}\s*\n(.*?)(?=^## |\Z)", src, re.S | re.M)
     return {"voiceover.txt": plain(speech(reels)) + "\n",
             **{f"voiceover.{n}.txt": plain(r.text(alone=True)) + "\n" for n, r in enumerate(reels, 1)},
-            "voiceover.full.txt": script(reels, say.group(1).strip() if say else "")}
+            "voiceover.full.txt": script(reels, notes)}
 
 
 # ── числа словами ────────────────────────────────────────────────────────────

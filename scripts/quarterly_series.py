@@ -130,7 +130,8 @@ def capex(q: str) -> dict:
 
 def btos(q: str) -> dict:
     """Ответ «да» на вопрос об ИИ: средние четырёх последних волн и четырёх волн год назад."""
-    us, sector = (sheet(get(URLS[k]), "Response Estimates") for k in ("btos_us", "btos_sector"))
+    raw = get(URLS["btos_us"])
+    us, sector = sheet(raw, "Response Estimates"), sheet(get(URLS["btos_sector"]), "Response Estimates")
     year, n = int(q[:4]), int(q[5])
     head = us[0]
     waves = sorted(c for c in head if re.fullmatch(r"20\d{4}", c))
@@ -159,7 +160,12 @@ def btos(q: str) -> dict:
             out[name] = {"now": mean(d, now), "year_ago": mean(d, ago)}
         if all(w in d for w in ready):
             by_wave[name] = [d[w] for w in ready]
-    return out | {"ready": ready, "by_wave": by_wave}
+    starts = {}  # первый день каждой волны; Excel считает дни с 30 декабря 1899 года
+    for r in sheet(raw, "Collection and Reference Dates"):
+        for w, day in zip(r, r[1:]):
+            if w in ready and day.isdigit():
+                starts[w] = (dt.date(1899, 12, 30) + dt.timedelta(int(day))).isoformat()
+    return out | {"ready": ready, "starts": [starts[w] for w in ready], "by_wave": by_wave}
 
 
 def preprints(q: str) -> dict:

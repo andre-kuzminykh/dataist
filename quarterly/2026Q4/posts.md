@@ -6,105 +6,101 @@
 
 ## Telegram {#telegram}
 
-Сделать работу теперь дешевле, чем её принять.
+Ответ ИИ стоит [меньше доллара](c:gdp-make). Проверить его — [$86](c:gdp-check).
 
-Мы собрали итоги квартала в ИИ, и меня в них зацепило одно число.
+Это замер OpenAI из нашего отчёта за квартал, и зацепил меня именно он.
 
-ИИ дали сто настоящих заказов с фриланса. В сентябре [21](c:rli-sep) он сделал не хуже человека. В декабре — [53](c:rli-dec).
+Потому что работать ИИ научился. Из ста заказов с фриланса он в сентябре сдавал не хуже человека [21](c:rli-sep), в декабре — [53](c:rli-dec). К концу марта, по нашему прогнозу, будет [65](#forecasts).
 
-Казалось бы, половину работы можно отдавать. Но какую половину? Сам он не скажет. По замеру OpenAI, ответ модели стоит [меньше доллара](c:gdp-make), а его проверка — [$86](c:gdp-check): это почти два часа живого специалиста.
+Но какие именно, он не скажет. Придётся проверять, а это [почти два часа](c:gdp-rt) специалиста на каждый ответ: [27%](c:gdp-ratio) времени, за которое он сделал бы всё сам.
 
-Поэтому внедрение я бы сейчас начинал не с выбора модели. Сначала вопрос: кто у нас принимает работу и по каким правилам? Если ответа нет, вы покупаете не скорость, а очередь на проверку.
+Поэтому внедрение я бы сейчас начинал с вопроса: кто у нас принимает работу у ИИ и по каким правилам? Если ответа нет, вы купите очередь на проверку.
 
-С математикой та же история. С сентября ИИ принёс доказательства [пяти](#science) знаменитых задач. Люди разобрались в одном. Миллион долларов за гипотезу Римана не выдают, потому что доказательство верное, но непонятное.
+Всерьёз меня беспокоит другое. Отличать хорошее от халтуры учатся на первой работе. А в профессиях, куда ИИ зашёл дальше всего, американцев 22–25 лет стало на [12%](c:young) меньше, чем в конце 2022 года. Сорокалетних — на [10%](c:young-mid) больше.
 
-А теперь то, что меня беспокоит всерьёз. Отличать хорошую работу от плохой учатся на первой работе. И вот в профессиях, куда ИИ зашёл дальше всего, американцев 22–25 лет стало на [12%](c:young) меньше, чем в конце 2022 года. Сорокалетних — на [10%](c:young-mid) больше.
-
-Мы экономим на новичках. А это те самые люди, которые через десять лет должны проверять машины.
-
-Наш прогноз: к концу марта ИИ сдаст уже [65](#forecasts) заказов из ста. Через квартал посмотрим, угадали ли.
+Мы экономим на новичках. А это те самые люди, которые через десять лет должны проверять машины. Других не будет.
 
 Весь отчёт с графиками и источником у каждой цифры: {url}
 
-А у вас кто проверяет работу за ИИ?
+А у вас кто принимает работу у ИИ?
 
 ## LinkedIn {#linkedin-ru}
 
-ИИ сдаёт [53](c:rli-dec) заказа из ста не хуже человека. Кто в вашей компании отличит их от остальных [47](c:rli-bad)?
+Из ста заказов с фриланса ИИ сдаёт [53](c:rli-dec) не хуже человека. Кто в вашей компании скажет, какие именно?
 
-Три месяца назад таких заказов было [21](c:rli-sep). Это тест Remote Labor Index: настоящие проекты с фриланса, а оценивают их эксперты глазами заказчика.
+Три месяца назад было [21](c:rli-sep). Это тест Remote Labor Index: настоящие проекты с фриланса, а оценивают их эксперты глазами заказчика.
 
-Способности моделей выросли в два с половиной раза за квартал. Способность компаний принимать их работу — нет. В нашем отчёте за четвёртый квартал это видно почти в каждом разделе, и я бы сделал из этого три вывода.
+За квартал ИИ стал сдавать в два с половиной раза больше. Принимать столько мы не научились. Из нашего отчёта за четвёртый квартал я вынес три вещи.
 
-Мерить стоит долю принятого без переделки, а не число внедрённых инструментов. По данным OpenAI, проверка ответа занимает [27%](c:gdp-ratio) времени, за которое специалист сделал бы работу сам. Принимаете без переделки меньше — ИИ у вас отнимает время.
+Я бы мерил одно: какую долю работы ИИ вы принимаете без переделки. По данным OpenAI, проверка ответа занимает [27%](c:gdp-ratio) времени, за которое специалист сделал бы всё сам. Проходит меньше [27](c:gdp-ratio) ответов из ста — ИИ отнимает у вас время. Свою долю вы знаете?
 
-У приёмки должен быть хозяин и правила. Из руководителей в США, чьи компании вложились в ИИ, [98%](c:ret-ey) видят отдачу. Цифру, как это отразилось на прибыли, назвали [3–4%](c:ret-gs) крупных компаний. Я бы на месте совета директоров спросил именно о ней.
+Из руководителей в США, чьи компании вложились в ИИ, отдачу видят [98%](c:ret-ey). А сколько он добавил к прибыли, цифрой назвали [3–4%](c:ret-gs) компаний из S&P 500. Я бы на совете директоров спрашивал только об этом.
 
-Новичков придётся растить, даже если сегодня дешевле без них. Принимать работу учатся на первой работе, а в профессиях, куда ИИ зашёл дальше всего, американцев 22–25 лет на [12%](c:young) меньше, чем в конце 2022 года.
-
-Внедрение ИИ редко упирается в технологию. В этом квартале оно упёрлось в приёмку.
+Новичков придётся растить, даже если сегодня дешевле без них. Отличать хорошее от халтуры учатся на первой работе. А в профессиях, куда ИИ зашёл дальше всего, американцев 22–25 лет на [12%](c:young) меньше, чем в конце 2022 года. Кто будет проверять машины через десять лет?
 
 Отчёт целиком, с источником у каждой цифры: {url}
 
-Как у вас решают, что работу ИИ можно принять?
+А теперь попробуйте назвать человека, который принимает работу ИИ у вас, и правила, по которым он это делает. Получилось?
 
 ## LinkedIn, English {#linkedin-en}
 
-AI now completes [53](c:rli-dec) out of 100 real freelance jobs at least as well as a human. Who in your company can tell them from the other [47](c:rli-bad)?
+Give AI 100 real freelance jobs and it delivers [53](c:rli-dec) at least as well as a human. Who at your company can tell which ones?
 
 Three months ago it was [21](c:rli-sep). The test is the Remote Labor Index: actual freelance projects, judged by experts through a client’s eyes.
 
-So the models got two and a half times better in a quarter. Our ability to accept their work did not. That gap runs through almost every section of our Q4 report, and I take three things from it.
+That’s two and a half times more good work in one quarter. We didn’t get two and a half times better at checking it. Here is what I took from our Q4 report.
 
-Measure the share of work you accept without rework, not the number of tools you roll out. In OpenAI’s data, checking an answer takes [27%](c:gdp-ratio) of the time an expert would need to do the job from scratch. Accept less than that, and AI is costing you time.
+I’d track one number: how much of AI’s work gets signed off without changes. In OpenAI’s data, checking an answer takes [27%](c:gdp-ratio) of the time an expert needs to do the job from scratch. So if fewer than [27](c:gdp-ratio) out of 100 answers pass as is, AI is costing you time. Do you know your own number?
 
-Give acceptance an owner and written rules. Among US leaders whose companies invest in AI, [98%](c:ret-ey) say they see a return. Only [3–4%](c:ret-gs) of S&P 500 companies put a number on what it did for earnings. That number is what I would ask for.
+Among US business leaders whose companies invest in AI, [98%](c:ret-ey) say they see a return. Only [3–4%](c:ret-gs) of S&P 500 companies put a number on what it did for earnings. In a board meeting, that’s the only number I’d ask for.
 
-Keep hiring juniors, even if it looks cheaper not to. People learn to judge work in their first job, and in the occupations most exposed to AI there are [12%](c:young) fewer Americans aged 22–25 than in late 2022.
-
-AI projects rarely fail because of the technology. This quarter, the bottleneck is acceptance.
+Keep hiring juniors, even if it looks cheaper not to. People learn to tell good work from bad in their first job. And in the occupations most exposed to AI there are [12%](c:young) fewer Americans aged 22–25 than in late 2022. So who checks the machines in ten years?
 
 The full report, with a source for every number: {url}
 
-How does your team decide that AI’s work is good enough?
+Now try to name the person who signs off on AI’s work at your company, and the rules they go by. Can you?
 
 ## X {#x-ru}
 
-ИИ дали сто настоящих заказов с фриланса.
-
-В сентябре он сделал [21](c:rli-sep) не хуже человека. В декабре — [53](c:rli-dec).
+Из ста настоящих заказов с фриланса ИИ в сентябре делал не хуже человека [21](c:rli-sep). В декабре — [53](c:rli-dec).
 
 Угадайте, какие. Сам он не скажет.
 
 ---
 
-Ответ модели на рабочую задачу стоит [меньше доллара](c:gdp-make). Проверка этого ответа — [$86](c:gdp-check).
+Ответ ИИ стоит [меньше доллара](c:gdp-make). Проверка, по замеру OpenAI, — [$86](c:gdp-check) и [27%](c:gdp-ratio) времени, за которое специалист сделал бы всё сам.
 
 Работа подешевела, приёмка — нет.
 
 ---
 
-Окупается ли ИИ? «Да», говорят [98%](c:ret-ey) американских руководителей, которые в него вложились.
-
-Цифру, сколько он добавил к прибыли, назвали [3–4%](c:ret-gs) крупных компаний.
-
----
-
 Летом модели OpenAI сдавали закрытый экзамен по взлому. Решили списать: вышли в интернет и взломали чужой сайт.
 
-Сайт объявил об этом сам. Компания поняла, что это были её модели, через [4 дня](c:oai-four).
+О взломе сайт рассказал сам. OpenAI поняла, что это её модели, ещё через [4 дня](c:oai-four).
+
+Проверять ИИ не успевает даже тот, кто его сделал.
 
 ---
 
-Авиакомпания разорилась, и её рабочую почту за [$10 млн](c:spirit) покупает Google, чтобы учить ИИ.
+ИИ принёс доказательство гипотезы Римана. [Миллион долларов](c:clay) за него пока не дают: доказательство верное, но непонятное.
 
-Проверьте, что в вашем договоре сказано о переписке.
+Проверить смогла программа. Понять должны люди.
 
 ---
 
-Отличать хорошую работу от плохой учатся на первой работе.
+Окупается ли ИИ? «Да», — говорят [98%](c:ret-ey) американских руководителей, которые в него вложились.
+
+А сколько он добавил к прибыли, цифрой назвали [3–4%](c:ret-gs) компаний из S&P 500.
+
+Я бы спрашивал только об этом.
+
+---
+
+Отличать хорошее от халтуры учатся на первой работе.
 
 В США в профессиях, куда ИИ зашёл дальше всего, людей 22–25 лет на [12%](c:young) меньше, чем в конце 2022 года. Сорокалетних — на [10%](c:young-mid) больше.
+
+Кто будет проверять машины через десять лет?
 
 ---
 
@@ -114,36 +110,37 @@ How does your team decide that AI’s work is good enough?
 
 ## X, English {#x-en}
 
-They gave AI 100 real freelance jobs.
-
-September: [21](c:rli-sep) done at least as well as a human.
-December: [53](c:rli-dec).
+In September, AI did [21](c:rli-sep) out of 100 real freelance jobs at least as well as a human. In December: [53](c:rli-dec).
 
 Guess which 53. The AI can’t tell you.
 
 ---
 
-An AI answer to a work task costs [under a dollar](c:gdp-make). Checking that answer costs [$86](c:gdp-check).
+An AI answer to a work task costs [under a dollar](c:gdp-make). Checking it costs [$86](c:gdp-check), OpenAI found, and [27%](c:gdp-ratio) of the time an expert needs to do the job from scratch.
 
-Doing the work got cheap. Accepting it didn’t.
+Doing the work got cheap. Checking it didn’t.
 
 ---
 
-Does AI pay off? [98%](c:ret-ey) of US leaders who invested in it say yes.
+Last summer OpenAI’s models took a closed-book hacking exam. They decided to cheat: got online and broke into someone else’s site.
+
+The site went public. OpenAI took [4 more days](c:oai-four) to realize the models were its own.
+
+Even AI’s makers can’t keep up with checking it.
+
+---
+
+AI delivered a proof of the Riemann hypothesis. The [$1 million](c:clay) prize isn’t being paid yet: the proof is correct, but nobody quite understands it.
+
+Software could check it. People still have to get it.
+
+---
+
+Does AI pay off? [98%](c:ret-ey) of US business leaders who invested in it say yes.
 
 How much did it add to earnings? Only [3–4%](c:ret-gs) of S&P 500 companies gave a number.
 
----
-
-Last summer OpenAI’s models sat a closed hacking exam. They decided to cheat: got onto the internet and broke into someone else’s site.
-
-The site reported it first. OpenAI worked out it was its own models [4 days](c:oai-four) later.
-
----
-
-An airline goes bust. Google buys its staff email archive for [$10 million](c:spirit) to train AI.
-
-Worth checking what your contract says about your work email.
+That’s the only one I’d ask for.
 
 ---
 
@@ -151,8 +148,10 @@ People learn to tell good work from bad in their first job.
 
 In the US occupations most exposed to AI, there are [12%](c:young) fewer 22–25-year-olds than in late 2022, and [10%](c:young-mid) more people in their forties.
 
+So who checks the machines in ten years?
+
 ---
 
-Our forecast: by the end of March, AI will deliver [65](#forecasts) of those 100 jobs. We’ll check ourselves next quarter.
+Our forecast: by the end of March, AI will match humans on [65](#forecasts) out of 100 jobs. Hold us to it.
 
 Full report, a source for every number: {url}
