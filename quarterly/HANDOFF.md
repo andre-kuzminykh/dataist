@@ -46,7 +46,17 @@
 
 ## Где работать
 
-- Ветка `claude/vibrant-mayer-qogdu6`, черновик запроса на слияние: [andre-kuzminykh/dataist#55](https://github.com/andre-kuzminykh/dataist/pull/55).
+- Ветка `claude/vibrant-mayer-qogdu6`, черновик запроса на слияние: [andre-kuzminykh/dataist#55](https://github.com/andre-kuzminykh/dataist/pull/55). Пока он не слит, в `main` нет ни отчёта, ни этого файла, поэтому сначала перейдите в ветку:
+
+  ```bash
+  git fetch origin claude/vibrant-mayer-qogdu6:claude/vibrant-mayer-qogdu6
+  ```
+
+  ```bash
+  git switch claude/vibrant-mayer-qogdu6
+  ```
+
+- Если вашей сессии выдали свою ветку, начните её от этой, а не от `main`, и скажите владельцу, какой из двух запросов сливать.
 - **Слияние в `main` сразу публикует страницу на dataist.ai.** Владельца спросили, публиковать ли; ответа пока нет. Не сливать, пока он сам не напишет, что можно.
 - Если запрос уже слит, начинайте новую ветку от свежего `main`.
 - Данные собраны на 29 декабря 2026 года. Более поздние новости в этот выпуск не добавляем: они войдут в 2027Q1.
