@@ -321,8 +321,8 @@ class Charts:
         for x, a, b, name in zip(xs, old, new, spec["names"]):
             plot.dot(x, a, "g")
             plot.dot(x, b, "a")
-            plot.text(x, plot.y(b), f"<b>{whole(b)}%</b>", "u")
-            plot.text(x, plot.y(a), f"{whole(a)}%", "d")
+            plot.text(x, plot.y(b), f"<b>{whole(b)}%</b>", "u uprt")  # линия идёт вниз: сверху свободно справа, снизу слева
+            plot.text(x, plot.y(a), f"{whole(a)}%", "d dnlt")
             plot.ticks.append(f'<span style="left:{x}%">{name}</span>')
         legend = self.legend([("g", src["years"][0]), ("a", src["years"][1])])
         data = {"l": [self.t(spec, "age").format(x) for x in spec["names"]], "px": xs, "y": plot.scale, "u": "#%", "d": 1,
@@ -396,21 +396,21 @@ class Charts:
             plot.tick(at(y), str(y), "wo" if y % 10 else "")
         for p in spec["points"]:
             i = (int(p["x"][:4]) - y0) * 12 + int(p["x"][5:7]) - m0
-            plot.text(100 * (i + .5) / n, plot.y(vs[i]), self.inline(self.t(p, "")), p["at"])
+            plot.text(100 * (i + .5) / n, plot.y(vs[i]), self.inline(self.t(p, "").replace("{v}", self.num(vs[i]))), p["at"])
         data = {"m": src["from"], "c": 1, "y": plot.scale, "u": "#", "s": [[self.t(spec, "what"), vs, "a"]]}
         return self.figure(spec, plot.html(spec), data, True)
 
     def g_slope(self, spec: dict) -> str:
         """Было и стало: наклон и есть новость."""
-        plot = Plot(0, spec["max"])
+        plot, xs = Plot(0, spec["max"]), [1.7, 98.3]  # отступ, чтобы точки и подписи не вылезали за поле
         for r in spec["rows"]:
             a, b = (self.claims[r[k]]["value"] for k in ("claim_from", "claim_to"))
-            plot.fill([0, 100], [a, b], [0, 0], "g")
-            plot.line([0, 100], [a, b], "a")
-            plot.dot(0, a, "g")
-            plot.dot(100, b, "a")
-            plot.text(0, plot.y(a), f"<b>{self.said(r, 'claim_from')}</b>", "u s")
-            plot.text(100, plot.y(b), f"<b>{self.said(r, 'claim_to')}</b>", "u e")
+            plot.fill(xs, [a, b], [0, 0], "g")
+            plot.line(xs, [a, b], "a")
+            plot.dot(xs[0], a, "g")
+            plot.dot(xs[1], b, "a")
+            plot.text(xs[0], plot.y(a), f"<b>{self.said(r, 'claim_from')}</b>", "u s")
+            plot.text(xs[1], plot.y(b), f"<b>{self.said(r, 'claim_to')}</b>", "u e")
         plot.tick(0, self.t(spec, "from"))
         plot.tick(100, self.t(spec, "to"))
         rows = {"l": [self.t(spec, "from"), self.t(spec, "to")], "u": "#%", "y": plot.scale,
