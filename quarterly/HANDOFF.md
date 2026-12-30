@@ -8,7 +8,7 @@
 
 | Что | Где | Готово |
 |---|---|---|
-| Отчёт «ИИ не успевают проверять», русский и английский, 21 984 знаков | `quarterly/2026Q4/report.ru.md`, `report.en.md` | да |
+| Отчёт «ИИ не успевают проверять», русский и английский, почти 22 тысячи знаков | `quarterly/2026Q4/report.ru.md`, `report.en.md` | да |
 | Страница с 22 графиками 20 видов | `technology/dataist-2026-q4-report/`, `technology/en/dataist-2026-q4-ai-report/` | да, не опубликована |
 | Речь на 9–10 минут из пяти роликов, каждый около двух минут | `quarterly/2026Q4/voice.ru.md`, тексты для диктора рядом со страницей | текст да, записи нет |
 | Посты для Telegram, LinkedIn и X | `quarterly/2026Q4/posts.md`, готовые тексты рядом со страницей | да, не выложены |
@@ -108,6 +108,12 @@ node scripts/quarterly_view.js check 2026Q4 ru /tmp/quarterly
 
 ```bash
 node scripts/quarterly_view.js check 2026Q4 en /tmp/quarterly
+```
+
+Посмотреть страницу до публикации: запустить сервер и открыть `http://localhost:8000/technology/dataist-2026-q4-report/`.
+
+```bash
+python3 -m http.server 8000
 ```
 
 После любой правки текста, реестра, графиков, речи или постов: `build --apply`, потом все проверки. Если поменялся заголовок, ещё и обложка. Страницы руками не править, их пишет `build`.
