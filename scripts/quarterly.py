@@ -386,7 +386,7 @@ def cmd_check(args) -> int:
 
     # реестр чисел
     charts = (QROOT / q / "charts.json").read_text(encoding="utf-8")  # число на графике — отдельным полем или ссылкой в подписи
-    in_charts = {c for c in re.findall(r'"(?:claim\w*|from|to|minutes)":\s*"([\w-]+)"', charts) if not re.match(r"\d{4}-", c)} | set(re.findall(r"\]\(c:([\w-]+)\)", charts))
+    in_charts = {c for c in re.findall(r'"(?:claim\w*|from|to|minutes|n)":\s*"([\w-]+)"', charts) if not re.match(r"\d{4}-", c)} | set(re.findall(r"\]\(c:([\w-]+)\)", charts))
     ind = [i for i in read_json(QROOT / "indicators.json")["indicators"] if q in i["values"]]
     in_ind = {i["values"][q]["claim"] for i in ind if i["values"][q].get("claim")}
     unknown = sorted(({c for lang in used for _, c in used[lang]} | in_charts | in_ind) - set(claims))

@@ -136,8 +136,11 @@ class Charts:
         side = f' {spec["size"]}' if spec.get("size") else ""
         return (f'<figure class="fig{side}{" live" if live else ""}" id="g-{spec["id"]}">'
                 f'<figcaption><div class="fig-h">{self.inline(self.t(spec, "title"))}</div>'
-                + (f'<div class="fig-s">{self.inline(sub)}</div>' if sub else "") + f"</figcaption>{inner}"
-                + (f'<div class="fig-c">{foot}</div>' if foot else "") + table + script + "</figure>")
+                + (f'<div class="fig-s">{self.inline(sub)}</div>' if sub else "") + f"</figcaption>{inner}{self.foot(foot, table)}{script}</figure>")
+
+    def foot(self, text: str, table: str = "") -> str:
+        """Под рисунком в одну строку: пояснение с источником и ссылка на таблицу."""
+        return '<div class="fig-f">' + (f'<div class="fig-c">{text}</div>' if text else "") + table + "</div>" if text or table else ""
 
     def data(self, path: str):
         """Ряд из series.json: «btos/by_wave»."""
@@ -160,14 +163,14 @@ class Charts:
     # ── доли ─────────────────────────────────────────────────────────────────
 
     def g_bars(self, spec: dict) -> str:
-        """Полосы от нуля до ста: закрашенное и остаток."""
-        out = []
-        for r in spec["rows"]:
-            v, sub = self.claims[r["claim"]]["value"], self.t(r, "sub")
-            out.append(f'<div class="br{" hot" if r.get("hot") else ""}"><div class="br-l">{self.inline(self.t(r, ""))}'
-                       + (f"<small>{self.inline(sub)}</small>" if sub else "") + "</div>"
-                       f'<div class="br-t"><i style="width:{n1(v)}%"></i></div><div class="br-v">{self.said(r)}</div></div>')
-        return self.figure(spec, "".join(out))
+        """Полосы от нуля до ста, группы рядом. Число стоит у конца полосы, серого остатка нет."""
+        def row(r: dict) -> str:
+            sub = self.t(r, "sub")
+            return (f'<div class="br{" hot" if r.get("hot") else ""}"><div class="br-l">{self.inline(self.t(r, ""))}'
+                    + (f"<small>{self.inline(sub)}</small>" if sub else "") + "</div>"
+                    f'<div class="br-t"><i style="--v:{n1(self.claims[r["claim"]]["value"])}"></i><b>{self.said(r)}</b></div></div>')
+        groups = "".join(f'<div><div class="br-g">{self.inline(self.t(g, ""))}</div>{"".join(map(row, g["rows"]))}</div>' for g in spec["groups"])
+        return self.figure(spec, f'<div class="brs">{groups}</div>')
 
     def g_stairs(self, spec: dict) -> str:
         """Лестница: столбики от высокого к низкому, вопрос под каждым. На телефоне ложится набок."""
@@ -202,21 +205,21 @@ class Charts:
         return self.figure(spec, f'<div class="flow">{top}<div class="ar" style="--h:{spec.get("height", 190)}px;--m:{spec.get("height", 190)}px">{svg}</div>{low}</div>', rows)
 
     def g_squares(self, spec: dict) -> str:
-        """Квадрат в квадрате: площадь — доля."""
-        head = "".join(f"<span>{self.inline(self.t(spec, k))}</span>" for k in ("from", "to"))
+        """Квадрат в квадрате: площадь — доля. В строке два квадрата: было и стало или сделали и выбрали."""
         body = ""
         for r in spec["rows"]:
-            cells = "".join(f'<div><div class="sq-b"><i style="width:{n1(10 * math.sqrt(self.claims[r[k]]["value"]))}%"></i></div><b>{self.said(r, k)}</b></div>'
-                            for k in ("claim_from", "claim_to"))
+            cells = "".join(f'<div><small>{self.inline(self.t(r, k))}</small><div class="sq-b"><i style="width:{n1(10 * math.sqrt(self.claims[r["claim_" + k]]["value"]))}%"></i></div>'
+                            f'<b>{self.said(r, "claim_" + k)}</b></div>' for k in ("from", "to"))
             body += f'<div class="sq-r"><span class="sq-l">{self.inline(self.t(r, ""))}</span>{cells}</div>'
-        return self.figure(spec, f'<div class="sq"><div class="sq-h">{head}</div>{body}</div>')
+        return self.figure(spec, f'<div class="sq">{body}</div>')
 
     def g_units(self, spec: dict) -> str:
-        """Каждая фигурка — одна штука. У группы подпись и клетки: класс цвета и сколько их."""
+        """Каждая фигурка — одна штука. У группы подпись и клетки: класс цвета и сколько их; n — крупное число перед подписью."""
         out = ""
         for g in spec["groups"]:
             cells = "".join(f'<i class="{c}"></i>' * n for c, n in g["cells"])
-            out += f'<div class="un-l">{self.inline(self.t(g, ""))}</div>' + (f'<div class="un {spec["mark"]}" aria-hidden="true">{cells}</div>' if cells else "")
+            big = f'<b>{self.said(g, "n") if g["n"] else 0}</b>' if "n" in g else ""
+            out += f'<div class="un-l{" big" if big else ""}">{big}<span>{self.inline(self.t(g, ""))}</span></div>' + (f'<div class="un {spec["mark"]}" aria-hidden="true">{cells}</div>' if cells else "")
         legend = self.legend([(x["c"], self.t(x, "")) for x in spec["legend"]]) if spec.get("legend") else ""
         return self.figure(spec, legend + out)
 
@@ -251,7 +254,7 @@ class Charts:
             x, v, aside = X(p["x"]), val(p), p.get("aside")
             plot.dot(x, v, "h" if aside else "a" if x > now else "")
             if p.get("label"):
-                name = f'<b>{self.said(p)}</b>{"<br>" if aside else " "}<span class="wo">{self.inline(self.t(p, "name") or self.t(p, ""))}</span>'
+                name = f'<b>{self.said(p)}</b>{"<br>" if aside else " "}<span class="{"" if p.get("always") else "wo"}">{self.inline(self.t(p, "name") or self.t(p, ""))}</span>'
                 plot.text(x, plot.y(v), name, p["label"] + (" flat" if aside else ""))
         data = {"l": [f"{self.t(p, '')}, {self.date(p['x'])}" for p in rows], "px": [X(p["x"]) for p in rows], "y": plot.scale,
                 "s": [[self.t(spec, "what"), [val(p) for p in rows], "a"]], "u": "#%", "d": 1}
@@ -272,7 +275,7 @@ class Charts:
             if X(f"{y}-01-01") >= 0:
                 plot.tick(X(f"{y}-01-01"), str(y))
         hot = max(rows, key=lambda r: r[2])
-        for r in rows:
+        for r in sorted(rows, key=lambda r: r is hot):  # лучшая — поверх остальных
             plot.dot(X(r[1]), r[2], "a" if r is hot else "")
         for name, lab in spec["labels"].items():
             r = next(r for r in rows if r[0] == name)
@@ -297,7 +300,7 @@ class Charts:
         if spec.get("post"):
             plot.post(at(spec["post"]["x"]), self.inline(self.t(spec["post"], "")))
         for r, vs in sorted(rows, key=lambda x: bool(x[0].get("hot"))):
-            plot.line(xs, vs, "a" if r.get("hot") else "k" if r.get("name", True) else "g")
+            plot.line(xs, vs, "a" if r.get("hot") else "k" if r.get("name", True) and not spec.get("calm") else "g")
         named = [(r, vs) for r, vs in rows if self.t(r, "")]
         for (r, vs), y in zip(named, spread([plot.y(vs[-1]) for _, vs in named], 100 * 21 / spec["height"][0], 2, 98)):
             name, value = self.inline(self.t(r, "")), f"<b>{self.said(r) if r.get('claim') else self.num(vs[-1])}</b>"
@@ -314,7 +317,7 @@ class Charts:
         xs = [round(100 * (i + .5) / n, 2) for i in range(n)]
         old, new = ([g[k] for g in groups] for k in (0, 1))
         for v in spec["ticks"]:
-            plot.grid(v, f"{v}%", "r")
+            plot.grid(v)
         plot.fill(xs, new, old, "a")
         plot.line(xs, old, "g")
         plot.line(xs, new, "a")
@@ -324,6 +327,8 @@ class Charts:
             plot.text(x, plot.y(b), f"<b>{whole(b)}%</b>", "u uprt")  # линия идёт вниз: сверху свободно справа, снизу слева
             plot.text(x, plot.y(a), f"{whole(a)}%", "d dnlt")
             plot.ticks.append(f'<span style="left:{x}%">{name}</span>')
+        for i in spec.get("mark", []):
+            plot.text(xs[i], (plot.y(old[i]) + plot.y(new[i])) / 2, f"<b>+{whole(new[i] - old[i])}</b>", "flat")
         legend = self.legend([("g", src["years"][0]), ("a", src["years"][1])])
         data = {"l": [self.t(spec, "age").format(x) for x in spec["names"]], "px": xs, "y": plot.scale, "u": "#%", "d": 1,
                 "s": [[src["years"][0], old, "g"], [src["years"][1], new, "a"]]}
@@ -350,7 +355,7 @@ class Charts:
         plot.line(xs, spent, "a")
         for i, r in enumerate(rows):
             if r[0][5:7] == "03":
-                plot.tick(xs[i], r[0][:4], "" if int(r[0][:4]) % 3 == 2 else "wo")
+                plot.tick(xs[i], r[0][:4], "" if int(r[0][:4]) % 4 == 0 else "wo")
         for p in spec.get("posts", []):
             i = next(i for i, r in enumerate(rows) if r[0] >= p["x"])
             before = day(rows[i - 1][0])
@@ -360,7 +365,7 @@ class Charts:
             plot.text(100, y, f'<b>{self.said(spec, "claim_" + k)}</b><br>{self.inline(self.t(spec, k))}', "s" + cls)
         data = {"l": [self.quarter_of(r[0]) for r in rows], "y": plot.scale, "u": self.t(spec, "tick").replace("{}", "#"), "d": 1,
                 "s": [[self.t(spec, "spent"), spent, "a"], [self.t(spec, "earned"), earned, ""]]}
-        return self.figure(spec, plot.html(spec), data, True)
+        return self.figure(spec, plot.html(spec, "big" if spec.get("big") else ""), data, True)
 
     def g_price(self, spec: dict) -> str:
         """Цена по дням и события, рядом с которыми она менялась."""
@@ -397,25 +402,10 @@ class Charts:
         for p in spec["points"]:
             i = (int(p["x"][:4]) - y0) * 12 + int(p["x"][5:7]) - m0
             plot.text(100 * (i + .5) / n, plot.y(vs[i]), self.inline(self.t(p, "").replace("{v}", self.num(vs[i]))), p["at"])
+            if "far" in p["at"]:  # к вынесенной подписи ведёт чёрточка
+                plot.marks.append(f'<i class="ld" style="left:{n1(100 * (i + .5) / n)}%;top:{plot.y(vs[i])}%"></i>')
         data = {"m": src["from"], "c": 1, "y": plot.scale, "u": "#", "s": [[self.t(spec, "what"), vs, "a"]]}
         return self.figure(spec, plot.html(spec), data, True)
-
-    def g_slope(self, spec: dict) -> str:
-        """Было и стало: наклон и есть новость."""
-        plot, xs = Plot(0, spec["max"]), [1.7, 98.3]  # отступ, чтобы точки и подписи не вылезали за поле
-        for r in spec["rows"]:
-            a, b = (self.claims[r[k]]["value"] for k in ("claim_from", "claim_to"))
-            plot.fill(xs, [a, b], [0, 0], "g")
-            plot.line(xs, [a, b], "a")
-            plot.dot(xs[0], a, "g")
-            plot.dot(xs[1], b, "a")
-            plot.text(xs[0], plot.y(a), f"<b>{self.said(r, 'claim_from')}</b>", "u s")
-            plot.text(xs[1], plot.y(b), f"<b>{self.said(r, 'claim_to')}</b>", "u e")
-        plot.tick(0, self.t(spec, "from"))
-        plot.tick(100, self.t(spec, "to"))
-        rows = {"l": [self.t(spec, "from"), self.t(spec, "to")], "u": "#%", "y": plot.scale,
-                "s": [[self.t(r, ""), [self.claims[r[k]]["value"] for k in ("claim_from", "claim_to")], "a"] for r in spec["rows"]]}
-        return self.figure(spec, plot.html(spec), rows)
 
     # ── столбики, клетки, карта ──────────────────────────────────────────────
 
@@ -434,7 +424,7 @@ class Charts:
         return self.figure(spec, f'<div class="cl">{out}</div><div class="cl-y">{years}</div>', data)
 
     def g_heat(self, spec: dict) -> str:
-        """Строка — отрасль, клетка — одна волна опроса. Чем гуще цвет, тем больше фирм с ИИ."""
+        """Строка — отрасль, клетка — одна волна опроса. Чем гуще цвет, тем больше фирм с ИИ; оранжевые строки (hot) — те, о которых речь."""
         src = self.data(spec["series"])
         n, mean = len(src["ready"]), lambda v: sum(v) / len(v)
         rows = sorted(((r, src["by_wave"][r["key"]]) for r in spec["rows"]), key=lambda x: -mean(x[1][-4:]))
@@ -445,9 +435,11 @@ class Charts:
             seen.add(d[:7])
         body = ""
         for r, vs in rows:
-            cells = "".join(f'<i style="opacity:{max(.05, v / spec["max"]):.2f}"></i>'.replace("0.", ".") for v in vs)
+            hot = r["key"] in spec["hot"]
+            tone = 1.9 if hot else .62  # чёрное заметнее оранжевого, поэтому густота разная
+            cells = "".join(f'<i style="opacity:{min(1, max(.05, v / spec["max"] * tone)):.2f}"></i>'.replace("0.", ".") for v in vs)
             was, now = (whole(mean(x)) for x in (vs[:4], vs[-4:]))
-            body += (f'<div class="ht-r{" all" if r["key"] == "us" else ""}"><span class="ht-l">{self.inline(self.t(r, ""))}</span><span class="ht-c">{cells}</span>'
+            body += (f'<div class="ht-r{" hot" if hot else ""}"><span class="ht-l">{self.inline(self.t(r, ""))}</span><span class="ht-c">{cells}</span>'
                      f'<span class="ht-v">{was}{NB}→{NB}<b>{now}%</b></span></div>')
         two = [dt.date.fromisoformat(d) for d in src["starts"]]
         data = {"l": [self.span(a, a + dt.timedelta(13)) for a in two], "u": "#%", "d": 1, "s": [[self.t(r, ""), vs] for r, vs in rows]}
@@ -474,6 +466,8 @@ class Charts:
                 plot.line(*map(list, zip(*have)), "g", f' data-k="{k}"')
         plot.line(xs, eu, "k")
         plot.text(100, plot.y(eu[-1]), f"<b>{self.num(eu[-1])}%</b><br>{self.t(spec, 'eu')}", "s")
+        low = rows[spec["low"]][-1]
+        plot.text(100, plot.y(low), f"<b>{whole(low)}%</b><br>{COUNTRIES[spec['low']][name]}", "s eu-lo")
         plot.marks.append('<span class="tx s hot eu-n" style="left:100%"></span>')
         for x, y in zip(xs, years):
             plot.tick(x, y, "wo mid" if y in ("2023", "2025") else "mid")
@@ -501,15 +495,7 @@ class Charts:
                         f'<span>{self.inline(text)}</span></div></td>')
             out += "</tr>"
         head = "".join(f'<th scope="col">{self.inline(c)}</th>' for c in rows[0])
-        legend = self.legend([("mk y", self.s["yes"]), ("mk half", self.s["part"]), ("mk n", self.s["no"])])
+        legend = self.legend([("mk y", self.s["yes"]), ("mk half", self.s["part"]), ("mk n", self.s["no"]), ("mk u", self.s["unknown"])])
         self.forms.append("matrix")
         return (f'<figure class="fig" id="g-matrix"><figcaption><div class="fig-h">{self.inline(caption)}</div></figcaption>{legend}'
                 f'<table class="mx"><thead><tr>{head}</tr></thead><tbody>{out}</tbody></table></figure>')
-
-    # ── прогнозы ─────────────────────────────────────────────────────────────
-
-    def ten(self, p: float) -> str:
-        """Вероятность десятью точками, пять процентов — половинка."""
-        half = round(p * 20)
-        return '<span class="ten" aria-hidden="true">' + "".join(
-            f'<i class="{"y" if half >= 2 * k + 2 else "half" if half == 2 * k + 1 else ""}"></i>' for k in range(10)) + "</span>"

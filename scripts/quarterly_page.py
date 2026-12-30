@@ -44,8 +44,8 @@ STR = {
         "open_source": "Открыть источник", "open_news": "Новость на «Датаисте»", "q": ["«", "»"],
         "grade": {"doc": "документ", "measure": "замер", "claim": "заявление"},
         "how": "Нажмите на подчёркнутое число, и откроется источник. Точками подчёркнуто то, что компания говорит о себе сама или что известно с чужих слов.",
-        "reading": "{n} минут чтения", "listen": "Слушать отчёт", "of100": "{} из ста",
-        "table": "Те же данные таблицей", "source": "Источник", "q_name": "{n}-й квартал", "q_short": "{n} кв. {y}",
+        "reading": "{n} минут чтения", "listen": "Слушать отчёт",
+        "table": "Таблица", "rest": "Показать остальные", "source": "Источник", "q_name": "{n}-й квартал", "q_short": "{n} кв. {y}",
         "yes": "да", "part": "отчасти", "no": "нет", "unknown": "неизвестно", "min": "мин", "h": "ч",
         "arrows": "Стрелки влево и вправо показывают значения",
         "sources_head": ("Все числа отчёта: ", "{n} записей", "{u} источников"), "download": "Скачать реестр чисел (CSV)",
@@ -60,24 +60,24 @@ STR = {
             "h": "Посчитайте свой порог", "hand": "Сделать самому", "check": "Проверить за ИИ", "accept": "Проходит без переделки",
             "min": "мин",
             "win": "С ИИ на задачу уйдёт {a} мин вместо {h}, экономия {p}%.", "lose": "С ИИ на задачу уйдёт {a} мин вместо {h}, потеря {p}%.",
-            "zero": "С ИИ на задачу уйдут те же {h} мин.", "thr": "Начинать с него выгодно, когда без переделки проходит больше {t}% работ.",
-            "never": "Проверка занимает не меньше, чем сама работа, поэтому он здесь не окупится.",
+            "zero": "С ИИ на задачу уйдут те же {h} мин.", "thr": "Поручать ему работу выгодно, когда без переделки проходит больше {t}% результатов.",
+            "never": "Проверка занимает не меньше, чем сама работа, поэтому ИИ здесь не окупится.",
             "axis": "Сколько минут уйдёт на задачу, если без переделки проходит столько работ", "mark": "порог", "line_h": "вручную", "line_a": "с ИИ",
-            "note": "Считаем время на проверку и переделку того, что не прошло. Формула и начальные числа взяты из работы OpenAI о тесте GDPval, 39% — доля удачных ответов GPT-5. Время генерации и цена пропущенной ошибки не учтены."},
+            "note": "Поставьте свои числа: сейчас здесь замер OpenAI, где у GPT-5 в 2025 году без переделки прошло 39% ответов. Считаем время на проверку и переделку. Время генерации и цена пропущенной ошибки не учтены."},
         "game": {
-            "go": "Попробуйте найти их сами", "all": "Показать все", "again": "Ещё раз", "job": "Заказ", "ok": "годится", "bad": "не годится",
+            "again": "Сначала", "all": "Показать все", "job": "Заказ", "ok": "годится", "bad": "не годится",
             "ask": "Какие из ста годятся?", "hint": "Нажимайте на точки. Порядок каждый раз случайный.",
-            "state": "Проверено {n}, годных {k}", "time": "Если на каждый уходит {m} минут, как в замере OpenAI, это {h} ч работы.",
-            "end": "Проверить пришлось все сто"},
+            "state": "Проверено {n}, годных {k}. Нажимайте дальше", "time": "Если на каждый уходит {m} минут, как в замере OpenAI, это уже {h} работы.",
+            "end": "Проверить пришлось все сто", "hours": {"one": "час", "few": "часа", "many": "часов", "other": "часа"}},
     },
     "en": {
         "lang": "en", "dir": "technology/en", "site": "Dataist / Technology", "brand": "DATAIST",
         "toc": "Contents", "close": "Close", "home": "Home", "theme": "Switch theme", "langs": "Language",
         "open_source": "Open the source", "open_news": "Story on Dataist", "q": ["“", "”"],
         "grade": {"doc": "document", "measure": "measurement", "claim": "claim"},
-        "how": "Select an underlined number to open its source. A dotted line marks what a company says about itself or what is known second-hand.",
-        "reading": "{n} min read", "listen": "Listen to the report", "of100": "{} out of 100",
-        "table": "The same data as a table", "source": "Source", "q_name": "Q{n}", "q_short": "Q{n} {y}",
+        "how": "Click or tap an underlined number to open its source. A dotted line marks what a company says about itself or what is known second-hand.",
+        "reading": "{n} min read", "listen": "Listen to the report",
+        "table": "Table", "rest": "Show the rest", "source": "Source", "q_name": "Q{n}", "q_short": "Q{n} {y}",
         "yes": "yes", "part": "partly", "no": "no", "unknown": "unknown", "min": "min", "h": "h",
         "arrows": "Left and right arrow keys show the values",
         "sources_head": ("Every number in the report: ", "{n} entries", "{u} sources"), "download": "Download the numbers (CSV)",
@@ -89,18 +89,18 @@ STR = {
         "cats": [("all", "All"), ("learning", "Learning"), ("research", "Research"), ("tech", "Technology"),
                  ("cases", "Cases"), ("thoughts", "Thoughts"), ("news", "News")],
         "calc": {
-            "h": "Work out your own threshold", "hand": "Do it yourself", "check": "Check the AI’s result", "accept": "Accepted without rework",
+            "h": "Work out your own break-even point", "hand": "Do it yourself", "check": "Check the AI’s result", "accept": "Accepted without rework",
             "min": "min",
             "win": "With AI the task takes {a} min instead of {h}, a saving of {p}%.", "lose": "With AI the task takes {a} min instead of {h}, a loss of {p}%.",
-            "zero": "With AI the task takes the same {h} min.", "thr": "It pays to start with AI when more than {t}% of results need no rework.",
+            "zero": "With AI the task takes the same {h} min.", "thr": "It pays to give AI the job when more than {t}% of results need no rework.",
             "never": "Checking takes at least as long as the work itself, so AI will not pay off here.",
-            "note": "The time is checking plus redoing what was not accepted. The formula and starting values come from OpenAI’s paper on the GDPval test; 39% is the share of GPT-5’s answers that passed. Generation time and the cost of a missed error are left out.",
-            "axis": "Minutes per task when this share of results needs no rework", "mark": "threshold", "line_h": "by hand", "line_a": "with AI"},
+            "note": "Put in your own numbers. The ones here come from OpenAI’s study, where 39% of GPT-5’s answers in 2025 needed no rework. The time is checking plus redoing. Generation time and the cost of a missed error are left out.",
+            "axis": "Minutes per task, by share of results accepted without rework", "mark": "break-even", "line_h": "by hand", "line_a": "with AI"},
         "game": {
-            "go": "Try to find them yourself", "all": "Show all", "again": "Start again", "job": "Job", "ok": "good", "bad": "not good",
-            "ask": "Which of the hundred are good?", "hint": "Tap the dots. The order is random every time.",
-            "state": "Checked {n}, good {k}", "time": "At {m} minutes each, as OpenAI measured, that is {h} hours of work.",
-            "end": "You had to check all hundred"},
+            "again": "Start again", "all": "Show all", "job": "Job", "ok": "good", "bad": "not good",
+            "ask": "Which of the hundred are good?", "hint": "Click the dots. The order is random every time.",
+            "state": "Checked {n}, good {k}. Keep going", "time": "At {m} minutes each, as OpenAI measured, that is already {h} of work.",
+            "end": "You had to check all 100", "hours": {"one": "hour", "other": "hours"}},
     },
 }
 
@@ -198,7 +198,8 @@ class Page(Charts):
         return "".join(out)
 
     def link(self, text: str, url: str) -> str:
-        return f'<a class="src" href="{attr(url)}" target="_blank" rel="noopener">{esc(typo(text, self.lang))}</a>'
+        away = "" if url.startswith("#") else ' target="_blank" rel="noopener"'  # на самой странице новая вкладка не нужна
+        return f'<a class="src" href="{attr(url)}"{away}>{esc(typo(text, self.lang))}</a>'
 
     def date(self, iso: str, short: bool = False) -> str:
         return fdate(iso, self.lang, short)
@@ -339,7 +340,8 @@ class Page(Charts):
         start, end = Q.quarter_range(self.q)
         fill = {"n": self.num(self.pulse["total"]["items"]), "acc": self.pulse["accuracy"]["accept"]}
         title, sub, note = (self.t(spec, k).format(**fill) for k in ("title", "sub", "note"))
-        cfg = {"src": "news.json", "days": (end - start).days + 1, "start": start.isoformat(),
+        hot = spec["hot"]
+        cfg = {"src": "news.json", "days": (end - start).days + 1, "start": start.isoformat(), "hot": [self.themes.order.index(hot["theme"]), int(hot["month"][5:])],
                "themes": [t[self.lang] for t in self.themes.meta], "site": SITE,
                "marks": [{"d": (dt.date.fromisoformat(m["date"]) - start).days, "k": self.themes.order.index(m["theme"]),
                           "t": m[self.lang]} for m in spec.get("marks", [])]}
@@ -347,9 +349,8 @@ class Page(Charts):
         return (f'<figure class="fig" id="pulse"><figcaption><div class="fig-h">{self.inline(ru_plural(title) if self.lang == "ru" else title)}</div>'
                 f'<div class="fig-s">{self.inline(sub)}</div></figcaption>'
                 f'<div class="pulse" data-pulse="{attr(json.dumps(cfg, ensure_ascii=False))}"><div class="pls">{rows}</div></div>'
-                f'<div class="fig-c">{self.inline(note)}</div>'
-                f'<details><summary>{self.s["table"]}</summary><div class="tw"><table class="tb plain num">'
-                f'<thead><tr><th></th>{head}</tr></thead><tbody>{body}{total}</tbody></table></div></details></figure>')
+                + self.foot(self.inline(note), f'<details><summary>{self.s["table"]}</summary><div class="tw"><table class="tb plain num">'
+                            f'<thead><tr><th></th>{head}</tr></thead><tbody>{body}{total}</tbody></table></div></details>') + "</figure>")
 
     def num(self, v) -> str:
         if isinstance(v, int) or float(v).is_integer() and v >= 1000:
@@ -365,23 +366,22 @@ class Page(Charts):
             return (f'<label class="cs"><span>{label}</span><output data-o="{key}"></output>'
                     f'<input type="range" data-i="{key}" min="{mn}" max="{mx}" value="{val}" aria-label="{attr(label)}"></label>')
         cfg = json.dumps({k: re.sub(r"(?<=}) (?=м|m)", NB, typo(c[k], self.lang))  # «355 мин» и «с него» не рвутся
-                          for k in ("win", "lose", "zero", "thr", "never", "min", "mark")}, ensure_ascii=False)
+                          for k in ("win", "lose", "zero", "thr", "never", "min", "mark", "line_h", "line_a")}, ensure_ascii=False)
         paths = "".join(f'<path class="{k}" data-p="{p}"/>' for k, p in (("f", "bad"), ("f a", "good"), ("l", "hand"), ("l a", "ai")))
-        plot = (f'<div class="pl" style="--h:270px;--m:230px;--g:66px;--gw:84px"><div class="ar"><svg viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">{paths}</svg>'
-                f'<i class="pst" data-p="thr"><b></b></i><i class="dt a" data-p="dot"></i><span class="tx s hot" data-p="lh" style="left:100%">{c["line_h"]}</span>'
-                f'<span class="tx s hot" data-p="la" style="left:100%">{c["line_a"]}</span></div>'
+        plot = (f'<div class="pl" style="--h:246px;--m:240px;--g:78px;--gw:86px"><div class="ar"><svg viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">{paths}</svg>'
+                f'<i class="pst" data-p="thr"><b></b></i><i class="dt a" data-p="dot"></i><span class="tx" data-p="ld"></span>'
+                f'<span class="tx s hot" data-p="lh" style="left:100%"></span><span class="tx s hot" data-p="la" style="left:100%"></span></div>'
                 '<div class="xl"><span class="s" style="left:0">0%</span><span style="left:50%">50%</span><span class="e" style="left:100%">100%</span></div></div>')
         self.forms.append("calc")
-        return (f'<figure class="fig calc" data-calc="{html.escape(cfg, quote=True)}"><figcaption class="fig-h">{c["h"]}</figcaption><div class="ca"><div>'
+        return (f'<figure class="fig calc anchor" id="calc" data-calc="{html.escape(cfg, quote=True)}"><figcaption class="fig-h">{c["h"]}</figcaption><div class="ca"><div>'
                 + slider("h", 10, 960, 404, c["hand"]) + slider("r", 1, 480, 109, c["check"]) + slider("w", 0, 100, 39, c["accept"])
                 + f'<p class="res" aria-live="polite"></p></div><div><div class="fig-s">{esc(typo(c["axis"], self.lang))}</div>{plot}</div></div>'
                 f'<div class="fig-c">{esc(typo(c["note"], self.lang))}</div></figure>')
 
     def b_forecasts(self) -> str:
-        """Вероятность — десятью точками и числом."""
-        self.forms.append("ten")
+        """Вероятность, событие и правило, по которому его проверят."""
         out = "".join(
-            f'<li>{self.ten(f["p"])}<b>{round(100 * f["p"])}%</b><span>{self.inline(f[self.lang])}'
+            f'<li><b>{round(100 * f["p"])}%</b><span>{self.inline(f[self.lang])}'
             f'<small>{self.link(f["rule_" + self.lang], f["url"])}</small></span></li>'
             for f in self.forecasts)
         return f'<ul class="fc wide">{out}</ul>'
@@ -399,24 +399,24 @@ class Page(Charts):
     # ── первый экран ─────────────────────────────────────────────────────────
 
     def band(self) -> str:
-        """Сто точек: серые — прошлый квартал, оранжевые — прибавка этого, бледные — остальное. По кнопке годные надо найти самому."""
-        spec, game = self.charts["cover"], dict(self.s["game"])
-        a, b = (round(self.claims[x["claim"]]["value"]) for x in spec["sides"])
-        dots = "".join('<i class="a"></i>' if k < a else f'<i class="b" style="--n:{k - a}"></i>' if k < b else "<i></i>" for k in range(100))
-        sides = [*((v, x[self.lang], c) for v, x, c in zip((a, b), spec["sides"], "ab")), (100, self.t(spec, "all"), "")]
-        marks = "".join(f'<div><b>{v}</b><i class="{c}"></i>{esc(typo(t, self.lang))}</div>' for v, t, c in sides)
-        label = "; ".join(f"{x[self.lang]}: {self.s['of100'].format(v)}" for v, x in zip((a, b), spec["sides"]))
-        minutes = round(self.claims[spec["minutes"]]["value"])
-        cfg = {k: typo(v.replace("{m}", str(minutes)), self.lang) for k, v in game.items()} | {"good": b, "min": minutes}
+        """Сто заказов: годится ли каждый, видно, только когда его откроешь. Десять уже открыты (open в charts.json), дальше нажимает читатель."""
+        spec, game = self.charts["cover"], self.s["game"]
+        good, minutes = (round(self.claims[x]["value"]) for x in (spec["sides"][-1]["claim"], spec["minutes"]))
+        yes, no = spec["open"]["good"], spec["open"]["bad"]
+        n = len(yes + no)
+        cfg = {k: typo(v.replace("{m}", str(minutes)), self.lang) if isinstance(v, str) else v for k, v in game.items()} | {"good": good, "min": minutes, "open": [yes, no]}
+        dots = "".join(f'<i class="{"b" if k in yes else "n" if k in no else "x"}"></i>' for k in range(100))
+        hours = f"{round(n * minutes / 60)} {game['hours'].get('many', 'hours')}"
+        state, time = (cfg[k].format(n=n, k=len(yes), h=typo(ru_plural(hours) if self.lang == "ru" else hours, self.lang)) for k in ("state", "time"))
         self.forms.append("dots")
-        return (f'<div class="band" data-game="{html.escape(json.dumps(cfg, ensure_ascii=False), quote=True)}"><div class="dots" role="img" aria-label="{attr(label)}">{dots}</div>'
-                f'<div class="leg" aria-hidden="true">{marks}</div><p class="say" aria-live="polite" hidden></p>'
-                f'<div class="acts"><button type="button" class="act go">{game["go"]}</button><button type="button" class="act all" hidden>{game["all"]}</button></div>'
+        return (f'<div class="band" data-game="{html.escape(json.dumps(cfg, ensure_ascii=False), quote=True)}"><div class="dots">{dots}</div>'
+                f'<p class="say" aria-live="polite"><b>{esc(state)}</b>{esc(time)}</p>'
+                f'<div class="acts"><button type="button" class="act go">{game["again"]}</button><button type="button" class="act all">{game["all"]}</button></div>'
                 f'<p class="cap">{esc(typo(self.t(spec, "foot"), self.lang))}</p></div>')
 
-    def meta(self) -> str:
-        """Дата, время чтения (1500 знаков по-русски или 230 слов по-английски в минуту), автор."""
-        text = re.sub(r"\[([^\]\[]+)\]\([^)\s]+\)", r"\1", self.body)
+    def meta(self, content: str) -> str:
+        """Дата, время чтения (1500 знаков по-русски или 230 слов по-английски в минуту, вместе с подписями графиков), автор."""
+        text = " ".join(re.sub(r"<script.*?</script>|<details.*?</details>|<[^>]+>", " ", self.lead + content, flags=re.S).split())
         n = max(1, round(len(text) / 1500 if self.lang == "ru" else len(text.split()) / 230))
         time = self.s["reading"].format(n=n)
         day = self.front["published"][:10]
@@ -465,13 +465,13 @@ class Page(Charts):
         title = f"{f['title']}: {f['accent']}"
         fill = {
             "lang": self.lang, "title": attr(title), "kicker": esc(typo(f["kicker"], self.lang)), "headline": esc(typo(f["headline"], self.lang)),
-            "sub": sub, "meta": self.meta(), "band": self.band(), "audio": self.audio(), "description": attr(f["description"]),
+            "sub": sub, "meta": self.meta(content), "band": self.band(), "audio": self.audio(), "description": attr(f["description"]),
             "teaser": attr(f["teaser"]), "url": self.url(), "url_ru": self.url("ru"), "url_en": self.url("en"), "site_name": attr(s["site"]),
             "cover_alt": attr(f["cover_alt"]), "published": f["published"], "brand": s["brand"], "toc_label": s["toc"], "close": s["close"],
             "home": s["home"], "theme": s["theme"], "lang_label": s["langs"], "home_url": home, "langs": langs["ru"] + langs["en"],
             "cats": "".join(f'<a href="{home}?cat={k}"{" class=active" if k == "tech" else ""}>{v}</a>' for k, v in s["cats"]),
             "toc": toc, "lead": self.lead, "content": content, "claims": json.dumps(self.popover_data(), ensure_ascii=False).replace("</", "<\\/"),
-            "ui": json.dumps({k: s[k] for k in ("open_source", "open_news", "q", "grade", "close", "mon", "min", "h", "arrows")}, ensure_ascii=False),
+            "ui": json.dumps({k: s[k] for k in ("open_source", "open_news", "q", "grade", "close", "mon", "min", "h", "arrows", "rest")}, ensure_ascii=False),
             "latest": s["latest"], "related": self.related(), "sub_p": self.inline(s["sub_p"]),
             "jsonld": json.dumps({
                 "@context": "https://schema.org", "@type": "Article", "headline": title, "url": self.url(),
@@ -504,7 +504,7 @@ class Page(Charts):
 def ru_plural(s: str) -> str:
     """«21 новостей» → «21 новость»: число уже в строке, правится слово."""
     forms = {"новостей": ("новость", "новости", "новостей"), "записей": ("запись", "записи", "записей"), "источников": ("источник", "источника", "источников"),
-             "минут": ("минута", "минуты", "минут")}
+             "минут": ("минута", "минуты", "минут"), "часов": ("час", "часа", "часов")}
     m = re.match(r"([\d\u00a0 ]+)\s(\w+)(.*)", s)
     if not m or m.group(2) not in forms:
         return s

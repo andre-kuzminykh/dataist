@@ -2,10 +2,12 @@
 /* Квартальный отчёт в браузере: обложка и проверка вёрстки.
 
    node scripts/quarterly_view.js cover 2026Q4          нарисовать cover.jpg для RU и EN
-   node scripts/quarterly_view.js check 2026Q4 [папка]  открыть обе страницы на ширине 360, 768 и 1440
+   node scripts/quarterly_view.js check 2026Q4 [ru|en] [папка]
+                                                        открыть обе страницы или одну на ширине 360, 768 и 1440
                                                         в светлой и тёмной теме: нет ли прокрутки вбок,
                                                         ошибок, пустых графиков, бледного текста,
-                                                        подписей, которые налезли друг на друга;
+                                                        подписей, которые налезли друг на друга
+                                                        или вылезли за край графика;
                                                         потрогать графики, карту, игру и калькулятор;
                                                         открыть карточку каждого числа на ноутбуке и телефоне;
                                                         сверить оформление с quarterly/acceptance.json (page);
@@ -18,9 +20,11 @@ const fs = require('fs'), path = require('path'), http = require('http'), zlib =
 const { chromium } = require('playwright');
 
 const ROOT = path.resolve(__dirname, '..');
-const [cmd, quarter, outDir] = process.argv.slice(2);
+const [cmd, quarter, ...rest] = process.argv.slice(2);
+const isLang = a => a === 'ru' || a === 'en';
+const LANGS = rest.some(isLang) ? rest.filter(isLang) : ['ru', 'en'], outDir = rest.find(a => !isLang(a));
 if (!['cover', 'check'].includes(cmd) || !/^\d{4}Q[1-4]$/.test(quarter || '')) {
-  console.error('Запуск: node scripts/quarterly_view.js cover|check 2026Q4 [папка для снимков]');
+  console.error('Запуск: node scripts/quarterly_view.js cover|check 2026Q4 [ru|en] [папка для снимков]');
   process.exit(2);
 }
 const base = path.join(ROOT, 'quarterly', quarter);
@@ -61,7 +65,7 @@ function local(url) {
 
 /* Работает внутри страницы: всё, что можно посчитать по готовой вёрстке. */
 function look(minContrast) {
-  const W = document.documentElement.clientWidth, wide = [], pale = new Set(), fonts = new Set(), boxes = [];
+  const W = document.documentElement.clientWidth, wide = [], outside = [], pale = new Set(), fonts = new Set(), boxes = [];
   const rgb = c => { const v = (c.match(/[\d.]+/g) || [0, 0, 0, 0]).map(Number); return v.length < 4 ? [...v, 1] : v; };
   const lum = c => c.slice(0, 3).map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((s, v, i) => s + v * [.2126, .7152, .0722][i], 0);
   const under = e => {
@@ -90,7 +94,7 @@ function look(minContrast) {
     const sides = ['Top', 'Right', 'Bottom', 'Left'].filter(k => parseFloat(s[`border${k}Width`]) > 0).length, fill = rgb(s.backgroundColor);
     if (e.tagName !== 'I' && r.width > 160 && r.height > 40 && (sides > 2 || fill[3] > 0 && fill.join() !== page)) boxes.push(e.className || e.tagName);
   });
-  const clip = [...document.querySelectorAll('.br-v,.br-l,.sr-l,.ht-l,.ht-v,.sq-l,.sq-r b,.cl-q b,.fl b,.fl span,.leg b,.mx td,.ind li>*,.rows .d')].filter(e => e.scrollWidth > e.clientWidth + 2 && e.clientWidth).map(e => e.textContent.trim());
+  const clip = [...document.querySelectorAll('.br-l,.br-t b,.sr-l,.ht-l,.ht-v,.sq-l,.sq-r b,.cl-q b,.fl b,.fl span,.un-l,.mx td,.ind li>*,.rows .d')].filter(e => e.scrollWidth > e.clientWidth + 2 && e.clientWidth).map(e => e.textContent.trim());
   const some = a => [...new Set(a)].slice(0, 5);
   return {
     scroll: document.documentElement.scrollWidth - W, wide: some(wide), clip: some(clip), pale: some(pale), fonts: fonts.size, boxes: some(boxes),
@@ -98,13 +102,13 @@ function look(minContrast) {
     pulse: (document.querySelector('.pulse canvas') || {}).offsetHeight || 0,
     empty: [...document.querySelectorAll('.fig')].filter(f => f.offsetHeight < 80).length,
     noTable: [...document.querySelectorAll('.fig:not(.calc)')].filter(f => f.querySelector('.ar,.ht,canvas') && !f.querySelector('.tbl,table')).length,
-    clash: some(clashes()),
+    clash: some(clashes()), out: some(outside),
   };
-  /* Подписи одного графика не должны налезать друг на друга: сравниваем рамки самих строк. */
+  /* Подписи одного графика не должны налезать друг на друга и вылезать за его край: сравниваем рамки самих строк. */
   function clashes() {
-    const out = [], own = '.tx,.pst,.sc-l,.sc-t,.gr,.xl span,.ht-x span,.ht-l,.ht-v,.sr-l,.sr-b b,.br-l,.br-v,.sq-r b,.sq-h span,.cl-q>*,.fl>*,.leg>*,.lgd>*';
+    const out = [], own = '.tx,.pst,.sc-l,.sc-t,.gr,.xl span,.ht-x span,.ht-l,.ht-v,.sr-l,.sr-b b,.br-l,.br-t b,.sq-r b,.sq-h span,.cl-q>*,.fl>*,.un-l>*,.lgd>*';
     document.querySelectorAll('.fig').forEach(f => {
-      const labels = [];
+      const labels = [], edge = f.getBoundingClientRect();
       f.querySelectorAll(own).forEach(e => {
         if (e.closest('details') || getComputedStyle(e).visibility === 'hidden') return;
         const walk = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
@@ -114,6 +118,7 @@ function look(minContrast) {
           [...range.getClientRects()].forEach(r => r.width > 1 && labels.push({ e, r, t: e.textContent.trim().slice(0, 24) }));
         }
       });
+      for (const { r, t } of labels) if (r.right > edge.right + 2 || r.left < edge.left - 2) outside.push(`«${t}» на ${Math.round(Math.max(r.right - edge.right, edge.left - r.left))}px`);
       for (let i = 0; i < labels.length; i++) for (let j = i + 1; j < labels.length; j++) {
         const a = labels[i], b = labels[j];
         if (a.e === b.e || a.e.contains(b.e) || b.e.contains(a.e)) continue;
@@ -161,11 +166,12 @@ async function touchCharts() {
   document.querySelectorAll('.tbl').forEach(d => { d.open = true; }); await nap(); await nap();
   document.querySelectorAll('.tbl').forEach(d => {
     const cells = [...d.querySelectorAll('tbody td')].map(e => e.textContent);
-    if (!cells.length || cells.some(x => /NaN|undefined/.test(x) || !x)) bad.push(`${name(d.parentNode)}: таблица под графиком не собралась`);
+    if (!cells.length || cells.some(x => /NaN|undefined/.test(x) || !x)) bad.push(`${name(d.closest('.fig'))}: таблица под графиком не собралась`);
     d.open = false;
   });
   for (const g of document.querySelectorAll('[data-game]')) {
     const cfg = JSON.parse(g.getAttribute('data-game')), dot = () => g.querySelector('.dots button.x'), says = () => g.querySelector('.say').textContent;
+    if (['b', 'n'].some((c, k) => g.querySelectorAll('.dots .' + c).length !== cfg.open[k].length)) bad.push('игра: в начале открыты не те заказы');
     g.querySelector('.go').click(); const ask = says(); if (!ask || !dot()) { bad.push('игра не началась'); continue; }
     dot().click(); if (says() === ask) bad.push('игра не считает проверенные');
     g.querySelector('.all').click();
@@ -179,6 +185,7 @@ async function cards() {
   const pop = document.querySelector('#pop'), all = JSON.parse(document.querySelector('#claims').textContent), bad = new Set();
   const touch = matchMedia('(hover: none)').matches, links = [...document.querySelectorAll('a.c[data-c]')];
   document.querySelectorAll('details:not([data-reg])').forEach(d => { d.open = true; });
+  document.querySelectorAll('.rest').forEach(b => b.click());
   for (const a of links) {
     const id = a.getAttribute('data-c');
     a.scrollIntoView({ block: 'center', behavior: 'instant' });
@@ -201,7 +208,7 @@ async function check(browser) {
   }).listen(0);
   const port = srv.address().port, bad = [];
   if (outDir) fs.mkdirSync(outDir, { recursive: true });
-  const variants = ['ru', 'en'].flatMap(lang => [360, 768, 1440].flatMap(width => ['light', 'dark'].map(theme => ({ lang, width, theme }))));
+  const variants = LANGS.flatMap(lang => [360, 768, 1440].flatMap(width => ['light', 'dark'].map(theme => ({ lang, width, theme }))));
   const one = async ({ lang, width, theme }) => {
     const name = `${lang}-${width}-${theme}`, errs = [], fail = m => bad.push(`${name}: ${m}`);
     const ctx = await browser.newContext({ viewport: { width, height: width < 700 ? 740 : 900 }, colorScheme: theme, deviceScaleFactor: 1, hasTouch: width < 700, isMobile: width < 700 });
@@ -217,6 +224,8 @@ async function check(browser) {
     await page.evaluate(async () => {
       for (let y = 0; y < document.documentElement.scrollHeight; y += 600) { scrollTo({ top: y, behavior: 'instant' }); await new Promise(r => setTimeout(r, 15)); }
     });
+    // на телефоне длинная таблица свёрнута: разворачиваем, чтобы проверить её целиком
+    await page.evaluate(() => document.querySelectorAll('.rest').forEach(b => b.click()));
     // данные графика новостей догружаются, когда до него долистали
     await page.evaluate(() => { const p = document.querySelector('.pulse'); p && p.scrollIntoView({ behavior: 'instant' }); });
     await page.waitForFunction(() => (document.querySelector('.pulse canvas') || {}).offsetHeight > 0, null, { timeout: 5000 }).catch(() => {});
@@ -232,6 +241,7 @@ async function check(browser) {
     if (m.empty) fail(`пустых графиков: ${m.empty}`);
     if (m.noTable) fail(`рисунков без таблицы: ${m.noTable}`);
     if (m.clash.length) fail('подписи налезли: ' + m.clash.join('; '));
+    if (m.out.length) fail('подписи вылезли за край графика: ' + m.out.join('; '));
     const stuck = await page.evaluate(touchCharts);
     if (stuck.length) fail('графики не отвечают: ' + stuck.join('; '));
     // калькулятор отвечает на движение ползунка, таблица источников собирается, когда её открывают
@@ -283,14 +293,14 @@ async function check(browser) {
     console.log(`${lang}: ${where}, карточек на экране целиком ${r.n - r.bad.length} из ${r.n}`);
     await page.close();
   };
-  // по четыре дела сразу, самые долгие первыми: так вся проверка занимает меньше минуты
-  const jobs = ['ru', 'en'].flatMap(lang => [
+  // по четыре дела сразу, самые долгие первыми; на один язык уходит меньше минуты
+  const jobs = LANGS.flatMap(lang => [
     () => numbers(lang, 'ноутбук', { viewport: { width: 1280, height: 720 } }),
     () => numbers(lang, 'телефон', { viewport: { width: 390, height: 740 }, hasTouch: true, isMobile: true }),
-  ]).concat(variants.map(v => () => one(v)), ['ru', 'en'].map(lang => () => size(lang)));
+  ]).concat(variants.map(v => () => one(v)), LANGS.map(lang => () => size(lang)));
   await Promise.all([0, 1, 2, 3].map(async () => { while (jobs.length) await jobs.shift()(); }));
   srv.close();
-  console.log(bad.length ? '\n' + bad.join('\n') : '\nВёрстка в порядке: 12 вариантов из 12');
+  console.log(bad.length ? '\n' + bad.join('\n') : `\nВёрстка в порядке: ${variants.length} вариантов из ${variants.length}`);
   process.exitCode = bad.length ? 1 : 0;
 }
 

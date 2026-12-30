@@ -52,6 +52,7 @@ URLS = {
 }
 # Amazon отчитывается о вложениях другой строкой, поэтому строки перечислены по порядку предпочтения
 PPE, PRODUCTIVE = "PaymentsToAcquirePropertyPlantAndEquipment", "PaymentsToAcquireProductiveAssets"
+SPARE = ["PaymentsForProceedsFromProductiveAssets"]  # только если остальных строк нет: так Amazon отметила второй квартал 2017 года
 FIRMS = {"Microsoft": ("0000789019", [PPE]), "Alphabet": ("0001652044", [PPE]),
          "Amazon": ("0001018724", [PRODUCTIVE, PPE]), "Meta": ("0001326801", [PPE, PRODUCTIVE])}
 CASH = ["NetCashProvidedByUsedInOperatingActivities", "NetCashProvidedByUsedInOperatingActivitiesContinuingOperations"]
@@ -115,7 +116,7 @@ def capex(q: str) -> dict:
     """Пять последних кварталов, за которые отчитались все четыре компании."""
     with ThreadPoolExecutor(4) as pool:
         raw = list(pool.map(lambda f: json.loads(get(SEC.format(f[0])))["facts"]["us-gaap"], FIRMS.values()))
-    spent = [three_months(f, tags) for f, (_, tags) in zip(raw, FIRMS.values())]
+    spent = [three_months(f, SPARE) | three_months(f, tags) for f, (_, tags) in zip(raw, FIRMS.values())]
     earned = [three_months(f, CASH) for f in raw]
     limit = Q.quarter_range(q)[1].isoformat()
     ends = sorted(e for e in set.intersection(*(set(x) for x in spent + earned)) if e <= limit)
