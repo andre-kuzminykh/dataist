@@ -78,8 +78,6 @@ Models are strongest where a program checks the answer. In tests by the non-prof
 
 This autumn judge models, also called decision models, caught on. They choose between set options or give scores, quickly and cheaply. The start-up TypeSafe came first, then [Microsoft](n:10268), [OpenAI](n:10603), [Google](n:11037) and [Nvidia](n:11800). On Vercel judges already get about [three requests in ten](c:judges). It is too early to take their word for it. In one METR task a judge [overrated](c:metr-grader) work by models as strong as itself or stronger.
 
-In November Anthropic [cut the price of its top models by 20%](n:10978), and [OpenAI did the same](n:11161).
-
 Open models can be run on your own servers. The freelance test has tried one: DeepSeek V4.1 Flash manages [9.6%](c:rli-open) of the jobs. On Vercel, Chinese models did [nine-tenths](c:open-cn) of open models’ work until the autumn.
 
 ::: table What came out this quarter, with caveats
@@ -201,7 +199,7 @@ Debt is growing too. For public companies tied to the AI build-out it went from 
 
 Nvidia’s quarterly revenue doubled in a year to [$116 billion](c:nvda), and Anthropic’s grew more than tenfold to [$17 billion](c:ant-rev). But Anthropic is [making a loss again](https://theaiinsider.tech/2026/11/26/anthropics-s-1-dissected-part-3-business-performance-so-far/), and OpenAI’s revenue [barely grew](c:oai-run) in the autumn. Nvidia’s shares have fallen [38%](c:nvda-px) since the end of September.
 
-Prices are falling. By early November Ramp’s customers were putting [89%](c:tok-vol) more text through models than in early August, and paying the same. Over the year, though, the typical firm’s spending per employee [tripled](c:pay-mid-yoy).
+Prices are falling. By early November Ramp’s customers were putting [89%](c:tok-vol) more text through models than in early August, and paying the same. In November Anthropic [cut the price of its top models by 20%](n:10978), and [OpenAI did the same](n:11161). Over the year, though, the typical firm’s spending per employee [tripled](c:pay-mid-yoy).
 
 ::: note What to budget for
 Keep a reserve: what programmers spend on AI swings widely. For each unit of accepted code Atlassian’s customers spent [$8.85](c:atl-cost0) on AI in April, [$39.98](c:atl-cost-sep) in September and [$29.11](c:atl-cost) in October. The unit accounts for size and complexity.
@@ -241,12 +239,14 @@ Since September models have produced proofs of several famous conjectures. They 
 | Conjecture on convex bodies / Microsoft | + code written outside Microsoft | ? not reported | + [others found their own proof](c:kls) |
 :::
 
-Kevin Buzzard of Imperial College London studied the code OpenAI attached to [290](c:buz-n) theorems. In [about 38](c:buz-bad) cases it does not contain the paper’s main theorem, though the company never claimed it did. The Anthropic mathematician who announced the Riemann proof has released millions of lines of code for other conjectures. No human can read them, and some other mathematicians [want their author boycotted](n:12005).
+The mathematician Kevin Buzzard studied the code for OpenAI’s theorems. In [about 38 cases out of 290](c:buz-bad) it does not contain the paper’s main theorem, though the company never claimed it did.
+
+An Anthropic mathematician has released millions of lines of code for other conjectures. No human can read them, and some other mathematicians [want their author boycotted](n:12005). In late December an anonymous author posted [18 million](c:gln) more, meant to prove part of the Langlands program. A mathematician at MIT is checking them and has found [no errors so far](n:12108).
 
 ::: chart arxiv preprints
 :::
 
-The flow of papers to arXiv has grown, [partly because of AI](n:10278). Good ones could wait days or weeks for a check, so the archive capped submissions at two a month per person. That did not stop the flood. December has already brought [45,394](c:arxiv-dec), against [25,075](c:arxiv-dec25) in the whole of December 2025.
+The flow of papers to arXiv has grown, [partly because of AI](n:10278). Good ones could wait days or weeks for a check, so the archive capped submissions at two a month per person. That did not stop the flood. By December 29 the archive had received [45,394](c:arxiv-dec) for the month, against [25,075](c:arxiv-dec25) in the whole of December 2025.
 
 Research papers from 2025 contain [about 128,000](c:fakecite) made-up references, by an estimate from Cornell and Berkeley. AI also helps to catch errors: it [found signs of them in hundreds of papers](n:11816).
 
