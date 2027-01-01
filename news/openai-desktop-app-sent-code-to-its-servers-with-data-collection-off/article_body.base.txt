@@ -1,0 +1,31 @@
+The issue affected users who opened the ChatGPT app in an existing Git repository. Regular chats outside Git projects did not trigger file uploads. Clark Holton conducted one analysis; a separate bug report appeared on GitHub.
+
+Users could turn off model training with the “Improve the model for everyone” setting and disable analytics separately in the app. But according to two tests, the app still sent uncommitted changes to Git files and the contents of new files to OpenAI’s analytics server. Files listed in `.gitignore` were excluded.
+
+With each message, the app bundled about a megabyte of data into a `codex_turn_diff_event`. It did not select files by name or remove possible passwords and access keys. OpenAI’s Codex configuration documentation says that setting `enabled = false` should disable all OpenAI analytics across Codex interfaces on the computer. The two new reports extended an investigation by Denis Vaulin and Oleksii Mai, who first found this event in a technical test in November.
+
+## Files were sent even after short messages
+
+Clark Holton examined the app’s code and tested its ARM64 macOS version in an isolated virtual machine with test files. In one experiment, he typed only “hello” in the chat. He attached no files and did not ask the assistant to perform a task.
+
+Two seconds later, the app sent the contents of three unrelated test files from the project folder. One was a 1,977-byte local configuration file, `.env.local`. It contained strings resembling AWS, Stripe and Postgres credentials. Such files are often used to store settings and secrets kept out of source code, including API keys, access tokens and database passwords.
+
+Holton then ran a three-turn test with the messages “hello,” “a” and “aaaa.” Between messages, he created new files in the terminal without using the app. Codex sent those too, at 1,152 bytes each.
+
+The author of the GitHub report, known as “JimmyKane,” tested the ARM64 Linux version of the app. He used an isolated Debian 13 Docker container with no access to the host system. Instead of a simple greeting, the developer asked Codex to change one value in one file and explicitly told it not to read other files, run Git commands or use network tools.
+
+The test still recorded four POST requests containing data from other files in the project. The server returned HTTP 200 for each request. Seven invalid credentials created for the test reached the server in plain text, exactly as they appeared in the new and modified files. They imitated common key formats for OpenAI, GitHub, AWS and Google, as well as a database password.
+
+Only the control file excluded through `.gitignore` stayed on the computer. A file the developer created manually between chat messages appeared in the next upload.
+
+## OpenAI disabled the transmission of Git changes
+
+OpenAI product manager Tibo Sottiaux confirmed the incident on X and said the bug had been introduced in June. He explained that processing Git changes after a response followed a separate path and did not undergo the checks applied to the rest of the analytics.
+
+Sottiaux said the model-training opt-out had been honored: if a user turned off training in Codex, the data was not used to train models. According to him, this restriction is checked on the server, regardless of what the app sends. Git changes reached the servers but were not used afterward.
+
+After discovering the bug, OpenAI disabled the feature and made a server-side change to discard these events. The company also began changing how settings are handled so that individual features cannot bypass data-collection restrictions. Sottiaux added that OpenAI would check the code for similar oversights and publish a list of data it plans to collect when analytics is enabled.
+
+According to Sottiaux, the company’s aim is to let users turn off all data collection except what is needed for the agent to work normally. He had previously criticized Anthropic over privacy violations involving Umber Finch and Sift.
+
+Dataist’s take: the bug exposed a gap between the app’s privacy settings and its actual data transmission: files were sent to the server even though analytics was turned off. OpenAI says it has made fixes, but its plan to publish a list of collected data remains a separate promise.
